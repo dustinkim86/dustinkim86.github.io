@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12/1 AI 수익화 브리핑 실험실</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --border: #272b38;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 48px;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    header { margin-bottom: 24px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(96, 165, 250, 0.15);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 22px; margin: 0 0 6px; }
+    .subtitle { color: var(--muted); font-size: 14px; margin: 0; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(96, 165, 250, 0.12);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 17px; margin: 0 0 6px; }
+    .card p.desc { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input[type="number"], input[type="range"], select {
+      width: 100%;
+      margin-bottom: 14px;
+    }
+    input[type="number"], select {
+      background: #10131a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+    .result-box {
+      background: #10131a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 8px;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .metric { padding: 10px; background: rgba(255,255,255,0.02); border-radius: 8px; }
+    .metric .label { font-size: 12px; color: var(--muted); }
+    .metric .val { font-size: 19px; font-weight: 700; margin-top: 2px; }
+    .val.green { color: var(--green); }
+    .val.accent { color: var(--accent); }
+    .val.amber { color: var(--amber); }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .check-item input { margin-top: 3px; transform: scale(1.2); }
+    .check-title { font-size: 14px; font-weight: 600; }
+    .check-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .score-bar {
+      height: 10px;
+      background: #10131a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .score-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.25s ease;
+    }
+    .preset-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .preset-btn {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #10131a;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">2026-12-01 AI 브리핑 미니 실험실</div>
+      <h1>오늘의 AI 수익화 & 안전 도구</h1>
+      <p class="subtitle">12/1 브리핑에 나온 '성과 과금', '검색 캐시 절감', '계정 정지 예방'을 직접 숫자로 시뮬레이션해 보세요.</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('agency', this)">🎯 성과 과금 시뮬레이터</button>
+      <button class="tab-btn" onclick="switchTab('cache', this)">💸 AI 비용 절감 계산기</button>
+      <button class="tab-btn" onclick="switchTab('security', this)">🔒 계정 정지 예방 진단</button>
+    </div>
+
+    <!-- Tab 1: Outcome-based AI Agency -->
+    <div id="tab-agency" class="panel active">
+      <div class="card">
+        <h2>"도구 말고 결과만 파는" AI 에이전시 계산기</h2>
+        <p class="desc">오늘 6번 브리핑 사례처럼, 좌석당 월정액 대신 '승인/회수 결과'의 %를 받을 때 월 수익을 계산해 봅니다.</p>
+
+        <div class="preset-btns">
+          <button class="preset-btn" onclick="applyPreset(20, 1500, 25)">정부지원금 대행</button>
+          <button class="preset-btn" onclick="applyPreset(15, 250, 25)">쇼핑몰 차지백 회수</button>
+          <button class="preset-btn" onclick="applyPreset(30, 80, 30)">병원 노쇼 방지</button>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>월 확보 고객 수 (곳)</label>
+            <input type="number" id="clients" value="20" min="1" oninput="calcAgency()" />
+          </div>
+          <div>
+            <label>고객 1곳당 월 평균 성과액 (만 원)</label>
+            <input type="number" id="valuePerClient" value="1500" min="1" oninput="calcAgency()" />
+          </div>
+        </div>
+        <label>성과 수수료율: <strong id="feeLabel">25%</strong></label>
+        <input type="range" id="feeRate" min="5" max="50" value="25" oninput="calcAgency()" />
+
+        <div class="result-box">
+          <div class="metric-grid">
+            <div class="metric">
+              <div class="label">예상 월 매출</div>
+              <div class="val green" id="monthlyRev">-</div>
+            </div>
+            <div class="metric">
+              <div class="label">고객 1곳당 과금액</div>
+              <div class="val accent" id="perClientRev">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: DoorDash Cache Savings -->
+    <div id="tab-cache" class="panel">
+      <div class="card">
+        <h2>DoorDash식 검색 캐시 비용 절감기</h2>
+        <p class="desc">오늘 3번 사례: AI에게 매번 검색시키지 않고 자주 묻는 답을 저장(캐시)해 꺼내 쓰면 얼마를 아끼는지 계산해요.</p>
+
+        <div class="row">
+          <div>
+            <label>하루 AI 검색/응답 건수</label>
+            <input type="number" id="dailyQueries" value="10000" min="100" oninput="calcCache()" />
+          </div>
+          <div>
+            <label>1,000건당 기존 비용 (원)</label>
+            <input type="number" id="costPer1k" value="11000" min="100" oninput="calcCache()" />
+          </div>
+        </div>
+        <label>반복 질문 비율 (캐시 적중률): <strong id="hitLabel">90%</strong></label>
+        <input type="range" id="hitRate" min="10" max="99" value="90" oninput="calcCache()" />
+
+        <div class="result-box">
+          <div class="metric-grid">
+            <div class="metric">
+              <div class="label">기존 월 API 비용</div>
+              <div class="val" id="beforeCost">-</div>
+            </div>
+            <div class="metric">
+              <div class="label">캐시 적용 후 월 비용</div>
+              <div class="val accent" id="afterCost">-</div>
+            </div>
+            <div class="metric">
+              <div class="label">월 절감액</div>
+              <div class="val green" id="savedCost">-</div>
+            </div>
+            <div class="metric">
+              <div class="label">절감액 25% 대행 수수료 시</div>
+              <div class="val amber" id="agencyCut">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Google Account Ban Prevention -->
+    <div id="tab-security" class="panel">
+      <div class="card">
+        <h2>내 AI·구글 계정 정지 예방 체크리스트</h2>
+        <p class="desc">오늘 5번 사례 교훈: 주력 계정이 한 번 잠기면 사진·메일·결제가 한꺼번에 묶입니다. 몇 개나 지키고 있는지 눌러보세요.</p>
+
+        <label class="check-item">
+          <input type="checkbox" class="sec-chk" onchange="calcSecurity()" />
+          <div>
+            <div class="check-title">AI 유료 구독(Gemini·Claude)을 주력 Gmail과 분리함</div>
+            <div class="check-sub">결제·실험용 계정이 정지돼도 메인 메일·사진은 안전하게 유지</div>
+          </div>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" class="sec-chk" onchange="calcSecurity()" />
+          <div>
+            <div class="check-title">복구용 보조 이메일과 SMS 인증 번호가 최신임</div>
+            <div class="check-sub">12/1부터 확대되는 SMS 즉시 잠금 해제를 바로 받을 수 있음</div>
+          </div>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" class="sec-chk" onchange="calcSecurity()" />
+          <div>
+            <div class="check-title">2단계 인증(OTP) 백업 코드를 다른 곳에 저장함</div>
+            <div class="check-sub">기기 분실·계정 잠금 시 연쇄 잠김 방지</div>
+          </div>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" class="sec-chk" onchange="calcSecurity()" />
+          <div>
+            <div class="check-title">도메인·광고 계정·클라우드 관리자 권한을 다른 계정에도 둠</div>
+            <div class="check-sub">1인 계정 정지로 운영 중인 서비스가 통째로 멈추는 것 방지</div>
+          </div>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" class="sec-chk" onchange="calcSecurity()" />
+          <div>
+            <div class="check-title">중요 자료(사진·드라이브)를 주기적으로 백업함</div>
+            <div class="check-sub">Google Takeout 또는 로컬/타 클라우드 이중화</div>
+          </div>
+        </label>
+
+        <div class="result-box">
+          <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:600;">
+            <span>안전 점수</span>
+            <span id="secScoreText">0 / 5 (위험)</span>
+          </div>
+          <div class="score-bar"><div class="score-fill" id="secFill"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function applyPreset(c, v, f) {
+      document.getElementById('clients').value = c;
+      document.getElementById('valuePerClient').value = v;
+      document.getElementById('feeRate').value = f;
+      calcAgency();
+    }
+
+    function calcAgency() {
+      const clients = Number(document.getElementById('clients').value) || 0;
+      const val = Number(document.getElementById('valuePerClient').value) || 0;
+      const rate = Number(document.getElementById('feeRate').value) || 0;
+      document.getElementById('feeLabel').textContent = rate + '%';
+      const perClient = Math.round(val * (rate / 100));
+      const total = perClient * clients;
+      document.getElementById('perClientRev').textContent = perClient.toLocaleString() + '만 원';
+      document.getElementById('monthlyRev').textContent = total.toLocaleString() + '만 원';
+    }
+
+    function calcCache() {
+      const q = Number(document.getElementById('dailyQueries').value) || 0;
+      const c = Number(document.getElementById('costPer1k').value) || 0;
+      const hit = Number(document.getElementById('hitRate').value) || 0;
+      document.getElementById('hitLabel').textContent = hit + '%';
+      const monthlyBefore = Math.round((q * 30 / 1000) * c);
+      const monthlyAfter = Math.round(monthlyBefore * (1 - hit / 100));
+      const saved = monthlyBefore - monthlyAfter;
+      const cut = Math.round(saved * 0.25);
+      document.getElementById('beforeCost').textContent = monthlyBefore.toLocaleString() + '원';
+      document.getElementById('afterCost').textContent = monthlyAfter.toLocaleString() + '원';
+      document.getElementById('savedCost').textContent = saved.toLocaleString() + '원';
+      document.getElementById('agencyCut').textContent = cut.toLocaleString() + '원/월';
+    }
+
+    function calcSecurity() {
+      const chks = document.querySelectorAll('.sec-chk');
+      const checked = Array.from(chks).filter(c => c.checked).length;
+      const pct = (checked / chks.length) * 100;
+      const fill = document.getElementById('secFill');
+      fill.style.width = pct + '%';
+      let status = '위험';
+      let color = '#f87171';
+      if (checked >= 4) { status = '안전'; color = '#34d399'; }
+      else if (checked >= 2) { status = '주의'; color = '#fbbf24'; }
+      fill.style.background = color;
+      document.getElementById('secScoreText').textContent = `${checked} / ${chks.length} (${status})`;
+    }
+
+    calcAgency();
+    calcCache();
+    calcSecurity();
+  </script>
+</body>
+</html>
