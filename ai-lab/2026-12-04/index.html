@@ -265,8 +265,8 @@
         <h2>이번 턴, 모델이 실제로 읽은 양</h2>
         <p class="desc">앞부분을 다시 읽지 않고 캐시에서 꺼내 쓴 비율입니다. 규칙을 '시스템 지시 재작성'으로 전달하면 이 초록색이 통째로 사라집니다.</p>
         <div class="stat-grid">
-          <div class="stat"><div class="k">캐시에서 재사용</div><div class="v green"><span id="sCached">0</span> <small>토큰</small></div></div>
-          <div class="stat"><div class="k">새로 계산(정가)</div><div class="v amber"><span id="sFresh">0</span> <small>토큰</small></div></div>
+          <div class="stat"><div class="k">이번 턴 캐시 재사용</div><div class="v green"><span id="sCached">0</span> <small>토큰</small></div></div>
+          <div class="stat"><div class="k">이번 턴 새로 계산(정가)</div><div class="v amber"><span id="sFresh">0</span> <small>토큰</small></div></div>
           <div class="stat"><div class="k">세션 누적 입력 비용</div><div class="v"><span id="sCost">$0.000</span></div></div>
           <div class="stat"><div class="k">캐시 상태</div><div class="v" id="sCacheState" style="font-size:15px">따뜻함</div></div>
         </div>
@@ -394,9 +394,10 @@
 
   function fmt(n) { return n.toLocaleString('ko-KR'); }
   function money(v) {
-    if (v >= 1000) return '$' + v.toLocaleString('en-US', { maximumFractionDigits: 0 });
+    if (v >= 1000) return '$' + Math.round(v).toLocaleString('en-US');
     if (v >= 1) return '$' + v.toFixed(2);
-    return '$' + v.toFixed(3);
+    if (v >= 0.01) return '$' + v.toFixed(3);
+    return '$' + v.toFixed(4);
   }
   function pct(a, b) { return b > 0 ? (a / b) * 100 : 0; }
 
@@ -475,9 +476,11 @@
     turn: 0,            // 진행된 사용자 턴 수 (0..2)
     messages: [],
     ruleMode: null,     // null | 'system_input' | 'rewrite' | 'user_message'
-    cacheCold: false,
-    cachedTokens: 0,
-    freshTokens: 0,
+    cacheCold: false,   // 다음 턴은 새 캐시를 만든다
+    cachedTokens: 0,    // 누적: 캐시로 읽은 토큰
+    freshTokens: 0,     // 누적: 정가로 읽은 토큰
+    lastCached: 0,      // 이번 턴 구성
+    lastFresh: 0,
     ruleTokensUsed: 0
   };
 
@@ -492,10 +495,16 @@
     var prompt = promptTokensForTurn(turnIndex);
     var newPart = 200; // 이번에 새로 들어온 사용자 메시지
     if (state.cacheCold) {
+      // 방금 시스템 지시를 다시 썼다 → 이번 턴에 새 캐시를 만든다
       state.freshTokens += prompt;
+      state.lastFresh = prompt;
+      state.lastCached = 0;
+      state.cacheCold = false;
     } else {
       state.freshTokens += newPart;
       state.cachedTokens += (prompt - newPart);
+      state.lastFresh = newPart;
+      state.lastCached = prompt - newPart;
     }
   }
 
@@ -543,7 +552,7 @@
     } else if (state.ruleMode === 'system_input') {
       html += '<span class="chip ok">규칙: 시스템급 · 캐시 유지</span>';
     } else if (state.ruleMode === 'rewrite') {
-      html += '<span class="chip bad">규칙: 시스템급 · 캐시 무효화</span>';
+      html += '<span class="chip warn">규칙: 시스템급 · 캐시 재구성</span>';
     } else {
       html += '<span class="chip warn">규칙: 사용자 메시지 · 권한 약함</span>';
     }
@@ -575,23 +584,26 @@
   }
 
   function renderStats() {
-    document.getElementById('sCached').textContent = fmt(state.cachedTokens);
-    document.getElementById('sFresh').textContent = fmt(state.freshTokens);
+    document.getElementById('sCached').textContent = fmt(state.lastCached);
+    document.getElementById('sFresh').textContent = fmt(state.lastFresh);
     document.getElementById('sCost').textContent = money(cost());
     var st = document.getElementById('sCacheState');
-    if (state.turn === 0) {
+    if (state.turn === 0 && !state.ruleMode) {
       st.textContent = '대기 중';
       st.className = 'v';
     } else if (state.cacheCold) {
-      st.textContent = '식음 · 전체 재계산';
+      st.textContent = '무효화 · 다음 턴 재구성';
       st.className = 'v red';
+    } else if (state.ruleMode === 'rewrite') {
+      st.textContent = '재구성됨 · 이후 재사용';
+      st.className = 'v amber';
     } else {
       st.textContent = '따뜻함 · 재사용 중';
       st.className = 'v green';
     }
-    var tot = state.cachedTokens + state.freshTokens;
+    var tot = state.lastCached + state.lastFresh;
     var strip = document.getElementById('strip');
-    var cw = tot ? (state.cachedTokens / tot) * 100 : 100;
+    var cw = tot ? (state.lastCached / tot) * 100 : 0;
     strip.innerHTML = '<div class="cached" style="width:' + cw + '%"></div><div class="fresh" style="width:' + (100 - cw) + '%"></div>';
   }
 
@@ -606,7 +618,8 @@
   // ---------- 동작 ----------
   function resetSession() {
     state.turn = 0; state.messages = []; state.ruleMode = null;
-    state.cacheCold = false; state.cachedTokens = 0; state.freshTokens = 0; state.ruleTokensUsed = 0;
+    state.cacheCold = false; state.cachedTokens = 0; state.freshTokens = 0;
+    state.lastCached = 0; state.lastFresh = 0; state.ruleTokensUsed = 0;
     var s = SCENARIOS[state.key];
     state.messages.push({ role: 'sys', text: '시스템 지시: ' + s.system + ' / 사용 가능 도구: ' + s.toolsBefore.join(', ') });
     renderAll();
@@ -663,12 +676,13 @@
     state.ruleTokensUsed = RULE_TOKENS;
 
     if (mode === 'rewrite') {
-      state.cacheCold = true;
-      // 다시 쓰는 순간, 지금까지의 대화 전체를 새로 계산
+      // 다시 쓰는 순간, 지금까지의 대화 전체를 정가로 한 번 더 읽는다
       var prefix = BASE_TOKENS + state.turn * 600;
-      state.cachedTokens = 0;
       state.freshTokens += prefix + RULE_TOKENS;
-      state.messages.push({ role: 'rule', text: s.rule + '\n\n(전달 방식: 시스템 지시 다시 쓰기 — 이 시점부터 캐시가 무효화됩니다)' });
+      state.lastCached = 0;
+      state.lastFresh = prefix + RULE_TOKENS;
+      state.cacheCold = true;
+      state.messages.push({ role: 'rule', text: s.rule + '\n\n(전달 방식: 시스템 지시 다시 쓰기 — 대화 전체를 다시 읽어 캐시를 새로 만듭니다)' });
     } else if (mode === 'user_message') {
       state.freshTokens += RULE_TOKENS;
       state.messages.push({ role: 'rule', text: s.rule + '\n\n(전달 방식: 사용자 메시지 — 캐시는 유지되지만 권한이 약하고, 사용자가 "무시해"라고 흉내낼 수 있습니다)' });
@@ -727,24 +741,17 @@
     for (var i = 1; i <= changes; i++) {
       changeTurns[Math.max(1, Math.round((turns * i) / (changes + 1)))] = true;
     }
-    var cold = false;
     for (var t = 1; t <= turns; t++) {
       var prompt = BASE_TOKENS + (t - 1) * tokPerTurn + q;
       var isChange = !!changeTurns[t];
       var extra = isChange ? RULE_TOKENS : 0;
 
-      if (strategy === 'rewrite') {
-        if (isChange) { cold = true; }
-        if (cold) { fresh += prompt + extra; }
-        else { fresh += q + extra; cached += prompt - q; }
+      if (strategy === 'rewrite' && isChange) {
+        // 지시를 다시 쓰면 지금까지의 대화 전체를 정가로 한 번 더 읽고, 새 캐시를 만든다
+        fresh += prompt + extra;
       } else {
-        // system_input / user_message: 캐시 유지
         fresh += q + extra;
         cached += prompt - q;
-      }
-      if (isChange && strategy === 'rewrite') {
-        // 다시 쓴 시점 이후에도 캐시는 계속 차갑다
-        cold = true;
       }
     }
     return { fresh: fresh, cached: cached };
