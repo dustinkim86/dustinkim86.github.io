@@ -496,8 +496,8 @@ function renderDecoys() {
   DECOYS.forEach(function (d, i) {
     var row = document.createElement('div');
     row.className = 'decoy-row';
-    var opts = FOLDERS.map(function (f) {
-      return '<option value="' + f.v + '"' + (i === 0 ? ' selected' : '') + '>' + f.label + '</option>';
+    var opts = FOLDERS.map(function (f, j) {
+      return '<option value="' + f.v + '"' + (j === 0 ? ' selected' : '') + '>' + f.label + '</option>';
     }).join('');
     row.innerHTML = '<input type="checkbox" id="' + d.id + '" onchange="drawDecoyTree()" />' +
       '<span class="name">' + d.name + '</span>' +
