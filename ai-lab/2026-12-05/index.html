@@ -385,7 +385,7 @@
         </div>
 
         <div class="breakdown" id="breakdown"></div>
-        <div class="notice" style="margin-top:14px;">견적은 "사고 1건을 막는 값"으로 설명하세요. 예: GCP 사고 사례는 경보가 늦어 <b>C$75,951</b>(약 7,600만원) 청구를 받았습니다. 점검 300만원은 그 1/25입니다.</div>
+        <div class="notice" style="margin-top:14px;" id="quoteNote">견적은 "사고 1건을 막는 값"으로 설명하세요. 예: GCP 사고 사례는 경보가 늦어 C$75,951(약 7,600만원) 청구를 받았습니다.</div>
       </div>
     </section>
 
@@ -501,7 +501,7 @@ function renderDecoys() {
     }).join('');
     row.innerHTML = '<input type="checkbox" id="' + d.id + '" onchange="drawDecoyTree()" />' +
       '<span class="name">' + d.name + '</span>' +
-      '<select id="' + d.id + '_folder">' + opts + '</select>';
+      '<select id="' + d.id + '_folder" onchange="drawDecoyTree()">' + opts + '</select>';
     wrap.appendChild(row);
   });
 }
@@ -541,6 +541,13 @@ var AGENT_STEPS = [
 function resetSim() {
   running = false;
   document.getElementById('runBtn').disabled = false;
+  DECOYS.forEach(function (d) {
+    var cb = document.getElementById(d.id);
+    if (cb) cb.checked = false;
+    var sel = document.getElementById(d.id + '_folder');
+    if (sel) sel.value = 'root';
+  });
+  drawDecoyTree();
   document.getElementById('simLog').innerHTML = '<div><span class="t">대기</span>미끼를 배치하고 실행을 눌러 주세요.</div>';
   var r = document.getElementById('simResult');
   r.className = 'result';
@@ -684,6 +691,11 @@ function calcQuote() {
     d.innerHTML = '<span>' + r[0] + '</span><span class="amt">' + r[1] + '</span>';
     b.appendChild(d);
   });
+
+  var ratio = Math.round(7600 / once);
+  document.getElementById('quoteNote').innerHTML =
+    '견적은 "사고 1건을 막는 값"으로 설명하세요. 예: GCP 사고 사례는 경보가 늦어 <b>C$75,951</b>(약 7,600만원) 청구를 받았습니다. ' +
+    '위 견적 ' + once.toLocaleString('ko-KR') + '만원은 그 1/' + ratio + '입니다.';
 }
 
 /* ---------- init ---------- */
