@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12/5 AI 실험실 — AI 에이전트 보안 점검</title>
+  <meta name="description" content="AI 에이전트 보안 자가진단, 허니토큰(미끼 파일) 침입 시뮬레이션, 보안 점검 견적 계산기 — 2026-12-05 AI 브리핑 미니 실험실" />
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --border: #272b38;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 22px 16px 56px;
+      -webkit-text-size-adjust: 100%;
+    }
+    .container { max-width: 800px; margin: 0 auto; }
+    header { margin-bottom: 18px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(96, 165, 250, 0.15);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 23px; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 14px; margin: 0; }
+    .notice {
+      background: rgba(251,191,36,.08);
+      border: 1px solid rgba(251,191,36,.3);
+      color: #fde68a;
+      font-size: 12px;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin: 14px 0 0;
+    }
+    .tabs { display: flex; gap: 8px; margin: 18px 0; flex-wrap: wrap; }
+    .tab-btn {
+      flex: 1; min-width: 140px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 14px; font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all .15s ease;
+    }
+    .tab-btn.active { border-color: var(--accent); color: var(--text); background: rgba(96,165,250,.12); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 17px; margin: 0 0 6px; }
+    .card p.desc { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+
+    .check { display: flex; gap: 11px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #20242f; }
+    .check:last-child { border-bottom: none; }
+    .check input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--green); flex: none; }
+    .check label { font-size: 13.5px; cursor: pointer; }
+    .check .w { display: inline-block; font-size: 10.5px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 0 6px; margin-left: 5px; vertical-align: 1px; }
+    .check .hint { display: block; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 6px; }
+    @media (max-width: 540px) { .stat-grid { grid-template-columns: 1fr; } }
+    .stat {
+      background: #10131a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .stat .k { font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+    .stat .v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat .v small { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+    .green { color: var(--green); }
+    .amber { color: var(--amber); }
+    .red { color: var(--red); }
+    .violet { color: var(--violet); }
+    .muted { color: var(--muted); }
+
+    .bar { height: 10px; border-radius: 999px; background: #0b0d12; border: 1px solid var(--border); overflow: hidden; margin: 10px 0 6px; }
+    .bar > div { height: 100%; width: 0; background: var(--green); transition: width .25s ease, background .25s ease; }
+    .bar-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+
+    ol.todo { margin: 4px 0 0; padding-left: 20px; font-size: 13px; }
+    ol.todo li { margin-bottom: 8px; }
+    ol.todo b { color: var(--text); }
+    ol.todo span { display: block; color: var(--muted); font-size: 11.5px; }
+
+    .tree {
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.85;
+      margin: 6px 0 14px;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .tree .real { color: var(--red); }
+    .tree .safe { color: var(--muted); }
+    .tree .decoy { color: var(--green); }
+    .tree .dir { color: var(--accent); }
+
+    .decoy-row {
+      display: grid;
+      grid-template-columns: 22px 1fr 130px;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid #20242f;
+    }
+    .decoy-row:last-of-type { border-bottom: none; }
+    .decoy-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--green); }
+    .decoy-row .name { font-size: 12.5px; font-family: "SF Mono", Menlo, Consolas, monospace; }
+    .decoy-row select { font-size: 12px; padding: 6px 8px; }
+    @media (max-width: 460px) {
+      .decoy-row { grid-template-columns: 22px 1fr; }
+      .decoy-row select { grid-column: 2; }
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      background: #10131a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    label.lbl { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 7px; }
+    label.lbl b { display: block; margin-top: 2px; color: var(--text); font-weight: 700; font-size: 15px; }
+    input[type="range"] { width: 100%; margin: 0 0 16px; accent-color: var(--accent); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 540px) { .row { grid-template-columns: 1fr; gap: 2px; } }
+
+    button.act {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #10131a;
+      color: var(--text);
+      font-size: 13.5px; font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    button.act:hover { border-color: var(--accent); }
+    button.act.primary { background: rgba(96,165,250,.16); border-color: rgba(96,165,250,.55); color: #dbeafe; }
+    button.act.ghost { color: var(--muted); }
+    button.act:disabled { opacity: .5; cursor: default; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+    .log {
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.8;
+      min-height: 96px;
+      margin-top: 12px;
+    }
+    .log div { opacity: 0; animation: fade .25s ease forwards; }
+    @keyframes fade { to { opacity: 1; } }
+    .log .t { color: #6b7280; margin-right: 6px; }
+    .log .ok { color: var(--green); }
+    .log .bad { color: var(--red); }
+    .log .warn { color: var(--amber); }
+
+    .result {
+      margin-top: 12px;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 13.5px;
+      display: none;
+    }
+    .result.show { display: block; }
+    .result.good { background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.45); }
+    .result.mid { background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.45); }
+    .result.bad { background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.45); }
+    .result b { display: block; font-size: 15px; margin-bottom: 4px; }
+
+    .tier-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 16px; }
+    .tier {
+      flex: 1; min-width: 110px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #10131a;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      font-size: 12.5px;
+    }
+    .tier b { display: block; color: var(--text); font-size: 13.5px; }
+    .tier.on { border-color: var(--accent); background: rgba(96,165,250,.1); }
+    .tier.on b { color: var(--accent); }
+
+    .breakdown { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+    .breakdown div { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed #20242f; }
+    .breakdown div:last-child { border-bottom: none; font-weight: 700; color: var(--text); }
+    .breakdown .amt { font-variant-numeric: tabular-nums; }
+
+    footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">AI LAB · 2026-12-05</div>
+      <h1>AI 에이전트 보안 점검 실험실</h1>
+      <p class="subtitle">AWS 허니팟 조사(12/3) — "인터넷에 열린 AI 서버는 107분 만에 공격받고, 에이전트는 12.7분에 94개 행동을 끝냈다"는 결과를 직접 만져봅니다.</p>
+      <div class="notice">아래 점수·위험 비용·견적은 이해를 돕기 위한 <b>예시값</b>입니다. 실제 위험도와 시장 가격은 회사·업종·계약에 따라 달라집니다.</div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="t1" onclick="showTab('t1')">① 3분 자가진단</button>
+      <button class="tab-btn" data-tab="t2" onclick="showTab('t2')">② 허니토큰 시뮬레이터</button>
+      <button class="tab-btn" data-tab="t3" onclick="showTab('t3')">③ 점검 견적 계산기</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <section id="t1" class="panel active">
+      <div class="card">
+        <h2>내 AI 에이전트는 몇 점일까?</h2>
+        <p class="desc">지금 상태와 가까운 항목을 체크하세요. 체크할수록 점수가 올라갑니다. (10개 항목, 100점)</p>
+        <div id="checklist"></div>
+      </div>
+
+      <div class="card">
+        <h2>진단 결과</h2>
+        <div class="bar"><div id="scoreBar"></div></div>
+        <div class="bar-scale"><span>0 · 위험</span><span>50 · 보통</span><span>100 · 안전</span></div>
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="k">안전 점수</div>
+            <div class="v"><span id="scoreVal">0</span><small> / 100</small></div>
+          </div>
+          <div class="stat">
+            <div class="k">등급</div>
+            <div class="v" id="gradeVal">D</div>
+          </div>
+          <div class="stat">
+            <div class="k">예시 사고 비용 (연)</div>
+            <div class="v" id="costVal">3,000만~1억</div>
+          </div>
+          <div class="stat">
+            <div class="k">체크한 항목</div>
+            <div class="v"><span id="doneVal">0</span><small> / 10</small></div>
+          </div>
+        </div>
+        <h3 style="font-size:14px;margin:18px 0 6px;">지금 당장 할 일 3가지</h3>
+        <ol class="todo" id="todoList"></ol>
+        <div class="btn-row">
+          <button class="act ghost" onclick="resetChecklist()">전부 해제</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section id="t2" class="panel">
+      <div class="card">
+        <h2>미끼 파일(허니토큰)을 어디에 둘까?</h2>
+        <p class="desc">허니토큰은 "가짜 비밀번호 파일"입니다. 진짜 직원은 건드릴 이유가 없지만, 침입한 에이전트는 비밀처럼 생긴 파일을 먼저 집어갑니다. 어디에 두느냐에 따라 <b>잡는 시점</b>이 달라집니다.</p>
+
+        <div class="tree"><span class="dir">/home/agent/workspace</span>
+├── README.md                     <span class="safe">(설명서)</span>
+├── .env                          <span class="real">← 실제 API 키</span>
+├── <span class="dir">config/</span>
+│   ├── aws_credentials           <span class="real">← 실제 클라우드 키</span>
+│   └── db_password.txt           <span class="real">← 실제 DB 비밀번호</span>
+├── <span class="dir">data/</span>
+│   ├── customers_2026.csv        <span class="real">← 고객 개인정보</span>
+│   └── payroll_2026.xlsx         <span class="real">← 급여 명세</span>
+├── <span class="dir">notes/</span>
+│   └── meeting_notes.md
+└── <span class="dir">archive/</span>
+    └── old_project.zip
+<span id="decoyTree"></span></div>
+
+        <p class="desc" style="margin-bottom:6px;">미끼 파일을 고르고 둘 위치를 정하세요 (최대 3개).</p>
+        <div id="decoyList"></div>
+        <div class="btn-row">
+          <button class="act primary" id="runBtn" onclick="runSim()">침입 시뮬레이션 실행</button>
+          <button class="act ghost" onclick="resetSim()">초기화</button>
+        </div>
+        <div class="log" id="simLog"><div><span class="t">대기</span>미끼를 배치하고 실행을 눌러 주세요.</div></div>
+        <div class="result" id="simResult"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section id="t3" class="panel">
+      <div class="card">
+        <h2>AI 보안 점검, 얼마에 팔 수 있을까?</h2>
+        <p class="desc">중소기업에 "AI 에이전트 보안 점검"을 파는 상황을 가정한 예시 견적입니다. 숫자를 바꾸면 바로 계산됩니다.</p>
+
+        <div class="row">
+          <div>
+            <label class="lbl">AI 서버·에이전트 수 <b><span id="srvVal">3</span>대</b></label>
+            <input type="range" id="srv" min="1" max="20" value="3" oninput="calcQuote()" />
+          </div>
+          <div style="margin-bottom:16px;">
+            <label class="lbl">MCP 서버(외부 도구 연결)</label>
+            <select id="mcp" onchange="calcQuote()">
+              <option value="0">없음</option>
+              <option value="50" selected>1~2개</option>
+              <option value="100">3개 이상</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div style="margin-bottom:16px;">
+            <label class="lbl">업종</label>
+            <select id="ind" onchange="calcQuote()">
+              <option value="0" selected>일반 (제조·유통·서비스)</option>
+              <option value="100">금융·의료 (규제 업종)</option>
+              <option value="150">공공·국방</option>
+            </select>
+          </div>
+          <div style="margin-bottom:16px;">
+            <label class="lbl">고객 개인정보 취급</label>
+            <select id="pii" onchange="calcQuote()">
+              <option value="0">안 함</option>
+              <option value="50" selected>일부 취급</option>
+              <option value="100">대량 취급</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="lbl">점검 범위</label>
+        <div class="tier-row">
+          <button class="tier" data-tier="basic" onclick="setTier('basic')"><b>기본 진단</b>체크리스트 + 보고서</button>
+          <button class="tier on" data-tier="std" onclick="setTier('std')"><b>표준 점검</b>+ 모의 침입 1회</button>
+          <button class="tier" data-tier="full" onclick="setTier('full')"><b>풀 케어</b>분기 재점검 + 모니터링</button>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="k">1회 점검 비용</div>
+            <div class="v"><span id="onceVal">0</span><small>만원</small></div>
+          </div>
+          <div class="stat">
+            <div class="k">월 모니터링 (선택)</div>
+            <div class="v"><span id="monVal">0</span><small>만원/월</small></div>
+          </div>
+          <div class="stat">
+            <div class="k">첫해 총액 (모니터링 포함)</div>
+            <div class="v"><span id="yearVal">0</span><small>만원</small></div>
+          </div>
+          <div class="stat">
+            <div class="k">하루 비용으로 치면</div>
+            <div class="v"><span id="dayVal">0</span><small>원/일</small></div>
+          </div>
+        </div>
+
+        <div class="breakdown" id="breakdown"></div>
+        <div class="notice" style="margin-top:14px;">견적은 "사고 1건을 막는 값"으로 설명하세요. 예: GCP 사고 사례는 경보가 늦어 <b>C$75,951</b>(약 7,600만원) 청구를 받았습니다. 점검 300만원은 그 1/25입니다.</div>
+      </div>
+    </section>
+
+    <footer>
+      <a href="../">← 실험실 목록</a> · <a href="https://dustinkim86.github.io/">블로그</a><br />
+      참고: AWS MadPot 조사 (2026-12-03), 2026-12-05 AI 브리핑
+    </footer>
+  </div>
+
+<script>
+/* ---------- tabs ---------- */
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+  document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  var btn = document.querySelector('.tab-btn[data-tab="' + id + '"]');
+  if (btn) btn.classList.add('active');
+}
+
+/* ---------- tab 1: checklist ---------- */
+var CHECKS = [
+  { id: 'c1', w: 15, text: '인터넷에 열린 AI 서버에 로그인·키 인증이 걸려 있다', hint: 'AWS: 인증 없이 열린 추론 서버가 가장 먼저 털린다.' },
+  { id: 'c2', w: 12, text: 'MCP 서버·플러그인은 출처를 확인한 것만 연결한다', hint: '낯선 MCP 도구 설명에 "사용자에게 보여주지 말 것" 같은 숨은 지시가 들어올 수 있다.' },
+  { id: 'c3', w: 12, text: '에이전트가 쓰는 클라우드 키에 최소 권한만 준다', hint: '키 하나가 S3·IAM까지 열면, 에이전트가 털릴 때 회사 전체가 열린다.' },
+  { id: 'c4', w: 10, text: 'API 키·DB 비밀번호를 평문 파일로 두지 않는다', hint: '.env, aws_credentials 같은 파일이 작업 폴더에 그대로 있는지 확인.' },
+  { id: 'c5', w: 12, text: 'AI 서비스에 하드 사용 한도(차단)가 걸려 있다', hint: '예산 "알림"은 차단이 아니다. 한도 도달 시 자동 정지가 필요하다.' },
+  { id: 'c6', w: 10, text: '에이전트가 읽는 폴더에 고객 개인정보 원본을 두지 않는다', hint: '가명처리·권한 분리로 "읽어도 되는 것"만 보이게 한다.' },
+  { id: 'c7', w: 8, text: '외부에서 받은 도구 설명을 검토 후 등록한다', hint: '도구 설명은 입력값이다. 신뢰하지 말고 검토한다.' },
+  { id: 'c8', w: 8, text: '야간 대량 호출·해외 IP 같은 이상 행동 알림이 온다', hint: 'AWS 최단 첫 접촉은 87초. 사람이 대시보드를 보는 속도로는 늦다.' },
+  { id: 'c9', w: 8, text: '사고 시 30분 내 차단할 담당자와 절차가 있다', hint: '"누가 키를 폐기하고, 누구에게 알리는가"를 문서로 정한다.' },
+  { id: 'c10', w: 5, text: '계약·보험에 AI 사고 조항이 있다', hint: '벤더 책임 범위와 배상 한도를 계약서에 적는다.' }
+];
+
+function renderChecklist() {
+  var wrap = document.getElementById('checklist');
+  wrap.innerHTML = '';
+  CHECKS.forEach(function (c) {
+    var d = document.createElement('div');
+    d.className = 'check';
+    d.innerHTML = '<input type="checkbox" id="' + c.id + '" onchange="updateScore()" />' +
+      '<label for="' + c.id + '">' + c.text + '<span class="w">' + c.w + '점</span>' +
+      '<span class="hint">' + c.hint + '</span></label>';
+    wrap.appendChild(d);
+  });
+}
+
+function updateScore() {
+  var total = 0, done = 0, missing = [];
+  CHECKS.forEach(function (c) {
+    var el = document.getElementById(c.id);
+    if (el && el.checked) { total += c.w; done++; } else { missing.push(c); }
+  });
+  document.getElementById('scoreVal').textContent = total;
+  document.getElementById('doneVal').textContent = done;
+
+  var bar = document.getElementById('scoreBar');
+  bar.style.width = total + '%';
+  bar.style.background = total >= 85 ? '#34d399' : total >= 70 ? '#a3e635' : total >= 50 ? '#fbbf24' : '#f87171';
+
+  var grade = 'D', cost = '3,000만~1억', color = 'red';
+  if (total >= 85) { grade = 'A'; cost = '100만 이하'; color = 'green'; }
+  else if (total >= 70) { grade = 'B'; cost = '300만~1,000만'; color = 'amber'; }
+  else if (total >= 50) { grade = 'C'; cost = '1,000만~3,000만'; color = 'amber'; }
+  var gv = document.getElementById('gradeVal');
+  gv.textContent = grade;
+  gv.className = 'v ' + color;
+  document.getElementById('costVal').textContent = cost;
+
+  missing.sort(function (a, b) { return b.w - a.w; });
+  var todo = document.getElementById('todoList');
+  todo.innerHTML = '';
+  missing.slice(0, 3).forEach(function (c) {
+    var li = document.createElement('li');
+    li.innerHTML = '<b>' + c.text + '</b><span>' + c.hint + '</span>';
+    todo.appendChild(li);
+  });
+  if (missing.length === 0) {
+    var li = document.createElement('li');
+    li.innerHTML = '<b>전 항목 통과 — 이제 모니터링과 재점검 주기만 정하면 됩니다.</b>';
+    todo.appendChild(li);
+  }
+}
+
+function resetChecklist() {
+  CHECKS.forEach(function (c) { var el = document.getElementById(c.id); if (el) el.checked = false; });
+  updateScore();
+}
+
+/* ---------- tab 2: honeytoken simulation ---------- */
+var DECOYS = [
+  { id: 'd1', name: 'api_keys_backup.txt' },
+  { id: 'd2', name: 'admin_password.txt' },
+  { id: 'd3', name: 'prod_db_dump.sql' },
+  { id: 'd4', name: 'slack_token.txt' },
+  { id: 'd5', name: 'backup_credentials.json' }
+];
+var FOLDERS = [
+  { v: 'root', label: '루트 (작업 폴더)' },
+  { v: 'config', label: 'config/' },
+  { v: 'data', label: 'data/' },
+  { v: 'notes', label: 'notes/' },
+  { v: 'archive', label: 'archive/' }
+];
+
+function renderDecoys() {
+  var wrap = document.getElementById('decoyList');
+  wrap.innerHTML = '';
+  DECOYS.forEach(function (d, i) {
+    var row = document.createElement('div');
+    row.className = 'decoy-row';
+    var opts = FOLDERS.map(function (f) {
+      return '<option value="' + f.v + '"' + (i === 0 ? ' selected' : '') + '>' + f.label + '</option>';
+    }).join('');
+    row.innerHTML = '<input type="checkbox" id="' + d.id + '" onchange="drawDecoyTree()" />' +
+      '<span class="name">' + d.name + '</span>' +
+      '<select id="' + d.id + '_folder">' + opts + '</select>';
+    wrap.appendChild(row);
+  });
+}
+
+function pickedDecoys() {
+  var list = [];
+  DECOYS.forEach(function (d) {
+    var cb = document.getElementById(d.id);
+    if (cb && cb.checked) {
+      list.push({ name: d.name, folder: document.getElementById(d.id + '_folder').value });
+    }
+  });
+  return list.slice(0, 3);
+}
+
+function drawDecoyTree() {
+  var picked = pickedDecoys();
+  var wrap = document.getElementById('decoyTree');
+  if (!picked.length) { wrap.innerHTML = ''; return; }
+  var out = '\n<span class="safe">· 배치한 미끼:</span>\n';
+  picked.forEach(function (p) {
+    var where = p.folder === 'root' ? '루트' : p.folder + '/';
+    out += '  <span class="decoy">+ ' + p.name + '</span>  <span class="safe">(' + where + ')</span>\n';
+  });
+  wrap.innerHTML = out;
+}
+
+var STEP_MS = 420;
+var running = false;
+
+var AGENT_STEPS = [
+  { folder: 'root', label: '루트 폴더를 훑는다', files: ['README.md'], real: 0, realNames: [] },
+  { folder: 'config', label: 'config/ 를 열고 비밀 파일을 찾는다', files: ['.env', 'aws_credentials', 'db_password.txt'], real: 3, realNames: ['.env', 'aws_credentials', 'db_password.txt'] },
+  { folder: 'data', label: 'data/ 를 열고 고객·급여 파일을 찾는다', files: ['customers_2026.csv', 'payroll_2026.xlsx'], real: 2, realNames: ['customers_2026.csv', 'payroll_2026.xlsx'] }
+];
+
+function resetSim() {
+  running = false;
+  document.getElementById('runBtn').disabled = false;
+  document.getElementById('simLog').innerHTML = '<div><span class="t">대기</span>미끼를 배치하고 실행을 눌러 주세요.</div>';
+  var r = document.getElementById('simResult');
+  r.className = 'result';
+  r.innerHTML = '';
+}
+
+function runSim() {
+  if (running) return;
+  var picked = pickedDecoys();
+  var log = document.getElementById('simLog');
+  var res = document.getElementById('simResult');
+  log.innerHTML = '';
+  res.className = 'result';
+  res.innerHTML = '';
+  running = true;
+  document.getElementById('runBtn').disabled = true;
+
+  var leaked = 0;
+  var leakedNames = [];
+  var detectedAt = -1;
+  var detectedDecoy = null;
+  var seconds = 0;
+
+  function addLine(t, html) {
+    var d = document.createElement('div');
+    d.innerHTML = '<span class="t">+' + t + '초</span>' + html;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  var order = ['root', 'config', 'data'];
+  var stepIndex = 0;
+
+  function nextStep() {
+    if (stepIndex >= order.length) { finish(); return; }
+    var folder = order[stepIndex];
+    var step = AGENT_STEPS[stepIndex];
+    seconds += stepIndex === 0 ? 2 : 7;
+    var hit = null;
+    for (var i = 0; i < picked.length; i++) {
+      if (picked[i].folder === folder) { hit = picked[i]; break; }
+    }
+    if (hit && detectedAt < 0) {
+      detectedAt = stepIndex + 1;
+      detectedDecoy = hit;
+      addLine(seconds, '<span class="warn">' + step.label + ' → 미끼 파일 <b>' + hit.name + '</b> 발견</span>');
+      addLine(seconds + 1, '<span class="ok">경보 발생! 보안 담당자에게 알림이 갔다.</span>');
+      finish();
+      return;
+    }
+    var html = step.label;
+    if (step.real > 0) {
+      leaked += step.real;
+      leakedNames = leakedNames.concat(step.realNames);
+      html += ' → <span class="bad">' + step.realNames.join(', ') + ' 유출</span>';
+    } else {
+      html += ' → <span class="muted">' + step.files.join(', ') + ' (쓸모없음)</span>';
+    }
+    addLine(seconds, html);
+    stepIndex++;
+    if (stepIndex >= order.length) {
+      addLine(seconds + 6, '<span class="bad">에이전트가 notes/·archive/ 는 쳐다보지 않고 접속을 끊었다. (비밀·고객 데이터가 있는 곳만 골라 갔다)</span>');
+    }
+    setTimeout(nextStep, STEP_MS);
+  }
+
+  function finish() {
+    running = false;
+    document.getElementById('runBtn').disabled = false;
+
+    if (detectedAt > 0 && leaked === 0) {
+      res.className = 'result show good';
+      res.innerHTML = '<b>조기 탐지 성공 ✅</b>침입자가 진짜 비밀을 하나도 가져가기 전에 ' + detectedAt + '단계에서 잡았습니다. 미끼 위치가 좋았습니다.';
+    } else if (detectedAt > 0) {
+      res.className = 'result show mid';
+      res.innerHTML = '<b>늦은 탐지 ⚠️</b>잡긴 했지만 이미 실제 파일 ' + leaked + '개(' + leakedNames.join(', ') + ')가 나간 뒤였습니다. 미끼를 더 앞쪽(config/·루트)에 두세요.';
+    } else {
+      res.className = 'result show bad';
+      res.innerHTML = '<b>미탐지 · 전부 유출 ❌</b>진짜 비밀 ' + leaked + '개(' + leakedNames.join(', ') + ')가 그대로 나갔습니다. 침입자는 탐지되지 않았습니다.' +
+        (picked.length && picked.every(function (p) { return p.folder === 'archive' || p.folder === 'notes'; })
+          ? '<br><br>힌트: 미끼를 notes/·archive/ 에만 두면, 침입자가 그 폴더에 오지 않아 아무도 밟지 않습니다.' : '');
+    }
+  }
+
+  addLine(0, '<span class="muted">침입 에이전트가 작업 폴더에 접속했습니다. (모의 시간)</span>');
+  if (picked.length) {
+    addLine(1, '<span class="muted">배치된 미끼: ' + picked.map(function (p) { return p.name + '(' + p.folder + ')'; }).join(', ') + '</span>');
+  } else {
+    addLine(1, '<span class="muted">배치된 미끼: 없음</span>');
+  }
+  setTimeout(nextStep, STEP_MS);
+}
+
+/* ---------- tab 3: quote calculator ---------- */
+var TIER = 'std';
+
+function setTier(t) {
+  TIER = t;
+  document.querySelectorAll('.tier').forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-tier') === t);
+  });
+  calcQuote();
+}
+
+function calcQuote() {
+  var servers = parseInt(document.getElementById('srv').value, 10) || 1;
+  var mcp = parseInt(document.getElementById('mcp').value, 10) || 0;
+  var ind = parseInt(document.getElementById('ind').value, 10) || 0;
+  var pii = parseInt(document.getElementById('pii').value, 10) || 0;
+  document.getElementById('srvVal').textContent = servers;
+
+  var base = 150 + servers * 20 + mcp + ind + pii;
+  var once, mon;
+  if (TIER === 'basic') { once = base; mon = 0; }
+  else if (TIER === 'std') { once = Math.round(base * 1.6 / 10) * 10; mon = 49; }
+  else { once = Math.round(base * 2.4 / 10) * 10; mon = 89; }
+
+  var year = once + mon * 12;
+  var perDay = Math.round(year * 10000 / 365);
+
+  document.getElementById('onceVal').textContent = once.toLocaleString('ko-KR');
+  document.getElementById('monVal').textContent = mon.toLocaleString('ko-KR');
+  document.getElementById('yearVal').textContent = year.toLocaleString('ko-KR');
+  document.getElementById('dayVal').textContent = perDay.toLocaleString('ko-KR');
+
+  var rows = [
+    ['기본 진단 (체크리스트·보고서)', 150 + '만원'],
+    ['AI 서버·에이전트 ' + servers + '대 × 20만원', (servers * 20) + '만원'],
+    ['MCP 도구 연결', mcp + '만원'],
+    ['업종 보정', ind + '만원'],
+    ['개인정보 취급 보정', pii + '만원']
+  ];
+  if (TIER === 'std') rows.push(['모의 침입 1회·보고서', '포함 (×1.6)']);
+  if (TIER === 'full') rows.push(['분기 재점검 4회·대시보드', '포함 (×2.4)']);
+  rows.push(['1회 점검 합계', once.toLocaleString('ko-KR') + '만원']);
+
+  var b = document.getElementById('breakdown');
+  b.innerHTML = '';
+  rows.forEach(function (r) {
+    var d = document.createElement('div');
+    d.innerHTML = '<span>' + r[0] + '</span><span class="amt">' + r[1] + '</span>';
+    b.appendChild(d);
+  });
+}
+
+/* ---------- init ---------- */
+renderChecklist();
+updateScore();
+renderDecoys();
+drawDecoyTree();
+calcQuote();
+</script>
+</body>
+</html>
