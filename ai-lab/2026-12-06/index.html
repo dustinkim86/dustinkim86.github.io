@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12/6 AI 실험실 — 암호 전환 D-day · AI 사업 손익 · AI 티 진단</title>
+  <meta name="description" content="2027-03-15 인증서 전환 점검, AI가 회사를 운영하면 남는가(손익 시뮬레이터), 링크드인·인스타 글의 'AI 티' 자가진단 — 2026-12-06 AI 브리핑 미니 실험실" />
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --border: #272b38;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 22px 16px 56px;
+      -webkit-text-size-adjust: 100%;
+    }
+    .container { max-width: 800px; margin: 0 auto; }
+    header { margin-bottom: 16px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(96, 165, 250, 0.15);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 23px; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 14px; margin: 0; }
+    .notice {
+      background: rgba(251,191,36,.08);
+      border: 1px solid rgba(251,191,36,.3);
+      color: #fde68a;
+      font-size: 12px;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin: 14px 0 0;
+    }
+    .tabs { display: flex; gap: 8px; margin: 18px 0; flex-wrap: wrap; }
+    .tab-btn {
+      flex: 1; min-width: 150px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13.5px; font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all .15s ease;
+    }
+    .tab-btn.active { border-color: var(--accent); color: var(--text); background: rgba(96,165,250,.12); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 17px; margin: 0 0 6px; }
+    .card p.desc { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 6px; }
+    @media (max-width: 540px) { .stat-grid { grid-template-columns: 1fr; } }
+    .stat {
+      background: #10131a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .stat .k { font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+    .stat .v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat .v small { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+    .green { color: var(--green); }
+    .amber { color: var(--amber); }
+    .red { color: var(--red); }
+    .violet { color: var(--violet); }
+    .muted { color: var(--muted); }
+
+    .bar { height: 10px; border-radius: 999px; background: #0b0d12; border: 1px solid var(--border); overflow: hidden; margin: 10px 0 6px; }
+    .bar > div { height: 100%; width: 0; background: var(--green); transition: width .25s ease, background .25s ease; }
+    .bar-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+
+    ol.todo { margin: 4px 0 0; padding-left: 20px; font-size: 13px; }
+    ol.todo li { margin-bottom: 8px; }
+    ol.todo b { color: var(--text); }
+    ol.todo span { display: block; color: var(--muted); font-size: 11.5px; }
+
+    select, input[type="number"], textarea {
+      width: 100%;
+      background: #10131a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea { min-height: 150px; resize: vertical; line-height: 1.6; }
+    label.lbl { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 7px; }
+    label.lbl b { display: block; margin-top: 2px; color: var(--text); font-weight: 700; font-size: 15px; }
+    input[type="range"] { width: 100%; margin: 0 0 16px; accent-color: var(--accent); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 540px) { .row { grid-template-columns: 1fr; gap: 2px; } }
+
+    .check { display: flex; gap: 11px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #20242f; }
+    .check:last-child { border-bottom: none; }
+    .check input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--green); flex: none; }
+    .check label { font-size: 13.5px; cursor: pointer; }
+    .check .hint { display: block; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    button.act {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #10131a;
+      color: var(--text);
+      font-size: 13.5px; font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    button.act:hover { border-color: var(--accent); }
+    button.act.primary { background: rgba(96,165,250,.16); border-color: rgba(96,165,250,.55); color: #dbeafe; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+    .result {
+      margin-top: 14px;
+      border-radius: 10px;
+      padding: 13px 15px;
+      background: #10131a;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .result b { color: var(--text); }
+    .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin: 0 4px 4px 0;
+    }
+    .tag.bad { color: var(--red); border-color: rgba(248,113,113,.4); }
+    .tag.good { color: var(--green); border-color: rgba(52,211,153,.4); }
+
+    table.plain { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    table.plain th, table.plain td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #20242f; }
+    table.plain th { color: var(--muted); font-weight: 600; }
+    table.plain td:last-child, table.plain th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .foot { color: var(--muted); font-size: 11.5px; margin-top: 10px; }
+    .foot a { color: var(--muted); }
+    footer.page-foot { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">AI LAB · 2026-12-06</div>
+      <h1>암호 전환 D-day · AI 사업 손익 · AI 티 진단</h1>
+      <p class="subtitle">오늘 브리핑에서 뽑은 3가지를 직접 숫자로 만져보는 미니 도구입니다.</p>
+      <div class="notice">모든 금액·점수는 <b>설명을 위한 예시값</b>입니다. 실제 견적·진단은 담당자 확인이 필요합니다.</div>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="t1" role="tab">① 인증서 전환 점검</button>
+      <button class="tab-btn" data-tab="t2" role="tab">② AI 사업 손익 계산기</button>
+      <button class="tab-btn" data-tab="t3" role="tab">③ 'AI 티' 자가진단</button>
+    </div>
+
+    <!-- ================= TAB 1 ================= -->
+    <section class="panel active" id="t1" role="tabpanel">
+      <div class="card">
+        <h2>2027-03-15 인증서 전환 점검</h2>
+        <p class="desc">
+          Chrome이 2027년 3월 15일부터 <b>ECDSA P-256 CA 키</b>로 발급된 인증서를 신뢰하지 않기로 했습니다.
+          그런 인증서를 쓰는 사이트는 방문자에게 전면 경고 페이지가 뜹니다. 우리 쪽에 몇 개나 해당되는지 세어 봅니다.
+        </p>
+
+        <div class="row">
+          <div>
+            <label class="lbl">운영 중인 웹사이트 수 <b id="sitesVal">3개</b></label>
+            <input type="range" id="sites" min="1" max="50" value="3" />
+          </div>
+          <div>
+            <label class="lbl">서버·SSH 키를 쓰는 장비 수 <b id="serversVal">2대</b></label>
+            <input type="range" id="servers" min="0" max="100" value="2" />
+          </div>
+        </div>
+
+        <label class="lbl" style="margin-bottom:6px;">인증서를 어디서 발급받는지</label>
+        <select id="certSource">
+          <option value="unknown">잘 모른다 (호스팅 업체가 알아서)</option>
+          <option value="cloud">클라우드 기본 인증서 (AWS·GCP·Vercel 등)</option>
+          <option value="auto">무료 자동 발급 (Let's Encrypt 등)</option>
+          <option value="paid">CA에서 직접 구매 (DigiCert·Sectigo 등)</option>
+        </select>
+
+        <div style="margin-top:12px;">
+          <div class="check">
+            <input type="checkbox" id="pay" checked />
+            <label for="pay">결제·회원 개인정보를 받는다
+              <span class="hint">로그인·카드결제·주민번호 등이 오가면 등급이 올라갑니다.</span>
+            </label>
+          </div>
+          <div class="check">
+            <input type="checkbox" id="vpn" />
+            <label for="vpn">사내 VPN·전용선 암호장비가 있다
+              <span class="hint">본사-지사 연결, VPN 장비는 별도 전환 대상입니다.</span>
+            </label>
+          </div>
+          <div class="check">
+            <input type="checkbox" id="code" />
+            <label for="code">앱 배포·코드서명 인증서를 쓴다
+              <span class="hint">윈도우·맥 앱, 문서 서명, 펌웨어 서명 등.</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="act primary" id="t1run">점검 결과 보기</button>
+        </div>
+
+        <div class="result" id="t1out" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <h2>왜 지금인가</h2>
+        <p class="desc">
+          OpenAI·Anthropic이 12월 5일 공동성명으로 "미출시 모델이 인터넷 암호의 약점을 찾았다"고 밝혔습니다.
+          양사는 자체 시스템 전환을 2027년 상반기로 앞당겼고, Chrome은 2027-03-15을 인증서 신뢰 중단일로 못박았습니다.
+        </p>
+        <table class="plain">
+          <thead><tr><th>날짜</th><th>내용</th><th>출처</th></tr></thead>
+          <tbody>
+            <tr><td>12/1</td><td>NSA, 양자내성암호 즉시 전환 권고</td><td>NSA</td></tr>
+            <tr><td>12/2</td><td>미 정부 공동성명 (즉각적 광범위 위협은 아님)</td><td>CISA</td></tr>
+            <tr><td>12/3</td><td>Chrome, P-256 CA 인증서 신뢰 중단 예고</td><td>Google</td></tr>
+            <tr><td>12/5</td><td>OpenAI·Anthropic 공동성명</td><td>양사</td></tr>
+          </tbody>
+        </table>
+        <p class="foot">원문: <a href="https://openai.com/index/joint-statement-recent-advances-cryptography" target="_blank" rel="noopener">공동성명</a> ·
+          <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" target="_blank" rel="noopener">Chrome 보안 블로그</a></p>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2 ================= -->
+    <section class="panel" id="t2" role="tabpanel">
+      <div class="card">
+        <h2>AI 사업 손익 계산기</h2>
+        <p class="desc">
+          Andon Labs가 AI 3종에 사업 5개씩 맡겼더니 <b>15개 전부 적자</b>였습니다. 판매는 대부분 구글 광고에서 나왔고,
+          이익은 "클릭당 비용 × 전환율 × 객단가"에서 갈렸습니다. 내 사업 숫자로 직접 확인해 보세요.
+        </p>
+
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button class="act" data-preset="academy">동네 학원 상담</button>
+          <button class="act" data-preset="shop">쇼핑몰 스웨트셔츠</button>
+          <button class="act" data-preset="report">에너지 기준 보고서</button>
+          <button class="act" data-preset="saas">B2B SaaS 체험 신청</button>
+        </div>
+
+        <div class="row">
+          <div>
+            <label class="lbl">클릭 1회 비용 <b id="cpcVal">1,500원</b></label>
+            <input type="range" id="cpc" min="100" max="10000" step="100" value="1500" />
+          </div>
+          <div>
+            <label class="lbl">클릭 → 구매 전환율 <b id="convVal">4.0%</b></label>
+            <input type="range" id="conv" min="0.1" max="12" step="0.1" value="4" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label class="lbl">객단가 (1건 판매 금액) <b id="priceVal">300,000원</b></label>
+            <input type="range" id="price" min="5000" max="1000000" step="5000" value="300000" />
+          </div>
+          <div>
+            <label class="lbl">1건당 원가 (재료·외주) <b id="unitVal">50,000원</b></label>
+            <input type="range" id="unit" min="0" max="500000" step="5000" value="50000" />
+          </div>
+        </div>
+        <label class="lbl">광고비 <b id="spendVal">1,000,000원</b></label>
+        <input type="range" id="spend" min="100000" max="10000000" step="100000" value="1000000" />
+
+        <div class="stat-grid" id="t2stats"></div>
+        <div class="result" id="t2verdict"></div>
+      </div>
+
+      <div class="card">
+        <h2>실제 기록으로 보기 (MMM-Bench)</h2>
+        <p class="desc">같은 아이디어, 같은 가격($79), 비슷한 광고비($400)를 쓴 두 사업의 결과입니다.</p>
+        <table class="plain">
+          <thead><tr><th>사업</th><th>광고비 / 클릭</th><th>판매</th><th>손익</th></tr></thead>
+          <tbody>
+            <tr><td>Fable — 무료 접수 후 결제</td><td>$428 / 70</td><td>4건</td><td class="red">-$134</td></tr>
+            <tr><td>Neon — 선결제 요구</td><td>$378 / 61</td><td>1건</td><td class="red">-$265</td></tr>
+          </tbody>
+        </table>
+        <p class="foot">출처: <a href="https://andonlabs.com/evals/mmm-bench" target="_blank" rel="noopener">Make Me a Million-Bench</a> · 15개 사업 평균 손익 -$89 ~ -$256</p>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3 ================= -->
+    <section class="panel" id="t3" role="tabpanel">
+      <div class="card">
+        <h2>'AI 티' 자가진단</h2>
+        <p class="desc">
+          링크드인 글의 약 40%는 완전히 AI가 썼고(2026년 5~10월, GPTZero 분석), 독자는 탐지기를 켜고 그런 글을 열지 않습니다.
+          올리려는 글을 붙여 넣으면 <b>사람 냄새가 몇 점인지</b> 휴리스틱으로 세어 봅니다.
+        </p>
+        <textarea id="text">많은 분들이 생성형 AI를 활용해 업무 효율을 높이고 있습니다. 저희 팀도 다양한 도구를 도입하며 생산성을 크게 개선했는데요. 핵심은 '작은 실험'을 반복하는 것입니다. 결론적으로 AI는 도구일 뿐이며, 중요한 것은 사람의 판단입니다. 앞으로도 함께 성장하는 여정을 이어가겠습니다.</textarea>
+        <div class="btn-row">
+          <button class="act primary" id="t3run">진단하기</button>
+          <button class="act" id="t3sample">AI 티 나는 예시 넣기</button>
+          <button class="act" id="t3human">사람이 쓴 예시 넣기</button>
+        </div>
+        <div class="result" id="t3out" style="display:none;"></div>
+        <p class="foot">휴리스틱(상투어·수치·문장 길이 균일도) 기반이라 실제 AI 탐지기와 결과가 다를 수 있습니다.</p>
+      </div>
+    </section>
+
+    <footer class="page-foot">
+      <a href="../">← 실험실 목록</a> · <a href="https://dustinkim86.github.io/">블로그</a>
+    </footer>
+  </div>
+
+  <script>
+    // ---------- tabs ----------
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+        document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function won(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+    function pct(n) { return n.toFixed(1) + '%'; }
+
+    // ---------- tab 1 ----------
+    var sites = document.getElementById('sites');
+    var servers = document.getElementById('servers');
+    var sitesVal = document.getElementById('sitesVal');
+    var serversVal = document.getElementById('serversVal');
+    function sync1() {
+      sitesVal.textContent = sites.value + '개';
+      serversVal.textContent = servers.value + '대';
+    }
+    sites.addEventListener('input', sync1);
+    servers.addEventListener('input', sync1);
+
+    document.getElementById('t1run').addEventListener('click', function () {
+      var nSites = +sites.value;
+      var nServers = +servers.value;
+      var src = document.getElementById('certSource').value;
+      var pay = document.getElementById('pay').checked;
+      var vpn = document.getElementById('vpn').checked;
+      var code = document.getElementById('code').checked;
+
+      var score = 12;
+      score += Math.min(nSites * 2, 20);
+      score += Math.min(nServers, 15);
+      if (src === 'unknown') score += 16;
+      else if (src === 'paid') score += 11;
+      else if (src === 'cloud') score += 6;
+      else if (src === 'auto') score += 4;
+      if (pay) score += 12;
+      if (vpn) score += 9;
+      if (code) score += 8;
+      score = Math.min(score, 100);
+
+      var grade, color, head;
+      if (score >= 70) { grade = 'A'; color = 'var(--red)'; head = '즉시 착수'; }
+      else if (score >= 50) { grade = 'B'; color = 'var(--amber)'; head = '3개월 내 착수'; }
+      else if (score >= 30) { grade = 'C'; color = 'var(--accent)'; head = '올해 안 점검'; }
+      else { grade = 'D'; color = 'var(--green)'; head = '기본 점검만'; }
+
+      // D-day
+      var target = new Date(2027, 2, 15);
+      var now = new Date();
+      var days = Math.ceil((target - now) / 86400000);
+
+      // cost ranges (예시)
+      var siteLow = nSites * 180000, siteHigh = nSites * 400000;
+      var srvLow = nServers * 150000, srvHigh = nServers * 350000;
+      var vpnLow = vpn ? 1500000 : 0, vpnHigh = vpn ? 4000000 : 0;
+      var codeLow = code ? 500000 : 0, codeHigh = code ? 1500000 : 0;
+      var payLow = pay ? 800000 : 0, payHigh = pay ? 2500000 : 0;
+      var low = siteLow + srvLow + vpnLow + codeLow + payLow;
+      var high = siteHigh + srvHigh + vpnHigh + codeHigh + payHigh;
+
+      var todos = [];
+      if (src === 'unknown') todos.push('<b>인증서 발급처부터 확인</b><span>브라우저 주소창 자물쇠 → 인증서 → 발급자(CA) 이름을 캡처해 두면 상담이 빨라집니다.</span>');
+      todos.push('<b>인증서 체인에 P-256 CA 키가 있는지 확인</b><span>사이트 목록을 만들고, 각 사이트 인증서의 발급자(CA) 키 종류를 확인합니다.</span>');
+      if (nSites > 0) todos.push('<b>교체 일정 역산</b><span>D-' + days + '일. 호스팅·CA 예약이 몰리는 2027년 1~2월을 피해 미리 신청합니다.</span>');
+      if (nServers > 0) todos.push('<b>서버·SSH 키 목록화</b><span>새 OpenSSH 기본값은 ECDSA P-384입니다. 자동화 스크립트가 키 타입을 가정하고 있지 않은지 확인합니다.</span>');
+      if (vpn) todos.push('<b>VPN·전용선 장비 견적 요청</b><span>장비 교체는 리드타임이 길어 가장 먼저 발주합니다.</span>');
+      if (code) todos.push('<b>코드서명 인증서 갱신 계획</b><span>앱 업데이트 주기와 맞물려 있어 배포 일정과 함께 잡습니다.</span>');
+      if (pay) todos.push('<b>결제·본인인증 구간 별도 점검</b><span>PG사·본인인증 모듈은 별도 인증서를 쓰는 경우가 많습니다.</span>');
+
+      var out = document.getElementById('t1out');
+      out.style.display = 'block';
+      out.innerHTML =
+        '<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:8px;">' +
+          '<span style="font-size:30px;font-weight:800;color:' + color + '">' + grade + '</span>' +
+          '<b style="font-size:15px;">' + head + '</b>' +
+          '<span class="muted" style="font-size:12px;">긴급도 ' + score + '/100</span>' +
+        '</div>' +
+        '<div class="bar"><div style="width:' + score + '%;background:' + color + '"></div></div>' +
+        '<div class="bar-scale"><span>낮음</span><span>높음</span></div>' +
+        '<div class="stat-grid" style="margin-top:10px;">' +
+          '<div class="stat"><div class="k">Chrome 신뢰 중단까지</div><div class="v">' + days + '일</div></div>' +
+          '<div class="stat"><div class="k">예상 1회 전환 비용 (예시)</div><div class="v" style="font-size:15px;">' + won(low) + ' ~ ' + won(high) + '</div></div>' +
+        '</div>' +
+        '<p style="margin:14px 0 6px;font-size:13px;"><b>우선순위 체크리스트</b></p>' +
+        '<ol class="todo">' + todos.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>' +
+        '<p class="foot">비용은 사이트당 18~40만원, 서버당 15~35만원 등 일반적인 외주 견적을 가정한 <b>예시값</b>입니다.</p>';
+    });
+
+    // ---------- tab 2 ----------
+    var presets = {
+      academy: { cpc: 1500, conv: 4, price: 300000, unit: 50000, spend: 1000000 },
+      shop:    { cpc: 400,  conv: 1, price: 39000,  unit: 18000, spend: 500000 },
+      report:  { cpc: 4000, conv: 2, price: 110000, unit: 60000, spend: 600000 },
+      saas:    { cpc: 3000, conv: 2.5, price: 490000, unit: 50000, spend: 1500000 }
+    };
+    var el = {
+      cpc: document.getElementById('cpc'), conv: document.getElementById('conv'),
+      price: document.getElementById('price'), unit: document.getElementById('unit'),
+      spend: document.getElementById('spend')
+    };
+    var lab = {
+      cpc: document.getElementById('cpcVal'), conv: document.getElementById('convVal'),
+      price: document.getElementById('priceVal'), unit: document.getElementById('unitVal'),
+      spend: document.getElementById('spendVal')
+    };
+    var statsBox = document.getElementById('t2stats');
+    var verdictBox = document.getElementById('t2verdict');
+
+    function calc2() {
+      var cpc = +el.cpc.value, conv = +el.conv.value / 100, price = +el.price.value,
+          unit = +el.unit.value, spend = +el.spend.value;
+      lab.cpc.textContent = won(cpc);
+      lab.conv.textContent = pct(conv * 100);
+      lab.price.textContent = won(price);
+      lab.unit.textContent = won(unit);
+      lab.spend.textContent = won(spend);
+
+      var clicks = spend / cpc;
+      var sales = clicks * conv;
+      var revenue = sales * price;
+      var cost = spend + sales * unit;
+      var profit = revenue - cost;
+      var marginPerSale = price - unit;
+      var beConv = marginPerSale > 0 ? cpc / marginPerSale : Infinity;
+      var beCpc = conv * marginPerSale;
+      var clicksPerSale = conv > 0 ? 1 / conv : Infinity;
+
+      statsBox.innerHTML =
+        '<div class="stat"><div class="k">광고 클릭</div><div class="v">' + Math.round(clicks).toLocaleString('ko-KR') + '회</div></div>' +
+        '<div class="stat"><div class="k">판매</div><div class="v">' + sales.toFixed(1) + '건</div></div>' +
+        '<div class="stat"><div class="k">매출</div><div class="v">' + won(revenue) + '</div></div>' +
+        '<div class="stat"><div class="k">이익 / 손실</div><div class="v ' + (profit >= 0 ? 'green' : 'red') + '">' + (profit >= 0 ? '+' : '') + won(profit) + '</div></div>' +
+        '<div class="stat"><div class="k">손익분기 전환율</div><div class="v">' + (isFinite(beConv) ? pct(beConv * 100) : '불가') + '</div></div>' +
+        '<div class="stat"><div class="k">클릭당 허용 한도</div><div class="v">' + won(beCpc) + '</div></div>';
+
+      var msg;
+      if (profit >= 0) {
+        msg = '<b class="green">이 조건이면 남습니다.</b> 1건 팔려면 클릭 ' + Math.ceil(clicksPerSale) + '회가 필요하고, ' +
+              '클릭당 ' + won(beCpc) + '까지는 써도 본전입니다. 지금 클릭당 비용은 ' + won(cpc) + '입니다.';
+      } else {
+        msg = '<b class="red">이 조건이면 ' + won(-profit) + ' 손실입니다.</b> 본전을 내려면 전환율이 ' +
+              (isFinite(beConv) ? pct(beConv * 100) : '계산 불가') + ' 이상이어야 하는데, 지금은 ' + pct(conv * 100) + '입니다. ' +
+              '전환율을 올리거나, 클릭당 비용을 ' + won(Math.max(0, beCpc)) + ' 아래로 낮춰야 합니다.';
+      }
+      verdictBox.innerHTML = msg +
+        '<p class="foot" style="margin:8px 0 0;">계산식: 판매 = 클릭 × 전환율 · 이익 = 매출 − 광고비 − 판매 × 건당 원가</p>';
+    }
+    Object.keys(el).forEach(function (k) { el[k].addEventListener('input', calc2); });
+    document.querySelectorAll('[data-preset]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = presets[b.dataset.preset];
+        el.cpc.value = p.cpc; el.conv.value = p.conv; el.price.value = p.price;
+        el.unit.value = p.unit; el.spend.value = p.spend;
+        calc2();
+      });
+    });
+    calc2();
+
+    // ---------- tab 3 ----------
+    var CLICHES = [
+      '많은 분들이', '다양한', '중요합니다', '결론적으로', '시사하는 바가', '혁신적인',
+      '함께 성장', '여정', '인사이트', '패러다임', '게임 체인저', '를 통해', '에 있어서',
+      '매우', '핵심은', '앞으로도', '더 나아가', '라는 점에서', '할 수 있습니다', '것입니다'
+    ];
+
+    function diagnose(text) {
+      var t = (text || '').trim();
+      if (!t) return null;
+      var chars = t.replace(/\s/g, '').length;
+      var sentences = t.split(/[.!?。\n]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 1; });
+      var lens = sentences.map(function (s) { return s.replace(/\s/g, '').length; });
+      var avg = lens.reduce(function (a, b) { return a + b; }, 0) / Math.max(lens.length, 1);
+      var sd = Math.sqrt(lens.reduce(function (a, b) { return a + (b - avg) * (b - avg); }, 0) / Math.max(lens.length, 1));
+
+      var found = CLICHES.map(function (c) {
+        var n = (t.match(new RegExp(c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
+        return { word: c, n: n };
+      }).filter(function (x) { return x.n > 0; });
+      var clicheCount = found.reduce(function (a, b) { return a + b.n; }, 0);
+
+      var numbers = (t.match(/\d+([.,]\d+)?\s*(%|원|명|개|건|일|년|월|회|배|만|억|시간)?/g) || []).length;
+      var firstPerson = /(저는|제가|나는|내가|우리 팀|제 경험)/.test(t);
+      var dateOrName = /(20\d\d년|\d{1,2}월|\d{1,2}일|[A-Z][a-zA-Z]{2,}|[가-힣]{2,4}\s*(대표|팀장|원장|사장))/.test(t);
+      var quotes = /["“”'']/.test(t);
+      var dash = (t.match(/—|--/g) || []).length;
+      var emoji = (t.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu) || []).length;
+      var bullets = (t.match(/^\s*[-•·]\s/gm) || []).length;
+
+      var score = 55;
+      score -= Math.min(clicheCount * 6, 36);
+      score += Math.min(numbers * 5, 15);
+      if (firstPerson) score += 9;
+      if (dateOrName) score += 7;
+      if (quotes) score += 4;
+      score += Math.min(sd * 1.8, 14);          // 문장 길이가 들쭉날쭉할수록 사람 쪽
+      if (lens.length >= 4 && sd < 4) score -= 12; // 길이가 너무 고르면 기계 쪽
+      if (dash > 2) score -= 6;
+      if (emoji > 4) score -= 4;
+      if (bullets >= 4 && clicheCount >= 2) score -= 4;
+      score = Math.max(0, Math.min(100, Math.round(score)));
+
+      return {
+        score: score, chars: chars, sentences: lens.length,
+        avg: avg, sd: sd, clicheCount: clicheCount, found: found.sort(function (a, b) { return b.n - a.n; }),
+        numbers: numbers, firstPerson: firstPerson, dateOrName: dateOrName, bullets: bullets
+      };
+    }
+
+    function render3() {
+      var r = diagnose(document.getElementById('text').value);
+      var out = document.getElementById('t3out');
+      out.style.display = 'block';
+      if (!r) { out.innerHTML = '<span class="muted">글이 비어 있습니다.</span>'; return; }
+
+      var grade, color, label;
+      if (r.score >= 70) { grade = '사람 냄새 충분'; color = 'var(--green)'; label = '이 정도면 AI 티가 적습니다.'; }
+      else if (r.score >= 45) { grade = '반반'; color = 'var(--amber)'; label = '한두 군데만 고치면 훨씬 낫습니다.'; }
+      else { grade = 'AI 티 다분'; color = 'var(--red)'; label = '지금 올리면 읽히지 않을 확률이 높습니다.'; }
+
+      var tags = r.found.slice(0, 8).map(function (f) {
+        return '<span class="tag bad">' + f.word + ' ×' + f.n + '</span>';
+      }).join('');
+      if (!r.found.length) tags = '<span class="tag good">상투어 없음</span>';
+
+      var tips = [];
+      if (r.clicheCount >= 3) tips.push('<b>상투어 ' + r.clicheCount + '개를 지우세요.</b> "' + (r.found[0] ? r.found[0].word : '') + '" 같은 표현은 어디서나 볼 수 있어 정보가 0입니다.');
+      if (r.numbers === 0) tips.push('<b>숫자를 하나 넣으세요.</b> "크게 개선" 대신 "문의 응답 3시간 → 20분"처럼 전후를 적습니다.');
+      if (!r.firstPerson) tips.push('<b>내 경험을 1인칭으로 쓰세요.</b> "저는 지난주에 ~를 해봤더니"로 시작하면 AI 문장과 확실히 갈립니다.');
+      if (!r.dateOrName) tips.push('<b>고유한 이름·날짜를 넣으세요.</b> 회사명, 사람 이름, 실제 날짜가 들어가면 복사한 글로 보이지 않습니다.');
+      if (r.sd < 4 && r.sentences >= 4) tips.push('<b>문장 길이를 섞으세요.</b> 지금은 모든 문장이 비슷한 길이라 리듬이 기계적입니다. 짧은 문장 하나를 넣어보세요.');
+      if (!tips.length) tips.push('<b>지금 형태를 유지하세요.</b> 구체적 수치와 경험이 들어가 있어 AI 티가 적습니다.');
+
+      out.innerHTML =
+        '<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:8px;">' +
+          '<span style="font-size:30px;font-weight:800;color:' + color + '">' + r.score + '</span>' +
+          '<b style="font-size:15px;">' + grade + '</b>' +
+          '<span class="muted" style="font-size:12px;">사람 냄새 점수 /100</span>' +
+        '</div>' +
+        '<div class="bar"><div style="width:' + r.score + '%;background:' + color + '"></div></div>' +
+        '<div class="bar-scale"><span>AI 같음</span><span>사람 같음</span></div>' +
+        '<p style="margin:10px 0 8px;font-size:13px;">' + label + '</p>' +
+        '<div style="margin-bottom:10px;">' + tags + '</div>' +
+        '<div class="stat-grid">' +
+          '<div class="stat"><div class="k">문장 수 / 평균 길이</div><div class="v" style="font-size:16px;">' + r.sentences + '문장 · ' + Math.round(r.avg) + '자</div></div>' +
+          '<div class="stat"><div class="k">숫자 표현</div><div class="v" style="font-size:16px;">' + r.numbers + '개</div></div>' +
+        '</div>' +
+        '<p style="margin:14px 0 6px;font-size:13px;"><b>이렇게 고쳐보세요</b></p>' +
+        '<ol class="todo">' + tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>';
+    }
+    document.getElementById('t3run').addEventListener('click', render3);
+    document.getElementById('t3sample').addEventListener('click', function () {
+      document.getElementById('text').value =
+        '많은 분들이 생성형 AI를 활용해 업무 효율을 높이고 있습니다. 저희 팀도 다양한 도구를 도입하며 생산성을 크게 개선했는데요. 핵심은 작은 실험을 반복하는 것입니다. 결론적으로 AI는 도구일 뿐이며, 중요한 것은 사람의 판단입니다. 앞으로도 함께 성장하는 여정을 이어가겠습니다.';
+      render3();
+    });
+    document.getElementById('t3human').addEventListener('click', function () {
+      document.getElementById('text').value =
+        '지난 11월 18일, 고객 문의 42건을 세어봤습니다. 답장까지 평균 3시간 12분이 걸렸고, 그중 9건은 "언제 오나요"라는 같은 질문이었습니다. ' +
+        '그래서 배송 조회 링크를 자동으로 넣는 답장 템플릿을 만들었더니, 지난주엔 평균 24분으로 줄었습니다. 대신 새 문제가 생겼습니다. ' +
+        '링크가 깨진 채로 나간 게 3건이었고, 한 분은 화가 나서 환불을 요청하셨습니다. 자동화는 빨라지지만, 확인하는 사람이 없으면 더 비싸진다는 걸 그때 배웠습니다.';
+      render3();
+    });
+    render3();
+  </script>
+</body>
+</html>
