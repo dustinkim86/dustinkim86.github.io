@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12/7 AI 실험실 — AI 해커 구독 · 토큰 다이어트 · 연환산 계산기</title>
+  <meta name="description" content="2026-12-07 AI 브리핑 미니 실험실: 상시 AI 모의해킹 구독 손익, AI 코딩 토큰 비용 절감 계산기, '연환산' 숫자 부풀리기 체험." />
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --border: #272b38;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 22px 16px 56px;
+      -webkit-text-size-adjust: 100%;
+    }
+    .container { max-width: 800px; margin: 0 auto; }
+    header { margin-bottom: 14px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(96, 165, 250, 0.15);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -0.02em; line-height: 1.35; }
+    .subtitle { color: var(--muted); font-size: 13.5px; margin: 0; }
+    .notice {
+      background: rgba(251,191,36,.08);
+      border: 1px solid rgba(251,191,36,.3);
+      color: #fde68a;
+      font-size: 12px;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin: 14px 0 0;
+    }
+    .tabs { display: flex; gap: 8px; margin: 18px 0; flex-wrap: wrap; }
+    .tab-btn {
+      flex: 1; min-width: 150px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all .15s ease;
+    }
+    .tab-btn.active { border-color: var(--accent); color: var(--text); background: rgba(96,165,250,.12); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 16.5px; margin: 0 0 6px; }
+    .card p.desc { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+    @media (max-width: 540px) { .stat-grid { grid-template-columns: 1fr; } }
+    .stat {
+      background: #10131a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .stat .k { font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+    .stat .v { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat .v small { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+    .green { color: var(--green); }
+    .amber { color: var(--amber); }
+    .red { color: var(--red); }
+    .violet { color: var(--violet); }
+    .muted { color: var(--muted); }
+
+    .bar { height: 10px; border-radius: 999px; background: #0b0d12; border: 1px solid var(--border); overflow: hidden; margin: 10px 0 6px; }
+    .bar > div { height: 100%; width: 0; background: var(--green); transition: width .25s ease, background .25s ease; }
+    .bar-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+
+    select, input[type="number"] {
+      width: 100%;
+      background: #10131a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    label.lbl { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 7px; }
+    label.lbl b { display: block; margin-top: 2px; color: var(--text); font-weight: 700; font-size: 15px; }
+    input[type="range"] { width: 100%; margin: 0 0 16px; accent-color: var(--accent); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 540px) { .row { grid-template-columns: 1fr; gap: 2px; } }
+
+    button.act {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #10131a;
+      color: var(--text);
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    button.act:hover { border-color: var(--accent); }
+    button.act.primary { background: rgba(96,165,250,.16); border-color: rgba(96,165,250,.55); color: #dbeafe; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+    .result {
+      margin-top: 14px;
+      border-radius: 10px;
+      padding: 13px 15px;
+      background: #10131a;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .result b { color: var(--text); }
+    .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+    table.plain { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    table.plain th, table.plain td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #20242f; }
+    table.plain th { color: var(--muted); font-weight: 600; }
+    table.plain td:last-child, table.plain th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .foot { color: var(--muted); font-size: 11.5px; margin-top: 10px; }
+    .foot a { color: var(--muted); }
+    footer.page-foot { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">AI LAB · 2026-12-07</div>
+      <h1>AI 해커 구독 · 토큰 다이어트 · '연환산' 계산기</h1>
+      <p class="subtitle">오늘 브리핑에서 뽑은 3가지를 직접 숫자로 만져보는 미니 도구입니다.</p>
+      <div class="notice">모든 금액·확률은 <b>설명을 위한 예시값</b>입니다. 실제 견적·계약 조건은 담당자 확인이 필요합니다.</div>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="t1" role="tab">① AI 해커 구독 손익</button>
+      <button class="tab-btn" data-tab="t2" role="tab">② 토큰 지출 다이어트</button>
+      <button class="tab-btn" data-tab="t3" role="tab">③ '연환산' 계산기</button>
+    </div>
+
+    <!-- ================= TAB 1 ================= -->
+    <section class="panel active" id="t1" role="tabpanel">
+      <div class="card">
+        <h2>연 1회 모의해킹 vs 24시간 구독</h2>
+        <p class="desc">
+          영국 Audn.AI는 "1년에 한 번 점검"을 "매일 공격해 보고 고칠 때까지 반복"으로 바꿔
+          월 <b>$45.3k(약 6,600만 원)</b>를 벌고 있습니다(Stripe 검증). 같은 예산이면 어느 쪽이 남는지 계산해 봅니다.
+        </p>
+
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button class="act" data-preset="solo">1인 SaaS</button>
+          <button class="act" data-preset="agency">에이전트 도입 대행사</button>
+          <button class="act" data-preset="fin">금융·의료 서비스</button>
+        </div>
+
+        <div class="row">
+          <div>
+            <label class="lbl">연 1회 모의해킹 견적 <b id="pentestVal">1,500만 원</b></label>
+            <input type="range" id="pentest" min="200" max="8000" step="100" value="1500" />
+          </div>
+          <div>
+            <label class="lbl">상시 점검 구독료 (월) <b id="subVal">145만 원</b></label>
+            <input type="range" id="sub" min="30" max="600" step="5" value="145" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label class="lbl">사고 1건 평균 손실 <b id="lossVal">30,000만 원</b></label>
+            <input type="range" id="loss" min="500" max="200000" step="500" value="30000" />
+          </div>
+          <div>
+            <label class="lbl">연간 사고 확률 <b id="riskVal">8%</b></label>
+            <input type="range" id="risk" min="0.5" max="40" step="0.5" value="8" />
+          </div>
+        </div>
+
+        <div class="stat-grid" id="t1stats"></div>
+        <div class="result" id="t1verdict"></div>
+      </div>
+
+      <div class="card">
+        <h2>실제 숫자로 보기</h2>
+        <p class="desc">Audn.AI의 월 매출 추이 (Stripe 연동 검증, TrustMRR).</p>
+        <table class="plain">
+          <thead><tr><th>기간</th><th>월 매출</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td>2026년 7월</td><td>$1.4k</td><td>1년 가까이 이 수준</td></tr>
+            <tr><td>2026년 8월</td><td>$14.8k</td><td>AI 에이전트 보안 수요 급증</td></tr>
+            <tr><td>2026년 10월</td><td>$53.4k</td><td>9월 대비 2.6배</td></tr>
+            <tr><td>2026년 11월</td><td>$53.9k</td><td>10월과 같은 수준 (정체)</td></tr>
+            <tr><td>2026년 12월 6일</td><td>MRR $45.3k</td><td>유료 구독 110개 · 구독당 평균 $410</td></tr>
+          </tbody>
+        </table>
+        <p class="foot">원문: <a href="https://trustmrr.com/startup/audn-ai" target="_blank" rel="noopener">TrustMRR — Audn.AI</a> ·
+          <a href="https://audn.ai/" target="_blank" rel="noopener">audn.ai</a> · 매출은 이익이 아니고, VC 투자를 받은 2~5인 팀입니다.</p>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2 ================= -->
+    <section class="panel" id="t2" role="tabpanel">
+      <div class="card">
+        <h2>토큰 지출 다이어트 계산기</h2>
+        <p class="desc">
+          AI 코딩 도구는 파일을 통째로 읽고, 빌드 로그를 그대로 붙입니다. 한국 1인 개발자가 만든
+          <b>CDX Code Booster</b>는 필요한 함수 구간만 잘라 보내 토큰을 69~98% 줄였다고 측정값을 공개했습니다.
+          내 사용량으로 월 얼마가 줄어드는지 계산해 보세요.
+        </p>
+
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button class="act" data-tpreset="solo">혼자 개발 (하루 3세션)</button>
+          <button class="act" data-tpreset="team">3인 팀 (하루 12세션)</button>
+          <button class="act" data-tpreset="log">에러 로그 위주</button>
+        </div>
+
+        <div class="row">
+          <div>
+            <label class="lbl">하루 AI 코딩 세션 수 <b id="sessVal">3회</b></label>
+            <input type="range" id="sess" min="1" max="60" step="1" value="3" />
+          </div>
+          <div>
+            <label class="lbl">세션당 입력 토큰 <b id="tokVal">40,000</b></label>
+            <input type="range" id="tok" min="2000" max="400000" step="1000" value="40000" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label class="lbl">모델 입력 단가 ($/100만 토큰) <b id="priceVal">$3.00</b></label>
+            <input type="range" id="price" min="0.1" max="15" step="0.1" value="3" />
+          </div>
+          <div>
+            <label class="lbl">월 사용일 <b id="daysVal">22일</b></label>
+            <input type="range" id="days" min="5" max="31" step="1" value="22" />
+          </div>
+        </div>
+        <label class="lbl">줄어드는 비율 <b id="cutVal">69%</b></label>
+        <input type="range" id="cut" min="5" max="98" step="1" value="69" />
+
+        <div class="stat-grid" id="t2stats"></div>
+        <div class="result" id="t2verdict"></div>
+      </div>
+
+      <div class="card">
+        <h2>공개된 실측값</h2>
+        <p class="desc">제작자가 저장소에 재현 스크립트까지 넣어 둔 숫자입니다 (Python 3.13 로컬).</p>
+        <table class="plain">
+          <thead><tr><th>상황</th><th>지금</th><th>적용 후</th><th>절감</th></tr></thead>
+          <tbody>
+            <tr><td>455줄 TypeScript 파일</td><td>3,913 토큰</td><td>1,216 토큰</td><td class="green">−68.9%</td></tr>
+            <tr><td>495줄 빌드 에러 로그</td><td>9,771 토큰</td><td>244 토큰</td><td class="green">−97.5%</td></tr>
+          </tbody>
+        </table>
+        <p class="foot">원문: <a href="https://github.com/oddkyu/cdx-code-booster" target="_blank" rel="noopener">GitHub — cdx-code-booster</a> ·
+          무료 부분은 MIT, 공유 메모리 등은 유료(30일 체험). 벤치마크는 <span class="mono">python examples/reproduce_benchmark.py</span>로 직접 확인할 수 있습니다.</p>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3 ================= -->
+    <section class="panel" id="t3" role="tabpanel">
+      <div class="card">
+        <h2>'연환산' 계산기</h2>
+        <p class="desc">
+          12월 4일 OpenAI CFO는 ChatGPT 광고가 "연환산 30억 달러"라고 했습니다. 그런데 그 숫자는
+          <b>사이버 먼데이 하루</b> 매출에 365를 곱한 값이었습니다. 내 매출로 같은 방식을 써 보면 숫자가 얼마나 부푸는지 보입니다.
+        </p>
+
+        <div class="row">
+          <div>
+            <label class="lbl">가장 잘 나온 하루 매출 <b id="bestVal">300만 원</b></label>
+            <input type="range" id="best" min="10" max="5000" step="10" value="300" />
+          </div>
+          <div>
+            <label class="lbl">보통 하루 매출 <b id="avgVal">100만 원</b></label>
+            <input type="range" id="avg" min="5" max="3000" step="5" value="100" />
+          </div>
+        </div>
+
+        <div class="stat-grid" id="t3stats"></div>
+        <div class="result" id="t3verdict"></div>
+      </div>
+
+      <div class="card">
+        <h2>실제 사례에 대입하면</h2>
+        <p class="desc">OpenAI가 공개한 숫자를 같은 방식으로 비교한 것입니다.</p>
+        <table class="plain">
+          <thead><tr><th>항목</th><th>숫자</th><th>의미</th></tr></thead>
+          <tbody>
+            <tr><td>광고 '연환산'</td><td>$3B</td><td>사이버 먼데이 하루 × 365</td></tr>
+            <tr><td>OpenAI 전체 연환산 매출</td><td>약 $50B</td><td>내부 4분기 목표보다 약 20% 낮음</td></tr>
+            <tr><td>2029년 광고 목표</td><td>$53B</td><td>지금 전체 매출보다 큰 숫자</td></tr>
+          </tbody>
+        </table>
+        <p class="foot">원문: <a href="https://www.adweek.com/media/chatgpt-ads-hit-a-3b-run-rate-as-openais-growth-stalls/" target="_blank" rel="noopener">Adweek (2026-12-04)</a> ·
+          CFO 발언은 Axios AI+ Summit. 광고주 10만 곳·90개국.</p>
+      </div>
+    </section>
+
+    <footer class="page-foot">
+      <a href="../">← 실험실 목록</a> · <a href="https://dustinkim86.github.io/">블로그</a>
+    </footer>
+  </div>
+
+  <script>
+    // ---------- tabs ----------
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+        document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function won(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+    function man(n) { return Math.round(n).toLocaleString('ko-KR') + '만 원'; }
+    function usd(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+
+    // ---------- tab 1 ----------
+    var pentest = document.getElementById('pentest'), sub = document.getElementById('sub');
+    var loss = document.getElementById('loss'), risk = document.getElementById('risk');
+    var pentestVal = document.getElementById('pentestVal'), subVal = document.getElementById('subVal');
+    var lossVal = document.getElementById('lossVal'), riskVal = document.getElementById('riskVal');
+
+    var presets1 = {
+      solo: { pentest: 500, sub: 45, loss: 5000, risk: 12 },
+      agency: { pentest: 1500, sub: 145, loss: 30000, risk: 8 },
+      fin: { pentest: 6000, sub: 400, loss: 150000, risk: 5 }
+    };
+    document.querySelectorAll('#t1 [data-preset]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = presets1[b.dataset.preset];
+        pentest.value = p.pentest; sub.value = p.sub; loss.value = p.loss; risk.value = p.risk;
+        sync1(); calc1();
+      });
+    });
+
+    function sync1() {
+      pentestVal.textContent = man(pentest.value);
+      subVal.textContent = man(sub.value);
+      lossVal.textContent = man(loss.value);
+      riskVal.textContent = risk.value + '%';
+    }
+    [pentest, sub, loss, risk].forEach(function (el) { el.addEventListener('input', function () { sync1(); calc1(); }); });
+
+    function calc1() {
+      var p = +pentest.value, s = +sub.value, l = +loss.value, r = +risk.value / 100;
+      var subYear = s * 12;
+      var expected = l * r;              // 기대 손실(연)
+      var oneOff = p + expected;
+      var subs = subYear + expected * 0.45; // 상시 점검 시 사고 확률 55% 감소 가정
+      var diff = oneOff - subs;
+      var breakEven = (subYear - p) / (l * 0.55); // 상시 구독이 이득이 되는 사고 확률
+
+      document.getElementById('t1stats').innerHTML =
+        '<div class="stat"><div class="k">연 1회 점검 (3년)</div><div class="v">' + man(p * 3) + '</div></div>' +
+        '<div class="stat"><div class="k">상시 구독 (3년)</div><div class="v violet">' + man(subYear * 3) + '</div></div>' +
+        '<div class="stat"><div class="k">사고 1건 기대 손실 (연)</div><div class="v red">' + man(expected) + '</div></div>' +
+        '<div class="stat"><div class="k">사고 포함 3년 총비용</div><div class="v">' + man(oneOff * 3) + ' <small>vs</small> ' + man(subs * 3) + '</div></div>';
+
+      var verdict;
+      if (diff > 0) {
+        verdict = '<b class="green">상시 구독이 3년에 ' + man(diff * 3) + ' 유리</b><br>' +
+          '구독료가 연 ' + man(subYear) + '로 점검 1회(' + man(p) + ')보다 비싸지만, 사고 1건(' + man(l) + ')이 터지면 한 번에 뒤집힙니다.';
+      } else {
+        verdict = '<b class="amber">연 1회 점검이 3년에 ' + man(-diff * 3) + ' 유리</b><br>' +
+          '사고 확률이 ' + (risk.value) + '%로 낮다면 상시 구독은 비용이 더 큽니다. 다만 고객 개인정보를 다루거나 결제가 붙으면 확률을 낮게 잡지 마세요.';
+      }
+      verdict += '<br><span class="muted">손익분기: 연간 사고 확률이 <b>' + (breakEven * 100).toFixed(1) + '%</b>를 넘으면 상시 구독이 유리 (사고 확률 55% 감소 가정).</span>';
+      document.getElementById('t1verdict').innerHTML = verdict;
+    }
+    sync1(); calc1();
+
+    // ---------- tab 2 ----------
+    var sess = document.getElementById('sess'), tok = document.getElementById('tok');
+    var price = document.getElementById('price'), days = document.getElementById('days'), cut = document.getElementById('cut');
+    var sessVal = document.getElementById('sessVal'), tokVal = document.getElementById('tokVal');
+    var priceVal = document.getElementById('priceVal'), daysVal = document.getElementById('daysVal'), cutVal = document.getElementById('cutVal');
+
+    var presets2 = {
+      solo: { sess: 3, tok: 40000, price: 3, days: 22, cut: 69 },
+      team: { sess: 12, tok: 60000, price: 3, days: 22, cut: 69 },
+      log: { sess: 4, tok: 90000, price: 3, days: 22, cut: 90 }
+    };
+    document.querySelectorAll('#t2 [data-tpreset]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = presets2[b.dataset.tpreset];
+        sess.value = p.sess; tok.value = p.tok; price.value = p.price; days.value = p.days; cut.value = p.cut;
+        sync2(); calc2();
+      });
+    });
+
+    function sync2() {
+      sessVal.textContent = sess.value + '회';
+      tokVal.textContent = (+tok.value).toLocaleString('ko-KR');
+      priceVal.textContent = '$' + (+price.value).toFixed(2);
+      daysVal.textContent = days.value + '일';
+      cutVal.textContent = cut.value + '%';
+    }
+    [sess, tok, price, days, cut].forEach(function (el) { el.addEventListener('input', function () { sync2(); calc2(); }); });
+
+    function calc2() {
+      var tokensMonth = +sess.value * +tok.value * +days.value;
+      var rate = +price.value / 1e6;
+      var before = tokensMonth * rate;
+      var after = before * (1 - +cut.value / 100);
+      var saved = before - after;
+      var krw = saved * 1450;
+
+      document.getElementById('t2stats').innerHTML =
+        '<div class="stat"><div class="k">월 입력 토큰</div><div class="v">' + Math.round(tokensMonth / 1000).toLocaleString('ko-KR') + 'k</div></div>' +
+        '<div class="stat"><div class="k">지금 월 비용</div><div class="v">' + usd(before) + '</div></div>' +
+        '<div class="stat"><div class="k">적용 후 월 비용</div><div class="v green">' + usd(after) + '</div></div>' +
+        '<div class="stat"><div class="k">월 절감액</div><div class="v green">' + usd(saved) + ' <small>약 ' + won(krw) + '</small></div></div>';
+
+      var pctSaved = +cut.value;
+      var verdict = '<b>연 ' + usd(saved * 12) + ' (약 ' + won(krw * 12) + ') 절감</b><br>' +
+        '입력 토큰만 계산한 값입니다. 출력 토큰과 캐시 할인은 빼고 계산했으니 실제 청구서는 다를 수 있습니다.';
+      if (pctSaved >= 90) {
+        verdict += '<br><span class="muted">절감률 90% 이상은 대부분 <b>에러 로그</b>를 줄였을 때 나옵니다. 파일 읽기는 60~70% 선이 현실적입니다.</span>';
+      } else if (pctSaved < 40) {
+        verdict += '<br><span class="muted">절감률을 낮게 잡으면 구독료가 더 나갈 수 있습니다. 먼저 무료 부분(MIT)으로 효과를 재 보세요.</span>';
+      }
+      document.getElementById('t2verdict').innerHTML = verdict;
+    }
+    sync2(); calc2();
+
+    // ---------- tab 3 ----------
+    var best = document.getElementById('best'), avg = document.getElementById('avg');
+    var bestVal = document.getElementById('bestVal'), avgVal = document.getElementById('avgVal');
+
+    function sync3() {
+      bestVal.textContent = man(best.value);
+      avgVal.textContent = man(avg.value);
+    }
+    [best, avg].forEach(function (el) { el.addEventListener('input', function () { sync3(); calc3(); }); });
+
+    function calc3() {
+      var b = +best.value, a = +avg.value;
+      var annualized = b * 365;
+      var real = a * 365;
+      var ratio = real > 0 ? annualized / real : 0;
+
+      document.getElementById('t3stats').innerHTML =
+        '<div class="stat"><div class="k">"연환산" 헤드라인</div><div class="v amber">' + man(annualized) + '</div></div>' +
+        '<div class="stat"><div class="k">보통 날 기준 연 매출</div><div class="v">' + man(real) + '</div></div>' +
+        '<div class="stat"><div class="k">부푸는 배율</div><div class="v red">' + ratio.toFixed(1) + '배</div></div>' +
+        '<div class="stat"><div class="k">하루 차이</div><div class="v muted">' + man(b - a) + '</div></div>';
+
+      var verdict = '<b>하루 잘 나온 실적을 1년으로 늘리면 ' + ratio.toFixed(1) + '배가 됩니다.</b><br>' +
+        'OpenAI 광고는 사이버 먼데이 하루로 이 계산을 해 "$3B run rate"가 됐고, CFO는 "안정적인 월간 매출이 되기까지 시간이 걸린다"고 덧붙였습니다.';
+      if (ratio >= 3) {
+        verdict += '<br><span class="muted">이 배율이면 투자자·기자에게 보여줄 숫자와 실제 통장은 크게 다릅니다. 숫자를 받을 때는 <b>"무엇을 365로 곱했는지"</b>를 먼저 물으세요.</span>';
+      }
+      document.getElementById('t3verdict').innerHTML = verdict;
+    }
+    sync3(); calc3();
+  </script>
+</body>
+</html>
