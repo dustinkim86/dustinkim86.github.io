@@ -233,19 +233,19 @@
         </p>
 
         <div class="btn-row" style="margin-bottom:14px;">
-          <button class="act" data-tpreset="solo">혼자 개발 (하루 3세션)</button>
-          <button class="act" data-tpreset="team">3인 팀 (하루 12세션)</button>
+          <button class="act" data-tpreset="solo">혼자 개발 (하루 5세션)</button>
+          <button class="act" data-tpreset="team">3인 팀 (하루 16세션)</button>
           <button class="act" data-tpreset="log">에러 로그 위주</button>
         </div>
 
         <div class="row">
           <div>
-            <label class="lbl">하루 AI 코딩 세션 수 <b id="sessVal">3회</b></label>
-            <input type="range" id="sess" min="1" max="60" step="1" value="3" />
+            <label class="lbl">하루 AI 코딩 세션 수 <b id="sessVal">5회</b></label>
+            <input type="range" id="sess" min="1" max="60" step="1" value="5" />
           </div>
           <div>
-            <label class="lbl">세션당 입력 토큰 <b id="tokVal">40,000</b></label>
-            <input type="range" id="tok" min="2000" max="400000" step="1000" value="40000" />
+            <label class="lbl">세션당 입력 토큰 <b id="tokVal">200,000</b></label>
+            <input type="range" id="tok" min="2000" max="400000" step="1000" value="200000" />
           </div>
         </div>
         <div class="row">
@@ -337,8 +337,18 @@
     });
 
     function won(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
-    function man(n) { return Math.round(n).toLocaleString('ko-KR') + '만 원'; }
-    function usd(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+    function man(n) {
+      n = Math.round(n);
+      if (Math.abs(n) >= 10000) {
+        var eok = n / 10000;
+        return (Math.abs(eok) >= 100 ? Math.round(eok).toLocaleString('ko-KR') : eok.toFixed(1)) + '억 원';
+      }
+      return n.toLocaleString('ko-KR') + '만 원';
+    }
+    function usd(n) {
+      if (n < 100) return '$' + n.toFixed(1);
+      return '$' + Math.round(n).toLocaleString('en-US');
+    }
 
     // ---------- tab 1 ----------
     var pentest = document.getElementById('pentest'), sub = document.getElementById('sub');
@@ -385,7 +395,7 @@
       var verdict;
       if (diff > 0) {
         verdict = '<b class="green">상시 구독이 3년에 ' + man(diff * 3) + ' 유리</b><br>' +
-          '구독료가 연 ' + man(subYear) + '로 점검 1회(' + man(p) + ')보다 비싸지만, 사고 1건(' + man(l) + ')이 터지면 한 번에 뒤집힙니다.';
+          '구독료가 연 ' + man(subYear) + '으로 점검 1회(' + man(p) + ')보다 비싸지만, 사고 1건(' + man(l) + ')이 터지면 한 번에 뒤집힙니다.';
       } else {
         verdict = '<b class="amber">연 1회 점검이 3년에 ' + man(-diff * 3) + ' 유리</b><br>' +
           '사고 확률이 ' + (risk.value) + '%로 낮다면 상시 구독은 비용이 더 큽니다. 다만 고객 개인정보를 다루거나 결제가 붙으면 확률을 낮게 잡지 마세요.';
@@ -402,9 +412,9 @@
     var priceVal = document.getElementById('priceVal'), daysVal = document.getElementById('daysVal'), cutVal = document.getElementById('cutVal');
 
     var presets2 = {
-      solo: { sess: 3, tok: 40000, price: 3, days: 22, cut: 69 },
-      team: { sess: 12, tok: 60000, price: 3, days: 22, cut: 69 },
-      log: { sess: 4, tok: 90000, price: 3, days: 22, cut: 90 }
+      solo: { sess: 5, tok: 200000, price: 3, days: 22, cut: 69 },
+      team: { sess: 16, tok: 250000, price: 3, days: 22, cut: 69 },
+      log: { sess: 6, tok: 300000, price: 3, days: 22, cut: 90 }
     };
     document.querySelectorAll('#t2 [data-tpreset]').forEach(function (b) {
       b.addEventListener('click', function () {
