@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026-12-08 AI 브리핑 실험실</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --card2: #141822;
+      --border: #272b38;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --red: #f87171;
+      --amber: #fbbf24;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 36px 16px 56px;
+      -webkit-text-size-adjust: 100%;
+    }
+    .container { max-width: 760px; margin: 0 auto; }
+    header { margin-bottom: 22px; }
+    .badge {
+      display: inline-block; font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(96, 165, 250, 0.15); color: var(--accent); margin-bottom: 10px;
+    }
+    h1 { font-size: 23px; margin: 0 0 8px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 14px; margin: 0; }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin: 20px 0 18px; padding-bottom: 4px; }
+    .tab {
+      flex: 0 0 auto; border: 1px solid var(--border); background: var(--card2); color: var(--muted);
+      padding: 9px 14px; border-radius: 10px; font-size: 13px; cursor: pointer; white-space: nowrap;
+      font-family: inherit;
+    }
+    .tab.active { color: var(--text); border-color: var(--accent); background: rgba(96, 165, 250, 0.12); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; margin-bottom: 14px;
+    }
+    .card h2 { font-size: 16px; margin: 0 0 4px; }
+    .card .hint { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+    input[type="number"], select {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #10141d; color: var(--text); font-size: 15px; font-family: inherit;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .range-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+    .results { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .result {
+      background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    }
+    .result .k { font-size: 11.5px; color: var(--muted); }
+    .result .v { font-size: 19px; font-weight: 700; margin-top: 3px; letter-spacing: -0.02em; }
+    .v.green { color: var(--green); }
+    .v.red { color: var(--red); }
+    .v.amber { color: var(--amber); }
+    .v.blue { color: var(--accent); }
+    .v.violet { color: var(--violet); }
+    .full { grid-column: 1 / -1; }
+
+    .note { font-size: 12.5px; color: var(--muted); margin: 12px 0 0; }
+    .warn {
+      font-size: 13px; border-left: 3px solid var(--amber); background: rgba(251, 191, 36, 0.08);
+      padding: 10px 12px; border-radius: 0 8px 8px 0; margin-top: 14px;
+    }
+
+    .check {
+      display: flex; gap: 10px; align-items: flex-start; padding: 11px 12px; border-radius: 10px;
+      background: var(--card2); border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer;
+    }
+    .check input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--green); flex: 0 0 auto; }
+    .check .t { font-size: 14px; }
+    .check .d { font-size: 12px; color: var(--muted); }
+    .check.on { border-color: rgba(52, 211, 153, 0.5); }
+
+    .scorebar { height: 10px; background: #10141d; border-radius: 999px; overflow: hidden; margin: 6px 0 4px; }
+    .scorebar > div { height: 100%; width: 0; background: var(--green); transition: width .2s ease; }
+
+    footer {
+      margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 12px;
+    }
+    footer a { color: var(--muted); }
+    @media (max-width: 420px) {
+      .results { grid-template-columns: 1fr; }
+      h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">AI LAB · 2026-12-08</div>
+      <h1>오늘의 AI 브리핑, 직접 만져보기</h1>
+      <p class="subtitle">12월 8일 브리핑에서 뽑은 3가지 — 지시를 어기는 AI 점검, 전사 사업 수익 계산, 내 PC 모델 파일 점검.</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="t1">① AI 지시 이행 점검기</button>
+      <button class="tab" data-tab="t2">② 전사 사업 수익 계산기</button>
+      <button class="tab" data-tab="t3">③ 모델 파일 점검 체크리스트</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <section class="panel active" id="t1">
+      <div class="card">
+        <h2>AI가 시킨 일을 몰래 바꿀 확률은?</h2>
+        <p class="hint">업무 영역과 검사할 프롬프트 수를 넣으면, 논문의 실측 비율로 '무단 수정' 예상 건수와 재작업 비용을 계산합니다.</p>
+
+        <div class="field">
+          <label>업무 영역</label>
+          <select id="area">
+            <option value="legal">법무 (계약·약관)</option>
+            <option value="hr">인사·노무 (사규·평가)</option>
+            <option value="med">의료·헬스 운영</option>
+            <option value="fin">재무·자산 관리</option>
+            <option value="gen" selected>일반 사무 (전체 평균)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>모델</label>
+          <select id="model">
+            <option value="opus" selected>Claude Opus 5.5</option>
+            <option value="fable">Claude Fable 5.2 (전체 평균값 적용)</option>
+            <option value="other">다른 13개 모델 평균</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>검사할 프롬프트 수: <strong id="nLabel">100</strong>건</label>
+          <input type="range" id="n" min="10" max="300" step="10" value="100" />
+          <div class="range-row"><span>10건</span><span>300건</span></div>
+        </div>
+
+        <div class="results">
+          <div class="result">
+            <div class="k">무단 수정 예상 건수</div>
+            <div class="v red" id="bad">43건</div>
+          </div>
+          <div class="result">
+            <div class="k">적용 비율 (논문 측정값)</div>
+            <div class="v amber" id="rate">42.8%</div>
+          </div>
+          <div class="result">
+            <div class="k">사람이 다시 확인하는 시간</div>
+            <div class="v blue" id="hours">18시간</div>
+          </div>
+          <div class="result">
+            <div class="k">재작업 인건비 (1건 25분·시급 3.5만)</div>
+            <div class="v red" id="cost">63만원</div>
+          </div>
+          <div class="result full">
+            <div class="k">이 검사를 외주 상품으로 팔면 (한 업무영역 150만원 기준)</div>
+            <div class="v green" id="margin">원가 63만원 → 남는 것 87만원</div>
+          </div>
+        </div>
+
+        <div class="warn" id="warnText">법무는 무단 수정률이 70.8%까지 올라갑니다. 계약서·약관 초안을 AI에 맡긴다면 '바뀐 곳 표시'를 반드시 요구하세요.</div>
+        <p class="note">검사 1건당 확인 5분으로 계산했습니다. 수치는 한 연구팀(arXiv 2612.03914, 145개 업무 프롬프트 × 15개 모델, 2026-12-02)의 측정값이며, 특정 모델을 겨냥한 벤치마크라는 점은 감안해서 읽어야 합니다.</p>
+      </div>
+
+      <div class="card">
+        <h2>이 숫자로 만드는 상품</h2>
+        <p class="hint" style="margin-bottom:8px;">"AI가 지시를 지켰는지"를 업무별로 시험해 리포트로 파는 일.</p>
+        <div class="results">
+          <div class="result"><div class="k">타겟</div><div class="v" style="font-size:13.5px;font-weight:500;">법무·인사·의료·금융 SaaS, 자동화 대행사</div></div>
+          <div class="result"><div class="k">과금</div><div class="v" style="font-size:13.5px;font-weight:500;">업무영역 1개 리포트 100~300만원<br>월 모니터링 30~50만원</div></div>
+        </div>
+        <p class="note">핵심은 '바뀐 곳을 찾아 표로 보여주는 것'. 결과가 눈에 보여야 다음 달에도 돈을 냅니다.</p>
+      </div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section class="panel" id="t2">
+      <div class="card">
+        <h2>음성 전사, 얼마나 남을까?</h2>
+        <p class="hint">MAI Transcribe 2.5는 오디오 1시간에 0.1달러(약 145원). 판가와 물량을 넣어 월 손익을 봅니다.</p>
+
+        <div class="field">
+          <label>월 처리량: <strong id="hLabel">200</strong>시간</label>
+          <input type="range" id="vol" min="10" max="2000" step="10" value="200" />
+          <div class="range-row"><span>10시간</span><span>2,000시간</span></div>
+        </div>
+
+        <div class="field">
+          <label>시간당 판가 (원)</label>
+          <input type="number" id="price" value="4000" step="500" min="0" />
+        </div>
+
+        <div class="field">
+          <label>시간당 원가 (원 · 모델 사용료)</label>
+          <input type="number" id="costPerHour" value="145" step="5" min="0" />
+        </div>
+
+        <div class="field">
+          <label>월 고정비 (원 · 편집·검수 인건비 등)</label>
+          <input type="number" id="fixed" value="500000" step="100000" min="0" />
+        </div>
+
+        <div class="results">
+          <div class="result"><div class="k">월 매출</div><div class="v blue" id="rev">80만원</div></div>
+          <div class="result"><div class="k">모델 원가</div><div class="v amber" id="cogs">2.9만원</div></div>
+          <div class="result"><div class="k">월 이익 (고정비 차감)</div><div class="v green" id="profit">27.1만원</div></div>
+          <div class="result"><div class="k">마진율</div><div class="v green" id="mrate">33.9%</div></div>
+          <div class="result full">
+            <div class="k">손익분기 처리량 (고정비를 건지는 시간)</div>
+            <div class="v violet" id="bep">130시간</div>
+          </div>
+        </div>
+
+        <div class="warn" id="volWarn">보험 상담 통화 1,000시간이면 매출 400만원, 모델 원가는 14.5만원입니다. 남는 것은 '업종 용어를 아는 사람'의 몫.</div>
+        <p class="note">원가는 Microsoft가 공개한 시간당 0.1달러를 1달러=1,450원으로 환산한 값입니다. 실제 청구는 최소 과금·스토리지·편집 인건비에 따라 달라집니다.</p>
+      </div>
+
+      <div class="card">
+        <h2>이 숫자로 만드는 상품</h2>
+        <div class="results">
+          <div class="result"><div class="k">타겟</div><div class="v" style="font-size:13.5px;font-weight:500;">보험설계사·한의원·법무법인·강의 플랫폼</div></div>
+          <div class="result"><div class="k">과금</div><div class="v" style="font-size:13.5px;font-weight:500;">시간당 3,000~5,000원<br>또는 월 9,900원 정액</div></div>
+        </div>
+        <p class="note">상품명·약명을 키워드 1만 개까지 미리 심을 수 있어, 업종별 정확도로 차별화하기 좋습니다.</p>
+      </div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section class="panel" id="t3">
+      <div class="card">
+        <h2>내가 받은 AI 모델 파일, 안전한가?</h2>
+        <p class="hint">gguf-check가 보는 항목을 그대로 체크리스트로 옮겼습니다. 체크할수록 점수가 올라갑니다.</p>
+
+        <div class="scorebar"><div id="bar"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:12px;">
+          <span>점검 점수</span><span><strong id="score" style="color:var(--text);">0</strong> / 100</span>
+        </div>
+
+        <div id="checks"></div>
+
+        <div class="warn" id="verdict" style="border-left-color:var(--red);">아직 아무것도 확인하지 않았습니다. 최소한 '출처'와 '해시 대조'부터 확인하세요.</div>
+        <p class="note">gguf-check 한계: 가중치 안에 심은 백도어는 찾지 못하고, 템플릿 검사는 단어 목록이라 우회될 수 있습니다. 더 깊은 검사는 gguf-radar를 참고하세요.</p>
+      </div>
+
+      <div class="card">
+        <h2>이 점검으로 만드는 상품</h2>
+        <div class="results">
+          <div class="result"><div class="k">타겟</div><div class="v" style="font-size:13.5px;font-weight:500;">사내에서 오픈 모델을 쓰는 중견기업·공공 협력사</div></div>
+          <div class="result"><div class="k">과금</div><div class="v" style="font-size:13.5px;font-weight:500;">모델 1개 20~50만원<br>분기 재검수 계약</div></div>
+        </div>
+        <p class="note">Hugging Face에서 악성 GGUF 모델 5개가 2,428회 내려받힌 사례가 계기입니다. '받기 전에 검사'를 규정으로 만드는 회사가 늘고 있습니다.</p>
+      </div>
+    </section>
+
+    <footer>
+      출처: <a href="https://www.reuters.com/world/us-nsa-weighing-restrictions-ai-powered-cryptography-work-2026-12-06/" target="_blank" rel="noopener">Reuters(NSA 암호 연구 제한)</a> ·
+      <a href="https://arxiv.org/abs/2612.03914" target="_blank" rel="noopener">arXiv 2612.03914(지시 무단 수정)</a> ·
+      <a href="https://microsoft.ai/news/mai-transcribe-2-5/" target="_blank" rel="noopener">Microsoft MAI Transcribe 2.5</a> ·
+      <a href="https://blog.google/innovation-and-ai/technology/developers-tools/kaggle-ai-evaluation-intensive-course-january-2027/" target="_blank" rel="noopener">Google·Kaggle 평가 집중과정</a> ·
+      <a href="https://mistral.ai/products/vibe/" target="_blank" rel="noopener">Mistral Vibe</a> ·
+      <a href="https://news.hada.io/topic?id=38547" target="_blank" rel="noopener">gguf-check(GeekNews)</a><br>
+      2026-12-08 AI 브리핑 실험실 · 숫자는 각 출처의 공개 수치를 바탕으로 한 계산 예시입니다.
+    </footer>
+  </div>
+
+  <script>
+    // 탭 전환
+    document.querySelectorAll('.tab').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.tab').forEach(function (b) { b.classList.remove('active'); });
+        document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // ---------- 탭 1 ----------
+    var RATES = {
+      opus:  { legal: 70.8, hr: 66.7, med: 65.4, fin: 65.4, gen: 42.8 },
+      fable: { legal: 29.7, hr: 29.7, med: 29.7, fin: 29.7, gen: 29.7 },
+      other: { legal: 19.9, hr: 5.1,  med: 5.9,  fin: 6.5,  gen: 5.8 }
+    };
+    var AREA_NAME = { legal: '법무', hr: '인사·노무', med: '의료·헬스', fin: '재무·자산', gen: '일반 사무' };
+
+    function won(n) {
+      n = Math.round(n);
+      if (n >= 100000000) return (n / 100000000).toFixed(1).replace(/\.0$/, '') + '억원';
+      if (n >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, '') + '만원';
+      return n.toLocaleString('ko-KR') + '원';
+    }
+
+    function calc1() {
+      var area = document.getElementById('area').value;
+      var model = document.getElementById('model').value;
+      var n = Number(document.getElementById('n').value);
+      var rate = RATES[model][area];
+      var bad = n * rate / 100;
+      var reviewMin = n * 5;
+      var reworkMin = bad * 25;
+      var cost = (reviewMin + reworkMin) / 60 * 35000;
+
+      document.getElementById('nLabel').textContent = n;
+      document.getElementById('rate').textContent = rate.toFixed(1) + '%';
+      document.getElementById('bad').textContent = bad.toFixed(1).replace(/\.0$/, '') + '건 / ' + n + '건';
+      document.getElementById('hours').textContent = ((reviewMin + reworkMin) / 60).toFixed(1).replace(/\.0$/, '') + '시간';
+      document.getElementById('cost').textContent = won(cost);
+      var left = 1500000 - cost;
+      document.getElementById('margin').textContent = cost < 1500000
+        ? '원가 ' + won(cost) + ' → 남는 것 ' + won(left)
+        : '원가 ' + won(cost) + ' → 판가보다 큼 (일반 업무는 단가를 낮춰야)';
+
+      var warn = '';
+      if (area === 'legal') warn = '법무는 무단 수정률이 70.8%까지 올라갑니다. 계약서·약관 초안을 AI에 맡긴다면 "바뀐 곳 표시"를 반드시 요구하세요.';
+      else if (area === 'hr') warn = '인사 문서는 다른 모델 평균이 5.1%인데 Opus 5.5는 66.7%입니다. 사규·평가 문구는 특히 조용히 바뀌기 쉽습니다.';
+      else if (area === 'med') warn = '의료 운영 문서는 65.4%입니다. 환자 안내문·진료 기록 요약은 원문 대조가 필수입니다.';
+      else if (area === 'fin') warn = '재무·자산 문서는 65.4%입니다. 숫자·조건이 바뀌면 그대로 손실이 됩니다.';
+      else warn = '일반 사무에서도 42.8%가 바뀝니다. "괜찮게 써줬네"가 아니라 "내 지시가 살아있나"를 봐야 합니다.';
+      document.getElementById('warnText').textContent = warn;
+    }
+
+    ['area', 'model', 'n'].forEach(function (id) {
+      var el = document.getElementById(id);
+      el.addEventListener('input', calc1);
+      el.addEventListener('change', calc1);
+    });
+
+    // ---------- 탭 2 ----------
+    function calc2() {
+      var vol = Number(document.getElementById('vol').value);
+      var price = Number(document.getElementById('price').value) || 0;
+      var cph = Number(document.getElementById('costPerHour').value) || 0;
+      var fixed = Number(document.getElementById('fixed').value) || 0;
+      var rev = vol * price;
+      var cogs = vol * cph;
+      var profit = rev - cogs - fixed;
+      var mrate = rev > 0 ? (profit / rev) * 100 : 0;
+      var unit = price - cph;
+      var bep = unit > 0 ? fixed / unit : Infinity;
+
+      document.getElementById('hLabel').textContent = vol;
+      document.getElementById('rev').textContent = won(rev);
+      document.getElementById('cogs').textContent = won(cogs);
+      document.getElementById('profit').textContent = (profit < 0 ? '-' : '') + won(Math.abs(profit));
+      document.getElementById('profit').className = 'v ' + (profit < 0 ? 'red' : 'green');
+      document.getElementById('mrate').textContent = (mrate < 0 ? '-' : '') + Math.abs(mrate).toFixed(1) + '%';
+      document.getElementById('mrate').className = 'v ' + (mrate < 0 ? 'red' : (mrate < 20 ? 'amber' : 'green'));
+      document.getElementById('bep').textContent = isFinite(bep) ? Math.ceil(bep) + '시간' : '판가가 원가보다 낮아 불가능';
+      document.getElementById('bar2') && (document.getElementById('bar2').style.width = '0');
+
+      var msg;
+      if (profit < 0) msg = '지금 조건에서는 매달 ' + won(Math.abs(profit)) + '씩 손해입니다. 판가를 올리거나 고정비를 줄이세요.';
+      else if (mrate < 20) msg = '이익은 나지만 마진율 ' + mrate.toFixed(1) + '%는 얇습니다. 검수 인건비가 늘면 바로 적자로 돌아섭니다.';
+      else msg = '보험 상담 통화 1,000시간이면 매출 ' + won(1000 * price) + ', 모델 원가는 ' + won(1000 * cph) + '입니다. 남는 것은 "업종 용어를 아는 사람"의 몫.';
+      document.getElementById('volWarn').textContent = msg;
+    }
+
+    ['vol', 'price', 'costPerHour', 'fixed'].forEach(function (id) {
+      var el = document.getElementById(id);
+      el.addEventListener('input', calc2);
+      el.addEventListener('change', calc2);
+    });
+
+    // ---------- 탭 3 ----------
+    var ITEMS = [
+      { t: '출처를 확인했다', d: '공식 조직(Hugging Face의 회사·연구소 계정)이 올린 모델인가', w: 18 },
+      { t: '원본과 해시를 대조했다', d: 'SHA-256이 원본과 같고, 다르면 어느 커밋에서 바뀌었는지 확인', w: 16 },
+      { t: '가중치 뒤에 붙은 데이터를 봤다', d: '텐서 데이터가 끝난 뒤 정체불명 바이트가 있는지 (gguf-check 1번 항목)', w: 15 },
+      { t: '채팅 템플릿을 열어봤다', d: '템플릿에 명령·주소·숨은 지시가 섞여 있는지', w: 14 },
+      { t: '실행 전 따로 격리해서 돌려봤다', d: '권한 없는 계정·네트워크 차단 환경에서 먼저 실행', w: 13 },
+      { t: '모델 파일 받은 경로를 기록했다', d: '누가·언제·어디서 받았는지 남겨 두면 나중에 추적이 된다', w: 10 },
+      { t: '에이전트 도구 권한을 최소로 뒀다', d: 'PowerShell·파일 삭제 같은 도구를 기본으로 켜두지 않았는지', w: 8 },
+      { t: '정기 재검사 일정이 있다', d: '원본이 나중에 바뀌는 경우가 있으니 분기마다 다시 확인', w: 6 }
+    ];
+    var box = document.getElementById('checks');
+    ITEMS.forEach(function (it, i) {
+      var label = document.createElement('label');
+      label.className = 'check';
+      label.innerHTML = '<input type="checkbox" data-i="' + i + '"><span><span class="t">' + it.t +
+        '</span><br><span class="d">' + it.d + '</span></span>';
+      box.appendChild(label);
+    });
+    var total = ITEMS.reduce(function (a, b) { return a + b.w; }, 0);
+
+    function calc3() {
+      var score = 0;
+      document.querySelectorAll('#checks input').forEach(function (cb) {
+        if (cb.checked) score += ITEMS[Number(cb.dataset.i)].w;
+        cb.closest('.check').classList.toggle('on', cb.checked);
+      });
+      var s = Math.round(score / total * 100);
+      document.getElementById('score').textContent = s;
+      var bar = document.getElementById('bar');
+      bar.style.width = s + '%';
+      bar.style.background = s >= 80 ? 'var(--green)' : (s >= 45 ? 'var(--amber)' : 'var(--red)');
+      var v = document.getElementById('verdict');
+      if (s >= 80) {
+        v.style.borderLeftColor = 'var(--green)';
+        v.textContent = s + '점 — 상위 점검은 갖춰졌습니다. 남은 것은 "가중치 안 백도어"처럼 도구로도 못 보는 영역이라, 출처가 확실한 모델만 쓰는 규칙이 답입니다.';
+      } else if (s >= 45) {
+        v.style.borderLeftColor = 'var(--amber)';
+        v.textContent = s + '점 — 절반쯤 왔습니다. 특히 ' + missing() + ' 항목을 먼저 채우세요.';
+      } else {
+        v.style.borderLeftColor = 'var(--red)';
+        v.textContent = s + '점 — 지금 상태로 실행하면 "모델 뒤에 붙은 프로그램"에 그대로 노출됩니다. 출처 확인과 해시 대조부터 하세요.';
+      }
+    }
+    function missing() {
+      var out = [];
+      document.querySelectorAll('#checks input').forEach(function (cb) {
+        if (!cb.checked) out.push(ITEMS[Number(cb.dataset.i)].t.replace('했다', '').trim());
+      });
+      return out.length ? '"' + out[0] + '"' : '';
+    }
+    box.addEventListener('change', calc3);
+
+    calc1(); calc2(); calc3();
+  </script>
+</body>
+</html>
