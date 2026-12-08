@@ -91,6 +91,10 @@
 
     footer { margin-top: 26px; font-size: 12.5px; color: var(--muted); }
     footer a { color: var(--accent); text-decoration: none; }
+    @media (max-width: 500px) {
+      html { scrollbar-width: none; }
+      html::-webkit-scrollbar { width: 0; height: 0; }
+    }
     @media (max-width: 420px) {
       .result .v { font-size: 16px; }
       h1 { font-size: 20px; }
@@ -106,9 +110,9 @@
     </header>
 
     <div class="tabs">
-      <button class="tab active" data-tab="t1">① 에이전트 원가 계산기</button>
-      <button class="tab" data-tab="t2">② 모델 갈아타기 = 캐시 날리기</button>
-      <button class="tab" data-tab="t3">③ 자막 사업 손익</button>
+      <button class="tab active" data-tab="t1">① 에이전트 원가</button>
+      <button class="tab" data-tab="t2">② 캐시 비용</button>
+      <button class="tab" data-tab="t3">③ 자막 손익</button>
     </div>
 
     <!-- ================= TAB 1 ================= -->
