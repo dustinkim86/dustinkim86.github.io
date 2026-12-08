@@ -211,10 +211,10 @@
         </div>
 
         <div class="results">
-          <div class="result"><div class="k">그냥 쓰면 드는 비용</div><div class="v blue" id="base2">—</div></div>
-          <div class="result"><div class="k">갈아타서 더 내는 돈</div><div class="v red" id="extra">—</div></div>
-          <div class="result"><div class="k">실제 결제액</div><div class="v amber" id="total2">—</div></div>
-          <div class="result"><div class="k">낭비 비율</div><div class="v red" id="waste">—</div></div>
+          <div class="result"><div class="k">새로 붙는 내용만 계산하면</div><div class="v blue" id="base2">—</div></div>
+          <div class="result"><div class="k">갈아타서 다시 읽는 돈</div><div class="v red" id="extra">—</div></div>
+          <div class="result"><div class="k">합계 (실제 결제액)</div><div class="v amber" id="total2">—</div></div>
+          <div class="result"><div class="k">전체 중 다시 읽은 비율</div><div class="v red" id="waste">—</div></div>
           <div class="result full"><div class="k">갈아타기를 0%로 줄이면 (한 대화 1회 기준)</div><div class="v green" id="save2">—</div></div>
         </div>
 
@@ -371,7 +371,7 @@
           '<div class="track"><div class="fill" style="width:' + w + '%;background:' + r[2] + '"></div></div></div>';
       }).join('');
 
-      el('warn1').textContent = (hit >= 0.8)
+      el('warn1').textContent = (hit >= 0.6)
         ? '캐시 적중률이 높습니다. 여기서 더 줄이려면 답변 길이(출력 토큰)를 줄이는 쪽이 효과가 큽니다.'
         : '캐시 적중률이 낮습니다. 대화 맥락이 매번 바뀌거나 모델을 바꿔 끼우고 있을 가능성이 큽니다.';
     }
