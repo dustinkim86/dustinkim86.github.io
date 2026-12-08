@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026-12-09 AI 브리핑 실험실</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --card2: #141822;
+      --border: #272b38;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --red: #f87171;
+      --amber: #fbbf24;
+      --violet: #a78bfa;
+      --cyan: #22d3ee;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 36px 16px 56px;
+      -webkit-text-size-adjust: 100%;
+    }
+    .container { max-width: 760px; margin: 0 auto; }
+    header { margin-bottom: 22px; }
+    .badge {
+      display: inline-block; font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(96, 165, 250, 0.15); color: var(--accent); margin-bottom: 10px;
+    }
+    h1 { font-size: 22px; margin: 0 0 8px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 13.5px; margin: 0; }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin: 20px 0 18px; padding-bottom: 4px; }
+    .tab {
+      flex: 0 0 auto; border: 1px solid var(--border); background: var(--card2); color: var(--muted);
+      padding: 9px 13px; border-radius: 10px; font-size: 12.8px; cursor: pointer; white-space: nowrap;
+      font-family: inherit;
+    }
+    .tab.active { color: var(--text); border-color: var(--accent); background: rgba(96, 165, 250, 0.12); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; margin-bottom: 14px;
+    }
+    .card h2 { font-size: 15.5px; margin: 0 0 4px; }
+    .card .hint { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+    input[type="number"], select {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #10141d; color: var(--text); font-size: 15px; font-family: inherit;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .range-row { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+
+    .results { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .result { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .result .k { font-size: 11.5px; color: var(--muted); }
+    .result .v { font-size: 18px; font-weight: 700; margin-top: 3px; letter-spacing: -0.02em; }
+    .v.green { color: var(--green); }
+    .v.red { color: var(--red); }
+    .v.amber { color: var(--amber); }
+    .v.blue { color: var(--accent); }
+    .v.violet { color: var(--violet); }
+    .v.cyan { color: var(--cyan); }
+    .full { grid-column: 1 / -1; }
+
+    .note { font-size: 12px; color: var(--muted); margin: 12px 0 0; }
+    .warn {
+      margin-top: 12px; padding: 11px 13px; border-radius: 10px; font-size: 12.5px;
+      background: rgba(251, 191, 36, 0.08); border-left: 3px solid var(--amber); color: #e8d9a8;
+    }
+
+    .bars { margin-top: 14px; }
+    .brow { margin-bottom: 10px; }
+    .brow .bl { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .brow .bl b { color: var(--text); font-weight: 600; }
+    .track { height: 10px; border-radius: 999px; background: #10141d; overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; }
+
+    footer { margin-top: 26px; font-size: 12.5px; color: var(--muted); }
+    footer a { color: var(--accent); text-decoration: none; }
+    @media (max-width: 420px) {
+      .result .v { font-size: 16px; }
+      h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">AI LAB · 2026-12-09</div>
+      <h1>AI 원가를 직접 만져보기</h1>
+      <p class="subtitle">12월 9일 브리핑에서 뽑은 3가지 — 에이전트 원가 계산, 모델 갈아타기의 숨은 비용, 자막 사업 손익.</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="t1">① 에이전트 원가 계산기</button>
+      <button class="tab" data-tab="t2">② 모델 갈아타기 = 캐시 날리기</button>
+      <button class="tab" data-tab="t3">③ 자막 사업 손익</button>
+    </div>
+
+    <!-- ================= TAB 1 ================= -->
+    <section class="panel active" id="t1">
+      <div class="card">
+        <h2>AI 에이전트 한 달에 얼마 나갈까?</h2>
+        <p class="hint">에이전트는 사람처럼 한 번 묻고 끝나지 않습니다. 일 하나에 수십 번 모델을 부르고, 그때마다 대화 전체를 다시 읽습니다. 아래 값으로 월 비용을 계산해 보세요.</p>
+
+        <div class="field">
+          <label>모델 단가 (가정 · 100만 토큰당 달러)</label>
+          <select id="preset">
+            <option value="3,0.3,15" selected>가정 A · 상위 모델 (입력 $3 / 캐시 $0.3 / 출력 $15)</option>
+            <option value="1,0.1,5">가정 B · 중간 모델 (입력 $1 / 캐시 $0.1 / 출력 $5)</option>
+            <option value="0.2,0.02,0.6">가정 C · 오픈웨이트 (입력 $0.2 / 캐시 $0.02 / 출력 $0.6)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>월 작업 수: <strong id="nLabel">300</strong>건</label>
+          <input type="range" id="n" min="10" max="2000" step="10" value="300" />
+          <div class="range-row"><span>10건</span><span>2,000건</span></div>
+        </div>
+
+        <div class="field">
+          <label>작업 1건당 모델 호출(턴) 수: <strong id="tLabel">40</strong>회</label>
+          <input type="range" id="turns" min="5" max="120" step="1" value="40" />
+          <div class="range-row"><span>5회</span><span>120회</span></div>
+        </div>
+
+        <div class="field">
+          <label>턴마다 읽는 양: <strong id="inLabel">30,000</strong>토큰</label>
+          <input type="range" id="intok" min="5000" max="150000" step="2500" value="30000" />
+          <div class="range-row"><span>5천</span><span>15만</span></div>
+        </div>
+
+        <div class="field">
+          <label>캐시 적중률 (이미 읽은 대화를 다시 안 읽은 비율): <strong id="cLabel">70</strong>%</label>
+          <input type="range" id="cache" min="0" max="95" step="5" value="70" />
+          <div class="range-row"><span>0% (매번 처음부터)</span><span>95%</span></div>
+        </div>
+
+        <div class="field">
+          <label>턴마다 쓰는 양(답변): <strong id="outLabel">600</strong>토큰</label>
+          <input type="range" id="outtok" min="200" max="4000" step="100" value="600" />
+          <div class="range-row"><span>200</span><span>4,000</span></div>
+        </div>
+
+        <div class="results">
+          <div class="result"><div class="k">월 총비용</div><div class="v red" id="cost">—</div></div>
+          <div class="result"><div class="k">작업 1건당</div><div class="v amber" id="per">—</div></div>
+          <div class="result"><div class="k">캐시를 아예 못 쓰면</div><div class="v violet" id="nocache">—</div></div>
+          <div class="result"><div class="k">캐시가 아껴주는 돈</div><div class="v green" id="saved">—</div></div>
+          <div class="result full"><div class="k">같은 일을 '사람이 채팅으로' 했다면 (호출 3회·턴당 3,500토큰 가정)</div><div class="v blue" id="human">—</div></div>
+        </div>
+
+        <div class="bars" id="bars"></div>
+
+        <div class="warn" id="warn1">출력 토큰은 캐시된 입력보다 20~30배 비쌉니다. 그래서 '길게 읽히는 것'보다 '길게 답하게 하는 것'이 더 무섭습니다.</div>
+        <p class="note">OpenRouter 「State of AI 2026」: 에이전트 요청 1건 평균 86,200토큰(사람의 24배), 대화 1건 112턴. 단가는 모델·제공자마다 다르니 위 가정을 바꿔 보세요. 환율 1,400원/$ 기준.</p>
+      </div>
+
+      <div class="card">
+        <h2>이 숫자로 만드는 상품</h2>
+        <p class="hint" style="margin-bottom:8px;">"우리 회사 AI 요금 왜 이렇게 나왔지?"에 답해 주고 줄여 주는 일.</p>
+        <div class="results">
+          <div class="result"><div class="k">타겟</div><div class="v" style="font-size:13px;font-weight:500;">AI 에이전트를 도입한 중소 SaaS·대행사·스타트업</div></div>
+          <div class="result"><div class="k">과금</div><div class="v" style="font-size:13px;font-weight:500;">원가 진단 1회 + 절감액의 20~30% 성과 수수료</div></div>
+        </div>
+        <p class="note">핵심은 리포트에 '지금 → 줄이면' 숫자를 나란히 놓는 것. 캐시 적중률·턴 수·답변 길이 세 가지를 손보는 것만으로 절반이 줄어드는 경우가 많습니다.</p>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2 ================= -->
+    <section class="panel" id="t2">
+      <div class="card">
+        <h2>모델을 바꾸면 왜 갑자기 비싸질까?</h2>
+        <p class="hint">모델을 바꾸면 지금까지의 대화를 그 모델이 처음부터 다시 읽습니다(캐시가 없으니까). GitHub는 이걸 막으려고 '대화는 한 모델이 계속 맡는다'는 규칙을 넣었습니다.</p>
+
+        <div class="field">
+          <label>대화 길이: <strong id="ttLabel">60</strong>턴</label>
+          <input type="range" id="dturns" min="10" max="150" step="5" value="60" />
+          <div class="range-row"><span>10턴</span><span>150턴</span></div>
+        </div>
+
+        <div class="field">
+          <label>턴마다 새로 붙는 내용: <strong id="ptLabel">2,000</strong>토큰</label>
+          <input type="range" id="perturn" min="500" max="8000" step="250" value="2000" />
+          <div class="range-row"><span>500</span><span>8,000</span></div>
+        </div>
+
+        <div class="field">
+          <label>모델을 갈아타는 비율: <strong id="swLabel">40</strong>% (전체 턴 중)</label>
+          <input type="range" id="switch" min="0" max="100" step="5" value="40" />
+          <div class="range-row"><span>0% (한 모델만)</span><span>100%</span></div>
+        </div>
+
+        <div class="field">
+          <label>입력 단가 (100만 토큰당 달러)</label>
+          <input type="number" id="price" value="3" step="0.5" min="0" />
+        </div>
+
+        <div class="results">
+          <div class="result"><div class="k">그냥 쓰면 드는 비용</div><div class="v blue" id="base2">—</div></div>
+          <div class="result"><div class="k">갈아타서 더 내는 돈</div><div class="v red" id="extra">—</div></div>
+          <div class="result"><div class="k">실제 결제액</div><div class="v amber" id="total2">—</div></div>
+          <div class="result"><div class="k">낭비 비율</div><div class="v red" id="waste">—</div></div>
+          <div class="result full"><div class="k">갈아타기를 0%로 줄이면 (한 대화 1회 기준)</div><div class="v green" id="save2">—</div></div>
+        </div>
+
+        <div class="bars" id="bars2"></div>
+
+        <div class="warn" id="warn2">GitHub 측정: 모델 하나만 쓸 때는 10번 중 9번 대화를 다시 읽지 않았는데, 여러 모델을 섞자 10번 중 1번으로 떨어졌습니다.</div>
+        <p class="note">계산은 '갈아탄 턴에서 그때까지 쌓인 대화 전체를 다시 읽는다'는 단순 모델입니다. 실제로는 갈아탄 순간 한 번만 다시 읽히고 이후엔 그 모델의 캐시가 쌓입니다.</p>
+      </div>
+
+      <div class="card">
+        <h2>이 숫자로 만드는 상품</h2>
+        <p class="hint" style="margin-bottom:8px;">AI 코딩 도구 도입을 도와주고, 섞어 쓰는 구조를 설계해 주는 일.</p>
+        <div class="results">
+          <div class="result"><div class="k">타겟</div><div class="v" style="font-size:13px;font-weight:500;">개발팀 3~20명 회사, 외주 개발사</div></div>
+          <div class="result"><div class="k">과금</div><div class="v" style="font-size:13px;font-weight:500;">도입 셋업 정액 + 월 운영비(정책 파일 관리)</div></div>
+        </div>
+        <p class="note">GitHub Copilot Fusion은 같은 작업을 약 1/3 비용으로 처리한다고 밝혔습니다. '어떤 턴에 어떤 모델을 쓸지' 정하는 일 자체가 상품이 됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3 ================= -->
+    <section class="panel" id="t3">
+      <div class="card">
+        <h2>자막·받아쓰기, 남는 장사일까?</h2>
+        <p class="hint">Cohere Transcribe 2는 무료 공개(Apache 2.0)라 직접 돌리면 모델 사용료가 0원입니다. 물량과 판가를 넣어 손익을 봅니다.</p>
+
+        <div class="field">
+          <label>처리 방식</label>
+          <select id="mode">
+            <option value="0.09" selected>Transcribe 2 API · 1시간 $0.09</option>
+            <option value="0.03">Transcribe 2 Nano API · 1시간 $0.03</option>
+            <option value="0">내 PC·서버에 직접 설치 · $0</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>월 처리 영상 수: <strong id="vLabel">60</strong>개</label>
+          <input type="range" id="vol" min="5" max="400" step="5" value="60" />
+          <div class="range-row"><span>5개</span><span>400개</span></div>
+        </div>
+
+        <div class="field">
+          <label>영상 1개 길이: <strong id="minLabel">15</strong>분</label>
+          <input type="range" id="mins" min="1" max="120" step="1" value="15" />
+          <div class="range-row"><span>1분</span><span>120분</span></div>
+        </div>
+
+        <div class="field">
+          <label>영상 1개당 판가 (원)</label>
+          <input type="number" id="fee" value="15000" step="1000" min="0" />
+        </div>
+
+        <div class="field">
+          <label>영상 1개 검수·보정 시간: <strong id="chkLabel">12</strong>분 (시급 2.5만원 가정)</label>
+          <input type="range" id="checkMin" min="0" max="60" step="1" value="12" />
+          <div class="range-row"><span>0분 (자동)</span><span>60분</span></div>
+        </div>
+
+        <div class="results">
+          <div class="result"><div class="k">월 매출</div><div class="v blue" id="rev">—</div></div>
+          <div class="result"><div class="k">모델 사용료</div><div class="v amber" id="cogs">—</div></div>
+          <div class="result"><div class="k">검수 인건비</div><div class="v violet" id="labor">—</div></div>
+          <div class="result"><div class="k">월 이익</div><div class="v green" id="profit">—</div></div>
+          <div class="result"><div class="k">마진율</div><div class="v green" id="mrate">—</div></div>
+          <div class="result"><div class="k">원가 비중</div><div class="v amber" id="cr">—</div></div>
+          <div class="result full"><div class="k">손익분기 판가 (영상 1개당)</div><div class="v cyan" id="bep">—</div></div>
+        </div>
+
+        <div class="bars" id="bars3"></div>
+
+        <div class="warn">영어 기준 오류율 4.39%로 공개 모델 중 최고 수준이지만, 고유명사·숫자는 여전히 틀립니다. 검수 시간을 0으로 두면 실제와 달라집니다.</div>
+        <p class="note">한국어 포함 14개 언어 지원, 단어별 타임스탬프 제공. 환율 1,400원/$ 기준.</p>
+      </div>
+
+      <div class="card">
+        <h2>이 숫자로 만드는 상품</h2>
+        <p class="hint" style="margin-bottom:8px;">이미 있는 채널·강의에 자막을 붙여 주는 일.</p>
+        <div class="results">
+          <div class="result"><div class="k">타겟</div><div class="v" style="font-size:13px;font-weight:500;">유튜버·온라인 강의·팟캐스트, 병원·법무 상담 녹취</div></div>
+          <div class="result"><div class="k">과금</div><div class="v" style="font-size:13px;font-weight:500;">영상 1개 정액 또는 월 구독(정해진 편수)</div></div>
+        </div>
+        <p class="note">원가가 거의 0에 가까워서, '검수 품질'과 '납기'가 유일한 차별점이 됩니다.</p>
+      </div>
+    </section>
+
+    <footer>
+      <a href="../">← 실험실 목록</a> · <a href="https://dustinkim86.github.io/">블로그</a>
+    </footer>
+  </div>
+
+  <script>
+    document.querySelectorAll('.tab').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.tab').forEach(function (b) { b.classList.remove('active'); });
+        document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    var FX = 1400;
+    function won(n) {
+      if (n >= 100000000) return (n / 100000000).toFixed(2) + '억원';
+      if (n >= 10000) return Math.round(n / 10000).toLocaleString() + '만원';
+      return Math.round(n).toLocaleString() + '원';
+    }
+    function usd(n) { return '$' + n.toLocaleString(undefined, { maximumFractionDigits: n < 10 ? 2 : 0 }); }
+    function num(n) { return Math.round(n).toLocaleString(); }
+
+    // ---------------- TAB 1 ----------------
+    var el = function (id) { return document.getElementById(id); };
+
+    function calc1() {
+      var p = el('preset').value.split(',').map(Number);
+      var pin = p[0], pcache = p[1], pout = p[2];
+      var n = +el('n').value, turns = +el('turns').value, intok = +el('intok').value;
+      var hit = +el('cache').value / 100, outtok = +el('outtok').value;
+
+      el('nLabel').textContent = num(n);
+      el('tLabel').textContent = turns;
+      el('inLabel').textContent = num(intok);
+      el('cLabel').textContent = el('cache').value;
+      el('outLabel').textContent = num(outtok);
+
+      var calls = n * turns;
+      function costFor(h) {
+        var fresh = intok * (1 - h) / 1e6 * pin;
+        var cached = intok * h / 1e6 * pcache;
+        var out = outtok / 1e6 * pout;
+        return calls * (fresh + cached + out);
+      }
+      var c = costFor(hit), c0 = costFor(0);
+      var perTask = c / n;
+
+      el('cost').textContent = usd(c) + ' (' + won(c * FX) + ')';
+      el('per').textContent = usd(perTask) + ' (' + won(perTask * FX) + ')';
+      el('nocache').textContent = usd(c0) + ' (' + won(c0 * FX) + ')';
+      el('saved').textContent = usd(c0 - c) + ' (' + won((c0 - c) * FX) + ')';
+
+      var hCalls = n * 3, hTok = 3500;
+      var human = hCalls * (hTok / 1e6 * pin + outtok / 1e6 * pout);
+      el('human').textContent = usd(human) + ' (' + won(human * FX) + ') — 같은 일을 3번만 묻는다고 가정';
+
+      var maxv = Math.max(c0, c, costFor(0.95));
+      var rows = [
+        ['캐시 0% (매번 처음부터)', c0, 'var(--violet)'],
+        ['지금 설정 (' + el('cache').value + '%)', c, 'var(--green)'],
+        ['캐시 95%', costFor(0.95), 'var(--cyan)']
+      ];
+      var box = el('bars');
+      box.innerHTML = rows.map(function (r) {
+        var w = Math.max(2, r[1] / maxv * 100);
+        return '<div class="brow"><div class="bl"><span>' + r[0] + '</span><b>' + usd(r[1]) + '</b></div>' +
+          '<div class="track"><div class="fill" style="width:' + w + '%;background:' + r[2] + '"></div></div></div>';
+      }).join('');
+
+      el('warn1').textContent = (hit >= 0.8)
+        ? '캐시 적중률이 높습니다. 여기서 더 줄이려면 답변 길이(출력 토큰)를 줄이는 쪽이 효과가 큽니다.'
+        : '캐시 적중률이 낮습니다. 대화 맥락이 매번 바뀌거나 모델을 바꿔 끼우고 있을 가능성이 큽니다.';
+    }
+    ['n', 'turns', 'intok', 'cache', 'outtok'].forEach(function (id) {
+      el(id).addEventListener('input', calc1);
+    });
+    el('preset').addEventListener('change', calc1);
+
+    // ---------------- TAB 2 ----------------
+    function calc2() {
+      var turns = +el('dturns').value, per = +el('perturn').value;
+      var sw = +el('switch').value / 100, price = +el('price').value;
+      el('ttLabel').textContent = turns;
+      el('ptLabel').textContent = num(per);
+      el('swLabel').textContent = el('switch').value;
+
+      var total = 0, extra = 0;
+      var every = sw > 0 ? Math.max(1, Math.round(1 / sw)) : 1e9;
+      for (var i = 1; i <= turns; i++) {
+        total += per / 1e6 * price;                 // 이번 턴 새로 붙는 내용
+        if (i % every === 0) {                       // 갈아탄 턴: 쌓인 대화 전체를 다시 읽음
+          var hist = i * per / 1e6 * price;
+          total += hist;
+          extra += hist;
+        }
+      }
+      var c = total * FX, cextra = extra * FX;
+      el('base2').textContent = won(total * FX - extra * FX) + ' (' + usd(total - extra) + ')';
+      el('extra').textContent = won(cextra) + ' (' + usd(extra) + ')';
+      el('total2').textContent = won(c) + ' (' + usd(total) + ')';
+      el('waste').textContent = (extra / total * 100).toFixed(0) + '%';
+      el('save2').textContent = won(cextra) + ' 아끼기';
+
+      var rows = [
+        ['갈아타기 0%', total - extra, 'var(--green)'],
+        ['지금 (' + el('switch').value + '%)', total, 'var(--red)']
+      ];
+      var maxv = total;
+      el('bars2').innerHTML = rows.map(function (r) {
+        var w = Math.max(2, r[1] / maxv * 100);
+        return '<div class="brow"><div class="bl"><span>' + r[0] + '</span><b>' + won(r[1] * FX) + '</b></div>' +
+          '<div class="track"><div class="fill" style="width:' + w + '%;background:' + r[2] + '"></div></div></div>';
+      }).join('');
+
+      el('warn2').textContent = sw >= 0.6
+        ? '갈아타는 비율이 높습니다. 대화가 길어질수록 손실이 커지니, 판단·검토용 모델은 「읽기만」 하게 분리하는 편이 낫습니다.'
+        : '갈아타기를 줄이면 그만큼 아낍니다. 다만 어려운 작업에서 성능이 떨어질 수 있어, 어느 턴에 바꿀지를 골라야 합니다.';
+    }
+    ['dturns', 'perturn', 'switch'].forEach(function (id) {
+      el(id).addEventListener('input', calc2);
+    });
+    el('price').addEventListener('input', calc2);
+
+    // ---------------- TAB 3 ----------------
+    function calc3() {
+      var rate = +el('mode').value;      // 1시간당 달러
+      var vol = +el('vol').value, mins = +el('mins').value;
+      var fee = +el('fee').value, checkMin = +el('checkMin').value;
+      el('vLabel').textContent = vol;
+      el('minLabel').textContent = mins;
+      el('chkLabel').textContent = checkMin;
+
+      var hours = vol * mins / 60;
+      var rev = vol * fee;
+      var cogs = hours * rate * FX;
+      var labor = vol * checkMin / 60 * 25000;
+      var profit = rev - cogs - labor;
+      var mrate = rev > 0 ? profit / rev * 100 : 0;
+      var cr = rev > 0 ? (cogs + labor) / rev * 100 : 0;
+      var bep = vol > 0 ? (cogs + labor) / vol : 0;
+
+      el('rev').textContent = won(rev);
+      el('cogs').textContent = won(cogs) + ' (' + usd(cogs / FX) + ')';
+      el('labor').textContent = won(labor);
+      el('profit').textContent = won(profit);
+      el('mrate').textContent = mrate.toFixed(0) + '%';
+      el('cr').textContent = cr.toFixed(0) + '%';
+      el('bep').textContent = won(bep);
+
+      var maxv = Math.max(rev, cogs + labor, 1);
+      var rows = [
+        ['매출', rev, 'var(--accent)'],
+        ['모델 사용료', cogs, 'var(--amber)'],
+        ['검수 인건비', labor, 'var(--violet)'],
+        ['남는 것', Math.max(profit, 0), 'var(--green)']
+      ];
+      el('bars3').innerHTML = rows.map(function (r) {
+        var w = Math.max(2, r[1] / maxv * 100);
+        return '<div class="brow"><div class="bl"><span>' + r[0] + '</span><b>' + won(r[1]) + '</b></div>' +
+          '<div class="track"><div class="fill" style="width:' + w + '%;background:' + r[2] + '"></div></div></div>';
+      }).join('');
+    }
+    ['vol', 'mins', 'checkMin'].forEach(function (id) {
+      el(id).addEventListener('input', calc3);
+    });
+    el('fee').addEventListener('input', calc3);
+    el('mode').addEventListener('change', calc3);
+
+    calc1(); calc2(); calc3();
+  </script>
+</body>
+</html>
