@@ -12,10 +12,11 @@
 <body>
   <div>
     <div class="label" id="lb">iPhone (390 x 844)</div>
-    <div class="phone"><iframe id="fr" src="./index.html"></iframe></div>
+    <div class="phone"><iframe id="fr"></iframe></div>
   </div>
   <script>
     var fr = document.getElementById('fr');
+    fr.src = './index.html?cb=' + Date.now();
     fr.addEventListener('load', function () {
       var q = new URLSearchParams(location.search);
       var t = q.get('tab');
