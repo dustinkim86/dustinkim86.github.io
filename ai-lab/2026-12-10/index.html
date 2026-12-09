@@ -38,7 +38,8 @@
     h1 { font-size: 22px; margin: 0 0 8px; letter-spacing: -0.02em; }
     .subtitle { color: var(--muted); font-size: 13.5px; margin: 0; }
 
-    .tabs { display: flex; gap: 8px; overflow-x: auto; margin: 20px 0 18px; padding-bottom: 4px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin: 20px 0 18px; padding-bottom: 4px; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { height: 0; }
     .tab {
       flex: 0 0 auto; border: 1px solid var(--border); background: var(--card2); color: var(--muted);
       padding: 9px 13px; border-radius: 10px; font-size: 12.8px; cursor: pointer; white-space: nowrap;
@@ -118,8 +119,8 @@
     </header>
 
     <div class="tabs">
-      <button class="tab active" data-tab="t1">① 지시문 다이어트</button>
-      <button class="tab" data-tab="t2">② 물·전기 환산</button>
+      <button class="tab active" data-tab="t1">① 지시문</button>
+      <button class="tab" data-tab="t2">② 물·전기</button>
       <button class="tab" data-tab="t3">③ 로컬 vs 클라우드</button>
     </div>
 
