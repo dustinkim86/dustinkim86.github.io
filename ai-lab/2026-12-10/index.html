@@ -285,6 +285,12 @@
       }).join('');
     }
 
+    function plainList(target, rows) {
+      target.innerHTML = rows.map(function (r) {
+        return '<div class="brow"><div class="bl"><span>' + r[0] + '</span><b>' + r[2] + '</b></div></div>';
+      }).join('');
+    }
+
     // ---------------- TAB 1 ----------------
     function calc1() {
       var n = +el('n').value, base = +el('base').value;
@@ -352,12 +358,12 @@
         ? (water < 10 ? water.toFixed(1) : num(water)) + ' mL'
         : bottles.toFixed(bottles < 10 ? 2 : 0) + '병';
 
-      bars(el('bars2'), [
+      plainList(el('bars2'), [
         ['생수 500mL 병', Math.max(bottles, 0.001), bottleLabel, 'var(--cyan)'],
         ['전자레인지 1분', Math.max(micro, 0.01), micro.toFixed(micro < 10 ? 1 : 0) + '분', 'var(--accent)'],
         ['커피 한 포트', Math.max(coffee, 0.01), coffee.toFixed(coffee < 10 ? 2 : 0) + '포트', 'var(--amber)'],
         ['자동차 주행', Math.max(km, 0.001), km < 1 ? Math.round(km * 1000) + 'm' : km.toFixed(1) + 'km', 'var(--violet)']
-      ], Math.max(bottles, micro, coffee, km, 1));
+      ]);
 
       var compare = el('mode').value === 'med'
         ? '보통 질문 ' + num(q) + '건이면 샤워 1회(60L)의 ' + showerPct.toFixed(3) + '% 정도입니다.'
