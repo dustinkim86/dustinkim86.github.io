@@ -297,10 +297,12 @@
       var save = monthNow - monthLean;
       var pct = mult > 0 ? (mult - 1) * 100 : 0;
 
+      var savePct = monthNow > 0 ? save / monthNow * 100 : 0;
+
       el('now').textContent = won(perNow);
       el('lean').textContent = won(base);
       el('monthNow').textContent = won(monthNow);
-      el('save').textContent = won(save) + ' (' + pct.toFixed(0) + '%)';
+      el('save').textContent = won(save) + ' (지금의 ' + savePct.toFixed(0) + '%)';
       el('saveYear').textContent = won(save * 12);
 
       bars(el('bars1'), [
@@ -340,20 +342,23 @@
       el('co2').textContent = (co2 < 10 ? co2.toFixed(1) : num(co2)) + ' g';
 
       var bottles = water / 500;
-      var showerPct = water / SHOWER_ML * 100;
+      var showerPct = water2 / SHOWER_ML * 100;
       var micro = wh / MICRO_MIN_WH;
       var coffee = wh / COFFEE_WH;
       var km = co2 / KM_CO2;
+      var bottleLabel = bottles < 0.1
+        ? (water < 10 ? water.toFixed(1) : num(water)) + ' mL'
+        : bottles.toFixed(bottles < 10 ? 2 : 0) + '병';
 
       bars(el('bars2'), [
-        ['생수 500mL 병', Math.max(bottles, 0.01), bottles < 0.01 ? '0.01병 미만' : bottles.toFixed(bottles < 10 ? 2 : 0) + '병', 'var(--cyan)'],
+        ['생수 500mL 병', Math.max(bottles, 0.001), bottleLabel, 'var(--cyan)'],
         ['전자레인지 1분', Math.max(micro, 0.01), micro.toFixed(micro < 10 ? 1 : 0) + '분', 'var(--accent)'],
         ['커피 한 포트', Math.max(coffee, 0.01), coffee.toFixed(coffee < 10 ? 2 : 0) + '포트', 'var(--amber)'],
         ['자동차 주행', Math.max(km, 0.001), km < 1 ? Math.round(km * 1000) + 'm' : km.toFixed(1) + 'km', 'var(--violet)']
       ], Math.max(bottles, micro, coffee, km, 1));
 
       var compare = el('mode').value === 'med'
-        ? '보통 질문 ' + num(q) + '건이면 샤워 1회(60L)의 ' + showerPct.toFixed(2) + '% 정도입니다.'
+        ? '보통 질문 ' + num(q) + '건이면 샤워 1회(60L)의 ' + showerPct.toFixed(3) + '% 정도입니다.'
         : '무거운 작업까지 섞은 ' + p.name + ' 기준입니다. 같은 질문 수라도 코딩·분석이 많으면 이 값에 가까워집니다.';
       el('warn2').textContent = compare + ' 1년 치로 쌓아도 ' + (water2 * 12 / 1000).toFixed(1) + 'L 수준입니다.';
     }
