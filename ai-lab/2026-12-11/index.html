@@ -454,7 +454,7 @@
       el('t2out').textContent = res.text || '대사를 입력해 주세요.';
       el('t2table').innerHTML = '<tr><th>#</th><th>시작 → 끝</th><th>길이</th><th>자막</th></tr>' +
         res.rows.map(function (r) {
-          return '<tr><td>' + r.i + '</td><td class="t">' + tc(r.start).slice(3, 11) + ' → ' + tc(r.end).slice(3, 11) +
+          return '<tr><td>' + r.i + '</td><td class="t">' + tc(r.start).slice(3) + ' → ' + tc(r.end).slice(3) +
             '</td><td>' + (r.end - r.start).toFixed(1) + '초</td><td>' + esc(r.text) + '</td></tr>';
         }).join('');
     }
@@ -509,8 +509,8 @@
       var mrr = price * subs;
       el('t3mrr').textContent = usd(mrr);
       el('t3year').textContent = usd(mrr * 12);
-      el('t3need').textContent = Math.ceil(MED / price) + '명 필요';
-      el('t3need2').textContent = Math.ceil(TOP / price) + '명 필요';
+      el('t3need').textContent = num(Math.ceil(MED / price)) + '명 필요';
+      el('t3need2').textContent = num(Math.ceil(TOP / price)) + '명 필요';
       el('t3per').textContent = usd(price) + ' × 1명 = 월 ' + usd(price) + ' (연 ' + usd(price * 12) + ')';
 
       bars(el('t3bars'), [
@@ -521,8 +521,8 @@
 
       var pct = mrr / MED * 100;
       el('t3warn').textContent = pct >= 100
-        ? '이미 12곳 중간값을 넘었습니다. 다음은 1등(' + usd(TOP) + ')까지 ' + Math.max(0, Math.ceil(TOP / price) - subs) + '명입니다.'
-        : '중간값까지 ' + Math.max(0, Math.ceil(MED / price) - subs) + '명 남았습니다. 지금 속도라면 한 달에 몇 명씩 늘어야 하는지 먼저 정해 보세요.';
+        ? '이미 12곳 중간값을 넘었습니다. 다음은 1등(' + usd(TOP) + ')까지 ' + num(Math.max(0, Math.ceil(TOP / price) - subs)) + '명입니다.'
+        : '중간값까지 ' + num(Math.max(0, Math.ceil(MED / price) - subs)) + '명 남았습니다. 지금 속도라면 한 달에 몇 명씩 늘어야 하는지 먼저 정해 보세요.';
     }
 
     function calcGrid() {
@@ -530,7 +530,7 @@
       var prices = [9, 19, 49, 99];
       var rows = prices.map(function (p) {
         var need = Math.ceil(target / p);
-        return [usd(p) + '/월', need, need + '명', 'var(--accent)'];
+        return [usd(p) + '/월', need, num(need) + '명', 'var(--accent)'];
       });
       bars(el('t3grid'), rows, Math.ceil(target / 9));
     }
