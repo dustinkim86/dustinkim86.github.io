@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026-12-11 AI 브리핑 실험실</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --card2: #141822;
+      --border: #272b38;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --red: #f87171;
+      --amber: #fbbf24;
+      --violet: #a78bfa;
+      --cyan: #22d3ee;
+      --pink: #f472b6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 36px 16px 56px;
+      -webkit-text-size-adjust: 100%;
+    }
+    .container { max-width: 760px; margin: 0 auto; }
+    header { margin-bottom: 22px; }
+    .badge {
+      display: inline-block; font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(96, 165, 250, 0.15); color: var(--accent); margin-bottom: 10px;
+    }
+    h1 { font-size: 22px; margin: 0 0 8px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 13.5px; margin: 0; }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin: 20px 0 18px; padding-bottom: 4px;
+      scrollbar-width: none; -ms-overflow-style: none; }
+    .tabs::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    .tab {
+      flex: 0 0 auto; border: 1px solid var(--border); background: var(--card2); color: var(--muted);
+      padding: 9px 13px; border-radius: 10px; font-size: 12.8px; cursor: pointer; white-space: nowrap;
+      font-family: inherit;
+    }
+    .tab.active { color: var(--text); border-color: var(--accent); background: rgba(96, 165, 250, 0.12); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; margin-bottom: 14px;
+    }
+    .card h2 { font-size: 15.5px; margin: 0 0 4px; }
+    .card .hint { color: var(--muted); font-size: 12.5px; margin: 0 0 16px; }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+    .field input[type="text"], .field input[type="number"], .field select, .field textarea {
+      width: 100%; background: var(--card2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 9px; padding: 10px 12px; font-size: 14px; font-family: inherit;
+      -webkit-appearance: none; appearance: none;
+    }
+    .field textarea { min-height: 120px; resize: vertical; line-height: 1.7; }
+    .field input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .field select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) 18px, calc(100% - 13px) 18px; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+    .range-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    button.act {
+      border: 1px solid var(--border); background: var(--card2); color: var(--text);
+      padding: 10px 14px; border-radius: 9px; font-size: 13px; font-family: inherit; cursor: pointer;
+    }
+    button.act.primary { background: rgba(96, 165, 250, 0.16); border-color: var(--accent); color: var(--accent); }
+    button.act:active { transform: translateY(1px); }
+
+    .preview {
+      background: #0b0d12; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; margin-bottom: 12px; display: flex; justify-content: center;
+    }
+    .preview svg { width: 100%; height: auto; display: block; border-radius: 8px; }
+
+    pre.code {
+      background: #0b0d12; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-size: 11px; line-height: 1.6; color: #a5b4fc; overflow-x: auto;
+      max-height: 220px; white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .results { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 4px; }
+    .result { background: var(--card2); border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; }
+    .result.full { grid-column: 1 / -1; }
+    .result .k { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+    .result .v { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+    .result .v.small { font-size: 14.5px; }
+    .blue { color: var(--accent); } .green { color: var(--green); } .amber { color: var(--amber); }
+    .red { color: var(--red); } .violet { color: var(--violet); } .cyan { color: var(--cyan); }
+
+    .bars { margin: 14px 0 6px; }
+    .brow { margin-bottom: 10px; }
+    .bl { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .bl b { color: var(--text); }
+    .track { background: #0b0d12; border-radius: 999px; height: 9px; overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .warn {
+      margin-top: 12px; background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.28);
+      color: #fcd34d; font-size: 12.3px; border-radius: 10px; padding: 11px 13px; line-height: 1.6;
+    }
+    .note { color: var(--muted); font-size: 11.5px; margin: 12px 0 0; line-height: 1.65; }
+
+    table.srt { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; }
+    table.srt th, table.srt td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+    table.srt th { color: var(--muted); font-weight: 500; font-size: 11px; }
+    table.srt td.t { color: var(--cyan); font-family: ui-monospace, Menlo, monospace; font-size: 11px; white-space: nowrap; }
+
+    footer {
+      margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 11.5px; line-height: 1.9;
+    }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">AI LAB · 2026-12-11</div>
+      <h1>SVG 한 장, 자막 한 번, 가격 하나</h1>
+      <p class="subtitle">오늘 브리핑의 세 가지를 직접 만져보세요. ① 파일 하나로 움직이는 카드 만들기 ② 쇼츠 자막(SRT) 자동 타임라인 ③ 1인 AI 사업 수익 계산.</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="t1">움직이는 SVG 카드</button>
+      <button class="tab" data-tab="t2">쇼츠 자막 SRT</button>
+      <button class="tab" data-tab="t3">1인 AI 수익 계산</button>
+    </div>
+
+    <!-- ================= TAB 1 ================= -->
+    <section class="panel active" id="t1">
+      <div class="card">
+        <h2>그림·움직임·자막을 SVG 파일 하나에</h2>
+        <p class="hint">Qwen-SVG처럼 '코드 한 장'으로 움직이는 카드를 만들어 봅니다. 문구와 색만 바꿔도 결과가 바로 달라지고, 완성된 SVG는 파일 하나로 카톡·블로그에 그대로 붙일 수 있습니다.</p>
+
+        <div class="field">
+          <label>큰 문구</label>
+          <input type="text" id="t1title" value="12월 11일, 오늘의 소식" maxlength="26" />
+        </div>
+        <div class="field">
+          <label>작은 문구 (부제)</label>
+          <input type="text" id="t1sub" value="파일 하나로 움직이고, 소리 없이도 전달됩니다" maxlength="44" />
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label>강조색</label>
+            <select id="t1color">
+              <option value="#60a5fa" selected>파랑</option>
+              <option value="#34d399">초록</option>
+              <option value="#fbbf24">노랑</option>
+              <option value="#f472b6">분홍</option>
+              <option value="#a78bfa">보라</option>
+              <option value="#22d3ee">하늘</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>배경</label>
+            <select id="t1bg">
+              <option value="#141a2b" selected>밤하늘</option>
+              <option value="#1f1a14">따뜻한 갈색</option>
+              <option value="#0f241d">짙은 초록</option>
+              <option value="#241420">자주</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>움직임 속도: <strong id="t1speedLabel">보통</strong></label>
+          <input type="range" id="t1speed" min="0.5" max="2" step="0.1" value="1" />
+          <div class="range-row"><span>느리게</span><span>빠르게</span></div>
+        </div>
+
+        <div class="preview" id="t1preview"></div>
+
+        <div class="row">
+          <button class="act primary" id="t1replay">다시 재생</button>
+          <button class="act" id="t1download">SVG 파일로 저장</button>
+          <button class="act" id="t1copy">코드 복사</button>
+        </div>
+
+        <p class="note">원본 Qwen-SVG는 여기에 목소리까지 담습니다. 이 페이지는 그중 그림·움직임·자막 세 가지를 브라우저 기본 기능만으로 재현한 것입니다. 완성 파일은 영상이 아니라 SVG 한 개라서, 카톡·블로그·인스타에 올리면 그 자리에서 움직입니다.</p>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2 ================= -->
+    <section class="panel" id="t2">
+      <div class="card">
+        <h2>내레이션 붙여넣으면 자막 시간표가 나온다</h2>
+        <p class="hint">Gemini Transcribe 1이 단어마다 시간을 찍어 주는 것과 같은 결과물(SRT)을, 대사 길이에 맞춰 미리 계산해 봅니다. 한 줄에 자막 한 장, 실제 영상에 붙여 바로 확인하세요.</p>
+
+        <div class="field">
+          <label>내레이션 (줄바꿈 = 자막 한 장)</label>
+          <textarea id="t2script">오늘은 반려견과의 마지막 하루에 대한 이야기입니다.
+떠나보낸 뒤에도 남는 것이 있다면
+그건 아마도 함께 걷던 길의 온도일 겁니다.
+이 영상은 그 온도를 기억하는 방법에 대한 이야기입니다.</textarea>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label>영상 전체 길이 (초)</label>
+            <input type="number" id="t2dur" value="30" min="5" step="1" />
+          </div>
+          <div class="field">
+            <label>첫 자막이 뜨기까지 (초)</label>
+            <input type="number" id="t2gap" value="0.3" min="0" step="0.1" />
+          </div>
+        </div>
+
+        <pre class="code" id="t2out">—</pre>
+        <div class="row">
+          <button class="act primary" id="t2copy">SRT 복사</button>
+          <button class="act" id="t2download">SRT 파일로 저장</button>
+        </div>
+
+        <table class="srt" id="t2table"></table>
+
+        <p class="note">AI가 뽑은 자막은 여전히 사람이 검수해야 합니다(고유명사·숫자·오탈자). 이 계산기는 대사 글자 수에 비례해 시간을 나누는 방식이라, 실제 음성 속도와는 조금 다를 수 있습니다.</p>
+      </div>
+
+      <div class="card">
+        <h2>자막 외주, 얼마나 아끼는가</h2>
+        <p class="hint">한 달에 올리는 영상 수와 편당 작업 시간을 넣어 보세요.</p>
+        <div class="grid2">
+          <div class="field">
+            <label>한 달 영상 편수</label>
+            <input type="number" id="t2videos" value="20" min="1" step="1" />
+          </div>
+          <div class="field">
+            <label>사람이 자막 만드는 시간 (분/편)</label>
+            <input type="number" id="t2mins" value="25" min="1" step="1" />
+          </div>
+          <div class="field">
+            <label>내 시간 값 (원/시간)</label>
+            <input type="number" id="t2rate" value="20000" min="0" step="1000" />
+          </div>
+          <div class="field">
+            <label>자동 처리 후 검수 시간 (분/편)</label>
+            <input type="number" id="t2review" value="5" min="0" step="1" />
+          </div>
+        </div>
+        <div class="results">
+          <div class="result"><div class="k">지금 한 달 (사람만)</div><div class="v red" id="t2now">—</div></div>
+          <div class="result"><div class="k">자동+검수로 바꾸면</div><div class="v green" id="t2after">—</div></div>
+          <div class="result full"><div class="k">한 달에 아끼는 시간·돈</div><div class="v green" id="t2save">—</div></div>
+        </div>
+        <p class="note">API 사용료는 넣지 않았습니다. 모델·요청량에 따라 달라지므로, 실제 도입 전에는 Gemini API 단가표로 한 번 더 계산하세요.</p>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3 ================= -->
+    <section class="panel" id="t3">
+      <div class="card">
+        <h2>월 1만 2,405달러는 몇 명이 필요한가</h2>
+        <p class="hint">X에서 화제가 된 1인 AI 사업 12곳의 결제 데이터(중간값 월 $12,405)를 기준으로, 내 가격이면 구독자가 몇 명 필요한지 계산합니다.</p>
+
+        <div class="field">
+          <label>월 구독 가격 (달러)</label>
+          <input type="number" id="t3price" value="19" min="1" step="1" />
+        </div>
+        <div class="field">
+          <label>현재 구독자 수 (명)</label>
+          <input type="number" id="t3subs" value="50" min="0" step="1" />
+        </div>
+
+        <div class="results">
+          <div class="result"><div class="k">지금 월 매출</div><div class="v green" id="t3mrr">—</div></div>
+          <div class="result"><div class="k">연 매출</div><div class="v cyan" id="t3year">—</div></div>
+          <div class="result"><div class="k">중간값까지 (월 $12,405)</div><div class="v amber" id="t3need">—</div></div>
+          <div class="result"><div class="k">1등까지 (월 $48,800)</div><div class="v violet" id="t3need2">—</div></div>
+          <div class="result full"><div class="k">이 가격이면 한 명 늘 때마다</div><div class="v small" id="t3per">—</div></div>
+        </div>
+
+        <div class="bars" id="t3bars"></div>
+        <div class="warn" id="t3warn"></div>
+
+        <p class="note">"모두에게"가 아니라 한 직업에 하나의 도구를 파는 것이 12곳의 공통점이었습니다(1등은 문신 스텐실 도구, 구독자 1,800명). 수익은 결제 데이터로 검증됐지만 순이익은 자기 신고라 실제 남는 돈은 더 적을 수 있습니다.</p>
+      </div>
+
+      <div class="card">
+        <h2>가격을 바꾸면 사람 수가 이렇게 바뀐다</h2>
+        <p class="hint">같은 목표 금액을 4개 가격대에서 비교합니다. 낮은 가격은 사람이 많이 필요하고, 높은 가격은 한 명이 나갈 때 타격이 큽니다.</p>
+        <div class="bars" id="t3grid"></div>
+      </div>
+    </section>
+
+    <footer>
+      출처 · <a href="https://github.com/QwenLM/Qwen-SVG" target="_blank" rel="noopener">Qwen-SVG</a> ·
+      <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/" target="_blank" rel="noopener">Gemini Transcribe 1</a> ·
+      <a href="https://x.com/jienan321/status/2131021985170035053" target="_blank" rel="noopener">1인 AI 사업 결제 데이터 (X)</a><br />
+      2026-12-11 AI 브리핑 실험실 · <a href="../">목록으로</a>
+    </footer>
+  </div>
+
+  <script>
+    function el(id) { return document.getElementById(id); }
+    function num(v) { return Math.round(v).toLocaleString('ko-KR'); }
+    function usd(v) { return '$' + (Math.round(v * 100) / 100).toLocaleString('en-US'); }
+    function won(v) { return num(v) + '원'; }
+
+    // tabs
+    document.querySelectorAll('.tab').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('active'); });
+        document.querySelectorAll('.panel').forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+        el(b.dataset.tab).classList.add('active');
+      });
+    });
+
+    function bars(target, rows, maxv) {
+      target.innerHTML = rows.map(function (r) {
+        var w = Math.max(2, r[1] / maxv * 100);
+        return '<div class="brow"><div class="bl"><span>' + r[0] + '</span><b>' + r[2] + '</b></div>' +
+          '<div class="track"><div class="fill" style="width:' + w + '%;background:' + r[3] + '"></div></div></div>';
+      }).join('');
+    }
+
+    // ---------------- TAB 1: SVG card ----------------
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function buildSvg() {
+      var title = (el('t1title').value || '오늘의 한 줄').slice(0, 26);
+      var sub = (el('t1sub').value || '').slice(0, 44);
+      var ac = el('t1color').value;
+      var bg = el('t1bg').value;
+      var k = 1 / (+el('t1speed').value || 1);      // 느릴수록 시간이 길다
+      var dRing = (1.4 * k).toFixed(2);
+      var dTitle = (0.7 * k).toFixed(2);
+      var dSub = (0.9 * k).toFixed(2);
+      var beginSub = (0.45 * k).toFixed(2);
+      var tSize = title.length > 18 ? 30 : 38;
+      var subW = Math.min(520, Math.max(120, sub.length * 15.2));
+
+      return ''
+        + '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="600" height="340" role="img" aria-label="움직이는 카드">'
+        + '<defs>'
+        + '<linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">'
+        + '<stop offset="0" stop-color="' + bg + '"/><stop offset="1" stop-color="#0b0d12"/>'
+        + '</linearGradient>'
+        + '<clipPath id="subClip"><rect x="0" y="0" width="0" height="340">'
+        + '<animate attributeName="width" from="0" to="600" dur="' + dSub + 's" begin="' + beginSub + 's" fill="freeze"/>'
+        + '</rect></clipPath>'
+        + '</defs>'
+        + '<style>'
+        + '.ttl{font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:' + tSize + 'px;font-weight:700;fill:#ffffff;opacity:0;animation:upIn ' + dTitle + 's ease forwards 0.15s}'
+        + '.sub{font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:16px;fill:' + ac + '}'
+        + '.tag{font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:11px;fill:#8b93a5;letter-spacing:1px}'
+        + '@keyframes upIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}'
+        + '</style>'
+        + '<rect x="0" y="0" width="600" height="340" fill="url(#bgGrad)"/>'
+        + '<circle cx="492" cy="78" r="44" fill="none" stroke="' + ac + '" stroke-width="2.5" stroke-dasharray="277" stroke-dashoffset="277">'
+        + '<animate attributeName="stroke-dashoffset" from="277" to="0" dur="' + dRing + 's" begin="0s" fill="freeze"/>'
+        + '</circle>'
+        + '<circle cx="492" cy="78" r="7" fill="' + ac + '">'
+        + '<animateTransform attributeName="transform" type="rotate" from="0 492 78" to="360 492 78" dur="' + (8 * k).toFixed(1) + 's" repeatCount="indefinite"/>'
+        + '</circle>'
+        + '<text class="tag" x="40" y="52">AI BRIEFING · SVG</text>'
+        + '<text class="ttl" x="40" y="160">' + esc(title) + '</text>'
+        + '<g clip-path="url(#subClip)"><text class="sub" x="40" y="206">' + esc(sub) + '</text></g>'
+        + '<rect x="40" y="228" width="0" height="3" rx="1.5" fill="' + ac + '">'
+        + '<animate attributeName="width" from="0" to="' + subW + '" dur="' + dSub + 's" begin="' + beginSub + 's" fill="freeze"/>'
+        + '</rect>'
+        + '<text class="tag" x="40" y="300">파일 1개 · 설치 0 · 브라우저가 그린다</text>'
+        + '</svg>';
+    }
+
+    function renderSvg() {
+      el('t1preview').innerHTML = buildSvg();
+      el('t1speedLabel').textContent = (+el('t1speed').value) < 0.8 ? '느리게'
+        : (+el('t1speed').value) > 1.5 ? '빠르게' : '보통';
+    }
+
+    ['t1title', 't1sub', 't1color', 't1bg'].forEach(function (id) {
+      el(id).addEventListener('input', renderSvg);
+      el(id).addEventListener('change', renderSvg);
+    });
+    el('t1speed').addEventListener('input', renderSvg);
+    el('t1replay').addEventListener('click', renderSvg);
+
+    el('t1download').addEventListener('click', function () {
+      var blob = new Blob([buildSvg()], { type: 'image/svg+xml' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'card-' + new Date().toISOString().slice(0, 10) + '.svg';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+
+    el('t1copy').addEventListener('click', function () {
+      var t = buildSvg();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(t).then(function () {
+          el('t1copy').textContent = '복사됨';
+          setTimeout(function () { el('t1copy').textContent = '코드 복사'; }, 1500);
+        });
+      }
+    });
+
+    // ---------------- TAB 2: SRT ----------------
+    function pad(n, w) { n = String(Math.floor(n)); while (n.length < w) n = '0' + n; return n; }
+    function tc(sec) {
+      if (sec < 0) sec = 0;
+      var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60);
+      var ms = Math.round((sec - Math.floor(sec)) * 1000);
+      if (ms === 1000) { ms = 0; s += 1; }
+      return pad(h, 2) + ':' + pad(m, 2) + ':' + pad(s, 2) + ',' + pad(ms, 3);
+    }
+
+    function buildSrt() {
+      var raw = el('t2script').value.split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s.length; });
+      var total = Math.max(1, +el('t2dur').value || 30);
+      var gap = Math.max(0, +el('t2gap').value || 0);
+      if (!raw.length) return { text: '', rows: [] };
+
+      var weights = raw.map(function (s) { return Math.max(4, s.replace(/\s/g, '').length); });
+      var sum = weights.reduce(function (a, b) { return a + b; }, 0);
+      var usable = Math.max(0.5, total - gap);
+      var rows = [], t = gap;
+      raw.forEach(function (line, i) {
+        var d = usable * weights[i] / sum;
+        var st = t, en = t + d;
+        rows.push({ i: i + 1, start: st, end: en, text: line });
+        t = en;
+      });
+      // 마지막 자막이 영상 끝을 넘지 않게
+      if (rows.length && rows[rows.length - 1].end > total) {
+        var over = rows[rows.length - 1].end - total;
+        rows.forEach(function (r) { r.end -= over; if (r.end < r.start + 0.4) r.end = r.start + 0.4; });
+      }
+      var text = rows.map(function (r) {
+        return r.i + '\n' + tc(r.start) + ' --> ' + tc(r.end) + '\n' + r.text;
+      }).join('\n\n') + '\n';
+      return { text: text, rows: rows };
+    }
+
+    function renderSrt() {
+      var res = buildSrt();
+      el('t2out').textContent = res.text || '대사를 입력해 주세요.';
+      el('t2table').innerHTML = '<tr><th>#</th><th>시작 → 끝</th><th>길이</th><th>자막</th></tr>' +
+        res.rows.map(function (r) {
+          return '<tr><td>' + r.i + '</td><td class="t">' + tc(r.start).slice(3, 11) + ' → ' + tc(r.end).slice(3, 11) +
+            '</td><td>' + (r.end - r.start).toFixed(1) + '초</td><td>' + esc(r.text) + '</td></tr>';
+        }).join('');
+    }
+
+    ['t2script', 't2dur', 't2gap'].forEach(function (id) {
+      el(id).addEventListener('input', renderSrt);
+    });
+
+    el('t2copy').addEventListener('click', function () {
+      var t = buildSrt().text;
+      if (navigator.clipboard && t) {
+        navigator.clipboard.writeText(t).then(function () {
+          el('t2copy').textContent = '복사됨';
+          setTimeout(function () { el('t2copy').textContent = 'SRT 복사'; }, 1500);
+        });
+      }
+    });
+
+    el('t2download').addEventListener('click', function () {
+      var t = buildSrt().text;
+      var blob = new Blob([t], { type: 'text/plain;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'subtitle-' + new Date().toISOString().slice(0, 10) + '.srt';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+
+    function calcSave() {
+      var n = Math.max(1, +el('t2videos').value || 1);
+      var mins = Math.max(1, +el('t2mins').value || 1);
+      var review = Math.max(0, +el('t2review').value || 0);
+      var rate = Math.max(0, +el('t2rate').value || 0);
+      var nowMin = n * mins, afterMin = n * review;
+      var saveMin = nowMin - afterMin;
+      var saveWon = saveMin / 60 * rate;
+      el('t2now').textContent = (nowMin / 60).toFixed(1) + '시간 · ' + won(nowMin / 60 * rate);
+      el('t2after').textContent = (afterMin / 60).toFixed(1) + '시간 · ' + won(afterMin / 60 * rate);
+      el('t2save').textContent = (saveMin / 60).toFixed(1) + '시간 · ' + won(saveWon) +
+        ' (편당 ' + (mins - review) + '분)';
+    }
+    ['t2videos', 't2mins', 't2rate', 't2review'].forEach(function (id) {
+      el(id).addEventListener('input', calcSave);
+    });
+
+    // ---------------- TAB 3: revenue ----------------
+    var MED = 12405, TOP = 48800;
+
+    function calcRevenue() {
+      var price = Math.max(1, +el('t3price').value || 1);
+      var subs = Math.max(0, +el('t3subs').value || 0);
+      var mrr = price * subs;
+      el('t3mrr').textContent = usd(mrr);
+      el('t3year').textContent = usd(mrr * 12);
+      el('t3need').textContent = Math.ceil(MED / price) + '명 필요';
+      el('t3need2').textContent = Math.ceil(TOP / price) + '명 필요';
+      el('t3per').textContent = usd(price) + ' × 1명 = 월 ' + usd(price) + ' (연 ' + usd(price * 12) + ')';
+
+      bars(el('t3bars'), [
+        ['지금 내 매출', mrr, usd(mrr), 'var(--green)'],
+        ['12곳 중간값', MED, '$12,405', 'var(--amber)'],
+        ['1등 Stencil AI', TOP, '$48,800', 'var(--violet)']
+      ], Math.max(mrr, TOP));
+
+      var pct = mrr / MED * 100;
+      el('t3warn').textContent = pct >= 100
+        ? '이미 12곳 중간값을 넘었습니다. 다음은 1등(' + usd(TOP) + ')까지 ' + Math.max(0, Math.ceil(TOP / price) - subs) + '명입니다.'
+        : '중간값까지 ' + Math.max(0, Math.ceil(MED / price) - subs) + '명 남았습니다. 지금 속도라면 한 달에 몇 명씩 늘어야 하는지 먼저 정해 보세요.';
+    }
+
+    function calcGrid() {
+      var target = MED;
+      var prices = [9, 19, 49, 99];
+      var rows = prices.map(function (p) {
+        var need = Math.ceil(target / p);
+        return [usd(p) + '/월', need, need + '명', 'var(--accent)'];
+      });
+      bars(el('t3grid'), rows, Math.ceil(target / 9));
+    }
+
+    ['t3price', 't3subs'].forEach(function (id) { el(id).addEventListener('input', calcRevenue); });
+
+    renderSvg(); renderSrt(); calcSave(); calcRevenue(); calcGrid();
+  </script>
+</body>
+</html>
