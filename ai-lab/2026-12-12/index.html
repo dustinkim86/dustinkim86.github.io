@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2026-12-12 AI 브리핑 실험실</title>
+<style>
+  :root {
+    --bg:#0f1117; --card:#181b24; --card2:#141822; --border:#272b38;
+    --text:#f3f4f6; --muted:#9ca3af; --accent:#60a5fa; --green:#34d399;
+    --amber:#fbbf24; --violet:#a78bfa; --cyan:#22d3ee; --pink:#f472b6; --red:#f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55; padding:34px 16px 56px; -webkit-text-size-adjust:100%;
+  }
+  .container { max-width:760px; margin:0 auto; }
+  header { margin-bottom:20px; }
+  .badge { display:inline-block; font-size:12px; padding:4px 10px; border-radius:999px;
+    background:rgba(96,165,250,.15); color:var(--accent); margin-bottom:10px; }
+  h1 { font-size:21px; margin:0 0 8px; letter-spacing:-.02em; }
+  .subtitle { color:var(--muted); font-size:13.5px; margin:0; }
+
+  .tabs { display:flex; gap:8px; overflow-x:auto; margin:18px 0 16px; padding-bottom:4px;
+    scrollbar-width:none; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab { flex:0 0 auto; border:1px solid var(--border); background:var(--card2); color:var(--muted);
+    padding:9px 13px; border-radius:10px; font-size:12.8px; cursor:pointer; white-space:nowrap; font-family:inherit; }
+  .tab.active { color:var(--text); border-color:var(--accent); background:rgba(96,165,250,.12); }
+
+  .panel { display:none; }
+  .panel.active { display:block; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:14px; }
+  .card h2 { font-size:15.5px; margin:0 0 4px; }
+  .card .hint { color:var(--muted); font-size:12.5px; margin:0 0 16px; }
+
+  .field { margin-bottom:14px; }
+  .field label { display:block; font-size:12.5px; color:var(--muted); margin-bottom:6px; }
+  .field input[type=text], .field input[type=number], .field select, .field textarea {
+    width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text);
+    border-radius:9px; padding:10px 12px; font-size:14px; font-family:inherit; appearance:none; -webkit-appearance:none;
+  }
+  .field textarea { min-height:190px; resize:vertical; line-height:1.7; font-size:13px; }
+  .field input[type=range] { width:100%; accent-color:var(--accent); }
+  .field input:focus, .field select:focus, .field textarea:focus { outline:none; border-color:var(--accent); }
+  .range-row { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:4px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:520px) { .grid2 { grid-template-columns:1fr; } }
+
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+  button.act { border:1px solid var(--border); background:var(--card2); color:var(--text);
+    padding:10px 14px; border-radius:9px; font-size:13px; font-family:inherit; cursor:pointer; }
+  button.act.primary { background:rgba(96,165,250,.16); border-color:var(--accent); color:var(--accent); }
+  button.act:active { transform:translateY(1px); }
+
+  .bars { margin-top:4px; }
+  .bar-row { margin-bottom:12px; }
+  .bar-head { display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px; }
+  .bar-head .nm { color:var(--text); }
+  .bar-head .vl { color:var(--muted); font-variant-numeric:tabular-nums; }
+  .bar-track { height:12px; background:var(--card2); border-radius:6px; overflow:hidden; border:1px solid var(--border); }
+  .bar-fill { height:100%; border-radius:6px; transition:width .18s ease; }
+  .bar-row.best .nm { color:var(--green); }
+
+  .statline { display:flex; justify-content:space-between; align-items:baseline; padding:9px 0; border-bottom:1px solid var(--border); font-size:13.5px; }
+  .statline:last-child { border-bottom:none; }
+  .statline .k { color:var(--muted); }
+  .statline .v { font-variant-numeric:tabular-nums; font-weight:600; }
+  .good { color:var(--green); } .warn { color:var(--amber); } .bad { color:var(--red); }
+
+  .preview { background:#0b0d12; border:1px solid var(--border); border-radius:10px; padding:12px; margin-top:10px; }
+  .preview canvas { width:100%; height:auto; display:block; border-radius:6px; background:#0b0d12; }
+  .preview .cap { color:var(--muted); font-size:11.5px; margin-top:8px; }
+
+  .note { font-size:12px; color:var(--muted); border-left:2px solid var(--border); padding-left:10px; margin:12px 0 0; }
+  .pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--border); color:var(--muted); margin-right:6px; }
+  footer { margin-top:30px; padding-top:14px; border-top:1px solid var(--border); color:var(--muted); font-size:11.5px; }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">AI LAB · 2026-12-12</div>
+    <h1>소리 듣는 AI · 보안 스캔 · 픽셀 격자</h1>
+    <p class="subtitle">오늘 브리핑에서 바로 만져볼 수 있는 세 가지를 계산기로 만들었습니다.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-p="p1">과업당 비용 계산기</button>
+    <button class="tab" data-p="p2">녹음 하나로 끝내기</button>
+    <button class="tab" data-p="p3">픽셀 격자 계산기</button>
+  </div>
+
+  <!-- ============ TAB 1 ============ -->
+  <div class="panel active" id="p1">
+    <div class="card">
+      <h2>모델별 “과업 1건” 원가</h2>
+      <p class="hint">OpenAI가 공개한 벤치마크별 과업당 비용입니다. 단가(토큰 가격)가 아니라 <b>일을 끝내는 데 드는 돈</b>으로 비교하는 게 핵심.</p>
+
+      <div class="field">
+        <label>어떤 일을 시킬 건가요?</label>
+        <select id="bench">
+          <option value="tb">에이전트 코딩 (Terminal-Bench 4.1)</option>
+          <option value="prof">실무 문서·리서치 (Vals Index Professional)</option>
+          <option value="mig">레거시 코드 이식 (Vals Code Migration)</option>
+          <option value="ds">데이터 분석 (Data Science)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>한 달에 몇 건? <span id="nOut" style="color:var(--accent)">100건</span></label>
+        <input type="range" id="n" min="1" max="2000" step="1" value="100" />
+        <div class="range-row"><span>1건</span><span>2,000건</span></div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label>내가 받는 건당 단가 (원)</label>
+          <input type="number" id="price" value="5000" min="0" step="1000" />
+        </div>
+        <div class="field">
+          <label>환율 (원/달러, 가정치)</label>
+          <input type="number" id="fx" value="1450" min="500" step="10" />
+        </div>
+      </div>
+
+      <div class="bars" id="bars"></div>
+
+      <div style="margin-top:14px">
+        <div class="statline"><span class="k">가장 싼 모델로 한 달</span><span class="v" id="bestMonth">–</span></div>
+        <div class="statline"><span class="k">내 매출 (건당 단가 × 건수)</span><span class="v" id="rev">–</span></div>
+        <div class="statline"><span class="k">남는 돈 (매출 − 모델 원가)</span><span class="v" id="margin">–</span></div>
+      </div>
+
+      <p class="note">Astra는 1M 토큰당 $8 입력 / $40 출력으로 Fable 5.2와 같은데, 과업당 비용은 1/10입니다. 단, 입력이 27만 토큰을 넘으면 요금이 2배($16/$60)로 뛰고, Fast 모드는 2배, 파인튜닝은 없습니다.</p>
+    </div>
+  </div>
+
+  <!-- ============ TAB 2 ============ -->
+  <div class="panel" id="p2">
+    <div class="card">
+      <h2>녹음·화면 녹화 하나로 결과까지</h2>
+      <p class="hint">받아쓰기 → 요약을 두 번 시키지 말고, 파일을 통째로 넣고 “무엇을 뽑을지”만 정하세요. Astra는 소리와 움직임을 직접 봅니다.</p>
+
+      <div class="field">
+        <label>어떤 파일이 있나요?</label>
+        <select id="kind">
+          <option value="sales">세일즈·상담 통화 녹음</option>
+          <option value="screen">내 서비스 화면 녹화</option>
+          <option value="voice">정신없는 음성 메모</option>
+          <option value="webinar">강의·웨비나 녹화</option>
+          <option value="shorts">내 롱폼 영상 원본</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>뽑고 싶은 것</label>
+        <select id="goal">
+          <option value="a">팔 수 있는 형태로 정리</option>
+          <option value="b">고칠 점 목록으로</option>
+          <option value="c">그대로 복사할 체크리스트로</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>완성된 프롬프트</label>
+        <textarea id="prompt" readonly></textarea>
+      </div>
+      <div class="row">
+        <button class="act primary" id="copy">복사하기</button>
+        <button class="act" id="again">다시 만들기</button>
+      </div>
+      <p class="note">팁: 1시간이 넘는 파일은 잘라 올리면 요금이 절반 이하로 떨어집니다(27만 토큰 초과 시 2배 과금). 화면 녹화는 “어디서 망설였는지”를 시간으로 짚어달라고 해야 쓸모가 있습니다.</p>
+    </div>
+  </div>
+
+  <!-- ============ TAB 3 ============ -->
+  <div class="panel" id="p3">
+    <div class="card">
+      <h2>픽셀 격자 계산기</h2>
+      <p class="hint">AI 픽셀 게임이 조잡해 보이는 건 딱 두 가지 때문입니다. 격자가 섞였거나(mixel), 정수배가 아닌 확대로 픽셀 크기가 들쭉날쭉해졌거나.</p>
+
+      <div class="grid2">
+        <div class="field">
+          <label>캔버스 (아트 픽셀)</label>
+          <select id="canvasSize">
+            <option value="320,180">320 × 180 · 클래식</option>
+            <option value="384,216">384 × 216</option>
+            <option value="480,270">480 × 270</option>
+            <option value="640,360" selected>640 × 360 · 권장</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>화면 해상도</label>
+          <select id="screenSize">
+            <option value="1280,720">720p (1280×720)</option>
+            <option value="1920,1080" selected>1080p (1920×1080)</option>
+            <option value="2560,1440">1440p (2560×1440)</option>
+            <option value="3840,2160">4K (3840×2160)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="statline"><span class="k">화면에 꽉 채우는 배율</span><span class="v" id="scale">–</span></div>
+      <div class="statline"><span class="k">정수배로 맞출 때</span><span class="v" id="integer">–</span></div>
+      <div class="statline"><span class="k">남는 여백</span><span class="v" id="letterbox">–</span></div>
+      <div class="statline"><span class="k">캐릭터 권장 키</span><span class="v" id="charH">–</span></div>
+      <div class="statline"><span class="k">생성 캐릭터 얼굴 규칙(48px+)</span><span class="v" id="face">–</span></div>
+
+      <div class="preview">
+        <canvas id="cv" width="1400" height="440"></canvas>
+        <div class="cap" id="cap">왼쪽: 정수배(픽셀 크기 일정) · 오른쪽: 소수배(픽셀 크기 들쭉날쭉)</div>
+      </div>
+
+      <p class="note">규칙 8개: ① 하나의 격자 ② 정수배 nearest 확대(카메라는 화면 픽셀 단위) ③ 제한 팔레트 ④ 단계적 광원 ⑤ 레이어 깊이 ⑥ 8프레임 애니메이션 ⑦ 생성 캐릭터 얼굴은 48px 이상 ⑧ 픽셀 폰트(m5x7, Fusion Pixel).</p>
+    </div>
+  </div>
+
+  <footer>
+    2026-12-12 브리핑 실험실 · 출처: OpenAI(GPT-6.3 Astra, Mozilla 사례), openface.co, 로이터(딥시크), Mopan 픽셀아트 가이드, HF Daily Papers(JoyAI-Retail-VL)
+  </footer>
+</div>
+
+<script>
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(function (t) {
+  t.addEventListener('click', function () {
+    document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('active'); });
+    document.querySelectorAll('.panel').forEach(function (x) { x.classList.remove('active'); });
+    t.classList.add('active');
+    document.getElementById(t.dataset.p).classList.add('active');
+  });
+});
+
+/* ---------- tab1: per-task cost ---------- */
+var BENCH = {
+  tb:   { label: 'Terminal-Bench 4.1', cost: { astra: 4.40, opus: 14.30, fable: 49.98, gemini: 5.82 },
+          score: { astra: '67.3%', opus: '65.8%', fable: '65.8%', gemini: '61.2%' } },
+  prof: { label: 'Vals Index (실무)', cost: { astra: 15.94, opus: 24.93, fable: 17.93, gemini: 7.36 },
+          score: { astra: '71.7%', opus: '68.6%', fable: '70.4%', gemini: '69.8%' } },
+  mig:  { label: 'Code Migration', cost: { astra: 46.77, opus: 72.30, fable: 68.68, gemini: 18.09 },
+          score: { astra: '89.6%', opus: '80.5%', fable: '85.8%', gemini: '75.8%' } },
+  ds:   { label: 'Data Science', cost: { astra: 13.83, opus: 15.74, fable: 42.31, gemini: 5.24 },
+          score: { astra: '51.0%', opus: '38.9%', fable: '43.5%', gemini: '45.7%' } }
+};
+var NAMES = { astra: 'GPT-6.3 Astra', opus: 'Claude Opus 5.5', fable: 'Claude Fable 5.2', gemini: 'Gemini 4 Neon' };
+var COLORS = { astra: '#60a5fa', opus: '#a78bfa', fable: '#f472b6', gemini: '#22d3ee' };
+
+function won(n) { return n.toLocaleString('ko-KR') + '원'; }
+
+function renderCost() {
+  var b = BENCH[document.getElementById('bench').value];
+  var n = +document.getElementById('n').value;
+  var price = +document.getElementById('price').value || 0;
+  var fx = +document.getElementById('fx').value || 1450;
+  document.getElementById('nOut').textContent = n.toLocaleString('ko-KR') + '건';
+
+  var bestKey = 'astra', min = Infinity;
+  Object.keys(b.cost).forEach(function (k) { if (b.cost[k] < min) { min = b.cost[k]; bestKey = k; } });
+
+  var max = Math.max.apply(null, Object.keys(b.cost).map(function (k) { return b.cost[k]; }));
+  var html = '';
+  ['astra', 'opus', 'fable', 'gemini'].forEach(function (k) {
+    var per = b.cost[k], month = per * n * fx;
+    var w = Math.max(4, (per / max) * 100);
+    html += '<div class="bar-row' + (k === bestKey ? ' best' : '') + '">' +
+      '<div class="bar-head"><span class="nm">' + NAMES[k] + (k === bestKey ? ' · 최저' : '') + '</span>' +
+      '<span class="vl">' + per.toFixed(2) + '달러/건 · 월 ' + won(Math.round(month)) + '</span></div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + w + '%;background:' + COLORS[k] + '"></div></div>' +
+      '</div>';
+  });
+  document.getElementById('bars').innerHTML = html;
+
+  var bestMonth = min * n * fx;
+  var rev = price * n;
+  var margin = rev - bestMonth;
+  document.getElementById('bestMonth').textContent = won(Math.round(bestMonth));
+  document.getElementById('rev').textContent = won(rev);
+  var m = document.getElementById('margin');
+  m.textContent = won(Math.round(margin));
+  m.className = 'v ' + (margin > 0 ? 'good' : 'bad');
+}
+
+['bench', 'n', 'price', 'fx'].forEach(function (id) {
+  document.getElementById(id).addEventListener('input', renderCost);
+});
+renderCost();
+
+/* ---------- tab2: prompt builder ---------- */
+var PROMPTS = {
+  sales: {
+    a: '이 상담 통화 녹음을 듣고 정리해줘.\n\n1) 고객이 제기한 반론을 전부 뽑아서, 반론 → 우리가 답한 방식 → 아직 못 풀린 것 순으로 표로.\n2) 목소리 톤이 바뀐 지점(불편·관심·망설임)을 초 단위로 짚고, 그 직전에 내가 무슨 말을 했는지 적어줘.\n3) 마지막에 후속 메일 초안을 써줘. 고객이 실제로 쓴 표현을 그대로 살려서, 6문장 이내로.\n4) 다음 통화에서 물어야 할 질문 3개.',
+    b: '이 통화에서 내가 놓친 신호를 찾아줘.\n\n- 고객이 두 번 이상 언급한데 내가 넘어간 주제\n- 가격이 아니라 다른 이유로 망설인 구간 (초 단위)\n- 내가 말을 끊거나 설명을 길게 늘어놓은 구간\n\n각 항목마다 "그때 이렇게 말했어야 한다"는 대체 멘트 1개씩.',
+    c: '이 녹음을 15분 안에 다시 실행할 수 있는 체크리스트로 바꿔줘.\n\n- 통화 전 준비 3항목\n- 통화 중 반드시 물어야 할 질문 5개\n- 통화 후 24시간 안에 할 일 3개\n\n각 항목은 명령문 한 줄로.'
+  },
+  screen: {
+    a: '이 화면 녹화는 우리 서비스 신규 가입 흐름이야.\n\n1) 새 사용자가 마우스를 멈추거나 되돌아간 지점을 시간 순으로 짚어줘.\n2) 그 지점마다 "왜 망설였을 것 같은지"를 화면에 보이는 문구·버튼과 함께 설명해줘.\n3) 바로 고칠 수 있는 수정 목록을 우선순위대로 10개. 각 항목은 "무엇을 → 어떻게" 한 줄.\n4) 그중 개발 없이 문구만 바꿔서 될 것과, 화면 구조를 바꿔야 할 것을 구분해줘.',
+    b: '이 화면 녹화에서 이탈이 생길 만한 구간을 찾아줘.\n\n- 클릭이 안 될 것처럼 보이는 요소\n- 설명이 없어서 추측해야 하는 항목\n- 스크롤 아래로 숨은 핵심 버튼\n\n각 항목마다 수정 전/후 문구 예시를 실제 카피로 써줘.',
+    c: '이 녹화를 "신규 가입 점검 체크리스트"로 만들어줘.\n\n- 첫 10초에 사용자가 알아야 할 것\n- 3단계 안에 끝나야 하는 이유와, 지금 몇 단계인지\n- 실패했을 때 되돌아갈 길\n\n각 항목 옆에 현재 화면이 그걸 지키는지 O/X로 판정해줘.'
+  },
+  voice: {
+    a: '이 음성 메모는 정리 안 된 아이디어야.\n\n1) 핵심 아이디어를 한 문장으로.\n2) 그 아이디어로 팔 수 있는 상품 3가지 — 누구에게, 얼마에, 무엇을 해주고.\n3) 1페이지 제안서 초안(제목·문제·해결·가격·일정).\n4) 아직 내가 답하지 않은 질문 3개.',
+    b: '이 메모에서 논리적으로 구멍 난 부분을 지적해줘.\n\n- 매출이 나온다고 가정한 근거가 없는 문장\n- 경쟁자가 이미 더 싸게 하는 부분\n- 내가 혼자 하겠다고 말한 일 중 실제로는 못 할 일\n\n각 항목마다 "확인 방법"을 한 줄로.',
+    c: '이 메모를 오늘 바로 실행할 5단계로 바꿔줘.\n\n각 단계는 30분 안에 끝나는 크기로, 끝났는지 판단할 수 있는 결과물과 함께.'
+  },
+  webinar: {
+    a: '이 웨비나 녹화를 다시 볼 사람을 위한 자료로 바꿔줘.\n\n1) 전체 흐름을 5개 구간으로 나누고 각 구간 시작 시간.\n2) 강연자가 언급한 도구·링크·숫자만 따로 목록으로.\n3) 화면에만 잠깐 스쳐 지나간 자료(슬라이드 속 표·도식)도 찾아서 설명해줘.\n4) 15분 안에 실행할 수 있는 체크리스트.',
+    b: '이 웨비나에서 실제로는 근거가 약한 주장을 골라줘.\n\n- 숫자 없이 "대부분"이라고 말한 부분\n- 사례 1개로 일반화한 부분\n- 청중 질문에 얼버무린 구간(초 단위)\n\n각 항목에 반대 근거를 찾아볼 검색어를 붙여줘.',
+    c: '이 웨비나를 사내 교육 체크리스트로 바꿔줘.\n\n- 배워야 할 개념 5개(각 1줄 정의)\n- 직접 해볼 실습 2개(도구와 소요 시간)\n- 이해했는지 확인할 질문 3개'
+  },
+  shorts: {
+    a: '이건 내 롱폼 영상 원본이야. 쇼츠로 쓸 하이라이트를 뽑아줘.\n\n조건: 소리(웃음·한숨·놀람·침묵)와 화면 움직임이 같이 바뀌는 구간을 우선.\n\n1) 후보 5개 — 시작·끝 초, 왜 여기가 터지는지 한 줄.\n2) 각 후보의 첫 3초에 넣을 훅 문장.\n3) 자막으로 올릴 핵심 대사 원문(받아쓰기 말고, 실제 발화 그대로).',
+    b: '이 영상에서 지루해질 구간을 찾아줘.\n\n- 말이 느려지거나 같은 말을 반복하는 구간(초 단위)\n- 화면이 5초 이상 안 바뀌는 구간\n- 웃음·반응이 나왔는데 편집에서 살리지 못한 지점\n\n각 구간마다 잘라낼지, 배속할지, 자막으로 넘길지 제안해줘.',
+    c: '이 영상을 30초 요약 컷으로 만들어줘.\n\n- 0~3초 훅 (한 문장)\n- 3~22초 본문 (핵심 3장면, 각 시작 초)\n- 22~30초 마무리 + 다음 편 예고\n\n각 장면에 들어갈 자막 문구까지.'
+  }
+};
+
+function buildPrompt() {
+  var k = document.getElementById('kind').value;
+  var g = document.getElementById('goal').value;
+  var txt = PROMPTS[k][g];
+  var tail = '\n\n— 영상·오디오는 도구로 받아쓰지 말고 파일 그대로 첨부. 답은 한국어로, 확인한 사실과 추측을 구분해서.';
+  document.getElementById('prompt').value = txt + tail;
+}
+['kind', 'goal'].forEach(function (id) { document.getElementById(id).addEventListener('change', buildPrompt); });
+document.getElementById('again').addEventListener('click', buildPrompt);
+document.getElementById('copy').addEventListener('click', function () {
+  var el = document.getElementById('prompt');
+  el.removeAttribute('readonly'); el.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  if (navigator.clipboard) { navigator.clipboard.writeText(el.value).catch(function () {}); }
+  el.setAttribute('readonly', 'readonly');
+  var b = this; b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사하기'; }, 1400);
+});
+buildPrompt();
+
+/* ---------- tab3: pixel grid ---------- */
+var SPRITE = [
+  "....ffff....",
+  "..ffffffff..",
+  ".ffffffffff.",
+  ".fddddddddf.",
+  ".fddddddddf.",
+  ".fddddddddf.",
+  "..fddddddf..",
+  "..ffffffff..",
+  ".fbbbbbbbbf.",
+  "fbbbbbbbbbbf",
+  "fbbbbbbbbbbf",
+  "fbbbbbbbbbbf",
+  ".fbbbbbbbbf.",
+  "..ff....ff..",
+  "..ff....ff..",
+  ".fff....fff."
+];
+var PAL = { f: '#f2c8a0', d: '#2b2b3a', b: '#60a5fa' };
+
+function drawSprite(ctx, x, y, px, sprite, pal) {
+  for (var r = 0; r < sprite.length; r++) {
+    var row = sprite[r];
+    for (var c = 0; c < row.length; c++) {
+      var ch = row[c];
+      if (ch === '.') continue;
+      ctx.fillStyle = pal[ch] || '#fff';
+      // 좌표를 반올림하지 않고 그대로 곱한다 → 소수배에서 픽셀 크기가 들쭉날쭉해짐
+      ctx.fillRect(x + c * px, y + r * px, px, px);
+    }
+  }
+}
+
+function renderGrid() {
+  var cs = document.getElementById('canvasSize').value.split(',').map(Number);
+  var ss = document.getElementById('screenSize').value.split(',').map(Number);
+  var cw = cs[0], ch = cs[1], sw = ss[0], sh = ss[1];
+
+  var exact = sw / cw;
+  var exactV = sh / ch;
+  var k = Math.floor(Math.min(exact, exactV));
+  if (k < 1) k = Math.min(exact, exactV);
+
+  document.getElementById('scale').textContent =
+    exact.toFixed(2) + '배 (세로 ' + (ch ? exactV.toFixed(2) : '–') + '배)';
+  var intEl = document.getElementById('integer');
+  intEl.textContent = k + '배' + (k >= 1 ? ' (권장)' : ' — 캔버스가 너무 큼');
+  intEl.className = 'v ' + (k >= 1 ? 'good' : 'bad');
+
+  var fbW = sw - cw * k, fbH = sh - ch * k;
+  document.getElementById('letterbox').textContent =
+    (fbW > 0 || fbH > 0) ? ('가로 ' + Math.round(fbW) + 'px · 세로 ' + Math.round(fbH) + 'px (' + (fbW && fbH ? '남는 여백/더 보여주기' : '한쪽만 남음') + ')') : '없음';
+
+  var charRange = cw === 320 ? '16~32px' : cw === 384 ? '20~40px' : cw === 480 ? '24~48px' : '64~96px';
+  document.getElementById('charH').textContent = charRange;
+
+  var faceMin = cw === 320 ? 16 : cw === 384 ? 20 : cw === 480 ? 24 : 64;
+  var faceEl = document.getElementById('face');
+  if (faceMin >= 48) { faceEl.textContent = 'OK (' + faceMin + 'px)'; faceEl.className = 'v good'; }
+  else { faceEl.textContent = '주의 (' + faceMin + 'px) — 생성 얼굴이 뭉개짐, 코드로 그리기'; faceEl.className = 'v warn'; }
+
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  ctx.fillStyle = '#0b0d12';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.imageSmoothingEnabled = false;
+
+  var s = Math.max(4, Math.floor(Math.min((cv.width / 2 - 80) / 12, (cv.height - 90) / 16)));
+  drawSprite(ctx, 40, 50, s, SPRITE, PAL);
+
+  // 소수배: 2.37의 배율로 그린 경우를 시뮬레이션
+  var frac = s * (1 + 1 / 3);
+  drawSprite(ctx, cv.width / 2 + 40, 50, frac, SPRITE, PAL);
+
+  ctx.fillStyle = '#9ca3af';
+  ctx.font = '22px sans-serif';
+  ctx.fillText('정수배 ' + s + '×', 40, 30);
+  ctx.fillText('소수배 1.33×', cv.width / 2 + 40, 30);
+  ctx.fillStyle = '#34d399';
+  ctx.fillText('픽셀 크기 일정', 40, cv.height - 18);
+  ctx.fillStyle = '#fbbf24';
+  ctx.fillText('2칸·3칸 섞임 = mixel', cv.width / 2 + 40, cv.height - 18);
+
+  document.getElementById('cap').textContent =
+    '권장 배율 ' + k + '배 · 캐릭터 ' + charRange + ' · 왼쪽은 정수배(깔끔), 오른쪽은 소수배(들쭉날쭉)';
+}
+['canvasSize', 'screenSize'].forEach(function (id) {
+  document.getElementById(id).addEventListener('change', renderGrid);
+});
+renderGrid();
+</script>
+</body>
+</html>
