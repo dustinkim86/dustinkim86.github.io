@@ -410,13 +410,13 @@ function renderGrid() {
   drawSprite(ctx, 40, 50, s, SPRITE, PAL);
 
   // 소수배: 2.37의 배율로 그린 경우를 시뮬레이션
-  var frac = s * (1 + 1 / 3);
+  var frac = s * 1.37;
   drawSprite(ctx, cv.width / 2 + 40, 50, frac, SPRITE, PAL);
 
   ctx.fillStyle = '#9ca3af';
   ctx.font = '22px sans-serif';
   ctx.fillText('정수배 ' + s + '×', 40, 30);
-  ctx.fillText('소수배 1.33×', cv.width / 2 + 40, 30);
+  ctx.fillText('소수배 1.37×', cv.width / 2 + 40, 30);
   ctx.fillStyle = '#34d399';
   ctx.fillText('픽셀 크기 일정', 40, cv.height - 18);
   ctx.fillStyle = '#fbbf24';
