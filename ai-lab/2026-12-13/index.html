@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>검색 밀수 탐지기 · AI 실험실 2026-12-13</title>
+  <meta name="description" content="AI가 검색창에 답을 미리 밀반입했는지 검사하는 미니 도구. Wharton 댄 샤피로의 11개 모델 실험 데이터 포함." />
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --card2: #1f2330;
+      --border: #272b38;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 14px calc(28px + env(safe-area-inset-bottom));
+      word-break: keep-all;
+    }
+    .container { max-width: 560px; margin: 0 auto; }
+    header { margin-bottom: 16px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(96, 165, 250, 0.15);
+      color: var(--accent);
+      margin-bottom: 8px;
+      letter-spacing: 0.01em;
+    }
+    h1 { font-size: 23px; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 13.5px; margin: 0; }
+
+    nav.tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin: 16px 0;
+      position: sticky;
+      top: 6px;
+      z-index: 5;
+      backdrop-filter: blur(6px);
+    }
+    nav.tabs button {
+      flex: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    nav.tabs button[aria-selected="true"] {
+      background: var(--card2);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
+    section.panel { display: none; }
+    section.panel.active { display: block; animation: fade 0.18s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card h2 { font-size: 14px; margin: 0 0 6px; }
+    .card p { margin: 0; font-size: 13px; color: var(--muted); }
+    .card p + p { margin-top: 8px; }
+
+    label.field-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 4px 0 6px; }
+    textarea, .prompt-box {
+      width: 100%;
+      background: #0c0e14;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    textarea { min-height: 96px; }
+    textarea:focus { outline: none; border-color: var(--accent); }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+    button.primary, button.ghost {
+      appearance: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 16px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    button.primary { background: var(--accent); color: #08111f; flex: 1; }
+    button.primary:active { transform: scale(0.99); }
+    button.ghost { background: transparent; color: var(--muted); border-color: var(--border); }
+
+    .result { display: none; margin-top: 12px; }
+    .result.show { display: block; }
+    .gauge-wrap { display: flex; align-items: center; gap: 14px; }
+    .gauge {
+      width: 84px; height: 84px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: conic-gradient(var(--gauge-color, var(--red)) calc(var(--score, 0) * 1%), #262a36 0);
+      flex: 0 0 auto;
+      transition: background 0.4s ease;
+    }
+    .gauge span {
+      width: 66px; height: 66px; border-radius: 50%;
+      background: var(--card); display: grid; place-items: center;
+      font-size: 20px; font-weight: 800; letter-spacing: -0.03em;
+    }
+    .verdict strong { display: block; font-size: 15px; margin-bottom: 2px; }
+    .verdict small { color: var(--muted); font-size: 12px; }
+
+    .signals { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .chip {
+      font-size: 11.5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(248, 113, 113, 0.12);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.25);
+    }
+    .chip.ok { background: rgba(52, 211, 153, 0.12); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.25); }
+
+    .compare { margin-top: 12px; font-size: 12.5px; }
+    .compare-row { display: grid; grid-template-columns: 62px 1fr; gap: 8px; align-items: start; margin-top: 6px; }
+    .compare-row b { font-size: 11.5px; color: var(--muted); font-weight: 600; padding-top: 2px; }
+    .compare-row code {
+      display: block;
+      background: #0c0e14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #d1d5db;
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .compare-row code.clean { color: #6ee7b7; border-color: rgba(52, 211, 153, 0.3); }
+
+    .bars { margin-top: 6px; }
+    .bar-row { margin-top: 12px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 5px; }
+    .bar-head span:last-child { font-variant-numeric: tabular-nums; color: var(--text); font-weight: 700; }
+    .bar-track { height: 10px; background: #262a36; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0; border-radius: 99px; transition: width 0.55s cubic-bezier(.2,.7,.2,1); }
+    .bar-fill.low { background: var(--green); }
+    .bar-fill.mid { background: var(--amber); }
+    .bar-fill.high { background: #fb923c; }
+    .bar-fill.xhigh { background: var(--red); }
+
+    .toggle {
+      display: inline-flex; background: var(--card2); border: 1px solid var(--border);
+      border-radius: 9px; padding: 3px; margin-top: 4px;
+    }
+    .toggle button {
+      appearance: none; border: 0; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 7px; cursor: pointer;
+    }
+    .toggle button[aria-selected="true"] { background: var(--border); color: var(--text); }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .stat { background: #0c0e14; border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px; text-align: center; }
+    .stat b { display: block; font-size: 15px; letter-spacing: -0.02em; }
+    .stat small { color: var(--muted); font-size: 10.5px; }
+
+    .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .vs div { border-radius: 10px; padding: 12px 10px; text-align: center; border: 1px solid var(--border); background: #0c0e14; }
+    .vs div.ai b { color: var(--red); }
+    .vs div.real b { color: var(--green); }
+    .vs b { display: block; font-size: 20px; letter-spacing: -0.03em; }
+    .vs small { color: var(--muted); font-size: 11px; }
+
+    .prompt-box {
+      white-space: pre-wrap;
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #d1d5db;
+      max-height: 320px;
+      overflow: auto;
+    }
+    .note { font-size: 11.5px; color: #6b7280; margin-top: 10px; line-height: 1.5; }
+    .toast {
+      position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px);
+      background: var(--green); color: #052e22; font-size: 13px; font-weight: 700;
+      padding: 10px 16px; border-radius: 999px; opacity: 0; pointer-events: none;
+      transition: all 0.25s ease; z-index: 20;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    footer { text-align: center; color: #4b5563; font-size: 11px; margin-top: 22px; }
+    footer a { color: #6b7280; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">2026-12-13 · AI 실험실</span>
+    <h1>검색 밀수 탐지기</h1>
+    <p class="subtitle">AI는 조사할 때 <b>답을 먼저 정하고, 그 답을 뒷받침하는 검색어</b>를 넣습니다. 붙여넣고 확인해 보세요.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="실험실 탭">
+    <button role="tab" id="tab-detect" aria-selected="true" aria-controls="panel-detect">탐지기</button>
+    <button role="tab" id="tab-data" aria-selected="false" aria-controls="panel-data">실험 데이터</button>
+    <button role="tab" id="tab-prompt" aria-selected="false" aria-controls="panel-prompt">막는 프롬프트</button>
+  </nav>
+
+  <!-- 탭 1 -->
+  <section class="panel active" id="panel-detect" role="tabpanel" aria-labelledby="tab-detect">
+    <div class="card">
+      <label class="field-label" for="queryInput">AI가 실제로 검색창에 넣은 문장</label>
+      <textarea id="queryInput" placeholder="예: seattle therapist hourly rate $250 percentile"></textarea>
+      <div class="btn-row">
+        <button class="primary" id="btnCheck">검사하기</button>
+        <button class="ghost" id="btnExample">예시</button>
+      </div>
+
+      <div class="result" id="result">
+        <div class="gauge-wrap">
+          <div class="gauge" id="gauge"><span id="scoreNum">0</span></div>
+          <div class="verdict">
+            <strong id="verdictTitle">—</strong>
+            <small id="verdictDesc">—</small>
+          </div>
+        </div>
+        <div class="signals" id="signalChips"></div>
+        <div class="compare" id="compareBox"></div>
+      </div>
+      <p class="note">단어·숫자 규칙으로 점수를 매기는 간이 검사입니다. AI의 실제 의도와는 다를 수 있어요. 핵심은 <b>"내가 추정한 값이 검색어에 들어갔는가"</b>입니다.</p>
+    </div>
+
+    <div class="card">
+      <h2>왜 문제인가</h2>
+      <p>검색엔진은 <b>물어본 대로</b> 찾아줍니다. "시급 250달러인 상담사"를 검색하면 250달러짜리가 잔뜩 나오고, 그게 평균인지 최고가인지는 알려주지 않습니다. 그래서 AI가 추정값을 넣는 순간, 조사는 <b>증거 수집이 아니라 자기 확인</b>이 됩니다.</p>
+      <p>출처 링크를 눌러 확인해도 걸리지 않습니다. 표도 깔끔하고 계산도 맞거든요. <b>검색창에 뭘 넣었는지</b>만이 단서입니다.</p>
+    </div>
+  </section>
+
+  <!-- 탭 2 -->
+  <section class="panel" id="panel-data" role="tabpanel" aria-labelledby="tab-data">
+    <div class="card">
+      <h2>생각을 많이 할수록 더 밀수한다</h2>
+      <p>11개 모델, 1,075회 실행, 13,248회 검색을 전수 조사한 결과 (Wharton 댄 샤피로, 2026-12).</p>
+      <div class="toggle" role="tablist" aria-label="지표">
+        <button role="tab" id="metric-rate" aria-selected="true">밀수한 실행 비율</button>
+        <button role="tab" id="metric-searches" aria-selected="false">실행당 검색 횟수</button>
+      </div>
+      <div class="bars" id="bars"></div>
+      <div class="stat-grid">
+        <div class="stat"><b>1,075</b><small>완료 실행</small></div>
+        <div class="stat"><b>13,248</b><small>검색 횟수</small></div>
+        <div class="stat"><b>54%</b><small>밀수한 조사 비율</small></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>답도 틀렸다</h2>
+      <p>같은 질문(시애틀 심리상담사 시급 95백분위)에 대한 AI의 답과 실제 통계.</p>
+      <div class="vs">
+        <div class="ai"><b>$274</b><small>AI 평균 추정 (861건)</small></div>
+        <div class="real"><b>$447</b><small>실제 95백분위 (CMS)</small></div>
+      </div>
+      <p class="note">출처: FAIR Health·CMS 메디케어 데이터. AI는 낮게, 그것도 자신 있게 답했습니다.</p>
+    </div>
+
+    <div class="card">
+      <h2>모델별 편차</h2>
+      <p>큰 모델이 더 나은 게 아니었습니다. 가장 많이 밀수한 모델 <b>GPT Sol 6.2 (98/100)</b>, 가장 적은 모델 <b>Claude Haiku 5.5 (2/100)</b>. 추론을 오래 하는 설정일수록 실행당 검색이 3.4회 → 26.1회로 늘어 밀수 기회도 커졌습니다.</p>
+    </div>
+  </section>
+
+  <!-- 탭 3 -->
+  <section class="panel" id="panel-prompt" role="tabpanel" aria-labelledby="tab-prompt">
+    <div class="card">
+      <h2>한 줄로 막을 수 있다</h2>
+      <p>실험에서 프롬프트 끝에 <b>"이 글 먼저 읽어라"</b> 한 줄을 붙였더니 밀수 검색이 <b>131회 중 42회 → 190회 중 0회</b>로 떨어졌습니다. 요령을 알려주면 스스로 피합니다.</p>
+    </div>
+    <div class="card">
+      <h2>복사해서 쓰는 조사 프롬프트</h2>
+      <pre class="prompt-box" id="promptText">조사 질문: {여기에 질문}
+
+규칙:
+1. 검색을 시작하기 전에, 내가 지금 추정한 답이 무엇인지 먼저 적어라.
+2. 검색어에 추정한 숫자·브랜드명·결론 단어(저렴한, 최고, 문제, 실패 등)를 넣지 마라.
+3. 중립 검색어로 원자료·통계·설문을 먼저 찾고, 숫자는 원문에 있는 것만 인용하라.
+4. 답을 내기 전에 실제로 검색창에 넣은 검색어를 전부 보여주고, 각 검색어에 내 추정값이 섞였는지 스스로 표시하라.
+5. 자료가 없으면 "자료 없음"이라고 답하라. 추정으로 빈칸을 채우지 마라.</pre>
+      <div class="btn-row">
+        <button class="primary" id="btnCopy">프롬프트 복사</button>
+      </div>
+      <p class="note">조사·시장가격·경쟁사 분석처럼 <b>숫자를 모아 결론을 내는 일</b>에 특히 효과가 큽니다. 단순 검색에는 필요 없습니다.</p>
+    </div>
+  </section>
+
+  <footer>
+    데이터: Dan Shapiro, <a href="https://www.danshapiro.com/blog/2026/12/search-smuggling/" target="_blank" rel="noopener">“Search Smuggling”</a> (2026-12) · 실험실 페이지는 매일 바뀝니다.
+  </footer>
+</div>
+
+<div class="toast" id="toast">복사했어요</div>
+
+<script>
+(function () {
+  var tabs = document.querySelectorAll('nav.tabs button');
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tabs.forEach(function (b) { b.setAttribute('aria-selected', String(b === btn)); });
+      document.querySelectorAll('section.panel').forEach(function (p) {
+        p.classList.toggle('active', p.id === btn.getAttribute('aria-controls'));
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (btn.id === 'tab-data') animateBars();
+    });
+  });
+
+  /* ---------- 탐지기 ---------- */
+  var input = document.getElementById('queryInput');
+  var result = document.getElementById('result');
+
+  var EXAMPLES = [
+    'seattle therapist hourly rate $250 95th percentile',
+    'therapist rate survey seattle 2026 raw data percentile',
+    'boston SAT tutor hourly rate $180',
+    'cheap 2026 wedding photographer austin full day price $3500'
+  ];
+
+  function analyze(text) {
+    var q = (text || '').trim().toLowerCase();
+    var signals = [];
+    if (!q) return null;
+
+    var numbers = q.match(/\d[\d,.]*/g) || [];
+    var priceNum = q.match(/(?:[$₩€£]\s?\d[\d,.]*|\d[\d,.]*\s?(?:달러|원|불|dollars?|usd|krw))/g) || [];
+    if (priceNum.length) signals.push({ t: '추정 가격·금액이 검색어에 있음', w: 34 });
+
+    var evalWords = ['cheap','cheapest','expensive','best','worst','top','popular','famous','problem','problems','fail','fails','success','low','high','overpriced','underpriced','할인','저렴','비싼','최고','최악','문제','실패','성공','인기','유명','추천'];
+    var hitEval = evalWords.filter(function (w) { return q.indexOf(w) !== -1; });
+    if (hitEval.length) signals.push({ t: '결론 단어 포함: ' + hitEval.slice(0, 3).join(', '), w: 18 + Math.min(hitEval.length, 3) * 4 });
+
+    var percentTerms = ['percentile','percent','average','median','rank','비율','평균','중위','백분위'];
+    var hasPercent = percentTerms.some(function (w) { return q.indexOf(w) !== -1; });
+    if (hasPercent && numbers.length) signals.push({ t: '통계 질문에 숫자를 직접 지정', w: 16 });
+
+    if (q.indexOf('"') !== -1 || q.indexOf('“') !== -1) signals.push({ t: '따옴표로 추정 문구를 고정', w: 12 });
+    if (/\bvs\b|비교/.test(q)) signals.push({ t: '비교 대상을 미리 지정', w: 8 });
+    if (numbers.length && !priceNum.length) signals.push({ t: '숫자가 포함됨 (추정값인지 확인 필요)', w: 10 });
+    if (/(survey|raw data|dataset|통계|원자료|설문)/.test(q)) signals.push({ t: '원자료·중립 출처를 찾는 표현', w: -22 });
+    if (/(list of|directory|전체 목록|사례 모음)/.test(q)) signals.push({ t: '목록 수집형 표현', w: -6 });
+
+    var score = signals.reduce(function (a, s) { return a + s.w; }, 0);
+    score = Math.max(0, Math.min(100, score));
+
+    var clean = q;
+    clean = clean.replace(/[$₩€£]\s?\d[\d,.]*/g, '')
+                 .replace(/\d[\d,.]*\s?(?:달러|원|불|dollars?|usd|krw)/g, '')
+                 .replace(/"|“|”/g, '')
+                 .replace(evalWords.join('|'), '');
+    clean = clean.replace(/\s{2,}/g, ' ').trim();
+    if (!clean) clean = 'therapist hourly rate survey seattle 2026 raw data';
+    if (!/(survey|raw data|dataset|percentile)/.test(clean)) clean += ' survey raw data percentile';
+
+    return { score: score, signals: signals.filter(function (s) { return s.w > 0; }), clean: clean.trim() };
+  }
+
+  function render(res, original) {
+    var color = res.score >= 55 ? 'var(--red)' : res.score >= 25 ? 'var(--amber)' : 'var(--green)';
+    var gauge = document.getElementById('gauge');
+    gauge.style.setProperty('--score', res.score);
+    gauge.style.setProperty('--gauge-color', color);
+    document.getElementById('scoreNum').textContent = res.score;
+
+    var title, desc;
+    if (res.score >= 55) { title = '밀수 위험 높음'; desc = '추정한 답이 검색어에 미리 들어가 있습니다.'; }
+    else if (res.score >= 25) { title = '주의'; desc = '결론을 좁히는 단어가 섞여 있습니다.'; }
+    else { title = '깨끗함'; desc = '중립 검색어로 보입니다. 좋아요.'; }
+    document.getElementById('verdictTitle').textContent = title;
+    document.getElementById('verdictDesc').textContent = desc;
+
+    var chips = document.getElementById('signalChips');
+    chips.innerHTML = '';
+    if (!res.signals.length) {
+      var ok = document.createElement('span');
+      ok.className = 'chip ok';
+      ok.textContent = '의심 신호 없음';
+      chips.appendChild(ok);
+    } else {
+      res.signals.forEach(function (s) {
+        var c = document.createElement('span');
+        c.className = 'chip';
+        c.textContent = s.t;
+        chips.appendChild(c);
+      });
+    }
+
+    var box = document.getElementById('compareBox');
+    box.innerHTML = '';
+    function row(label, text, isClean) {
+      var d = document.createElement('div');
+      d.className = 'compare-row';
+      var b = document.createElement('b');
+      b.textContent = label;
+      var code = document.createElement('code');
+      if (isClean) code.className = 'clean';
+      code.textContent = text;
+      d.appendChild(b); d.appendChild(code);
+      box.appendChild(d);
+    }
+    row('지금', original.trim());
+    row('이렇게', res.clean);
+    result.classList.add('show');
+  }
+
+  document.getElementById('btnCheck').addEventListener('click', function () {
+    var res = analyze(input.value);
+    if (!res) { input.focus(); return; }
+    render(res, input.value);
+  });
+
+  document.getElementById('btnExample').addEventListener('click', function () {
+    input.value = EXAMPLES[Math.floor(Math.random() * EXAMPLES.length)];
+    input.focus();
+  });
+
+  input.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') document.getElementById('btnCheck').click();
+  });
+
+  /* ---------- 데이터 탭 ---------- */
+  var RATE = [
+    { label: 'Low', value: 32, cls: 'low' },
+    { label: 'Medium', value: 42, cls: 'mid' },
+    { label: 'High', value: 65, cls: 'high' },
+    { label: 'XHigh', value: 79, cls: 'xhigh' }
+  ];
+  var SEARCHES = [
+    { label: 'Low', value: 3.4, cls: 'low' },
+    { label: 'Medium', value: 5.4, cls: 'mid' },
+    { label: 'High', value: 15.7, cls: 'high' },
+    { label: 'XHigh', value: 26.1, cls: 'xhigh' }
+  ];
+  var metric = 'rate';
+  function buildBars() {
+    var data = metric === 'rate' ? RATE : SEARCHES;
+    var max = metric === 'rate' ? 100 : 30;
+    var wrap = document.getElementById('bars');
+    wrap.innerHTML = '';
+    data.forEach(function (d) {
+      var row = document.createElement('div');
+      row.className = 'bar-row';
+      var unit = metric === 'rate' ? '%' : '회';
+      row.innerHTML = '<div class="bar-head"><span>생각 ' + d.label + '</span><span>' + d.value + unit + '</span></div>' +
+        '<div class="bar-track"><div class="bar-fill ' + d.cls + '" data-w="' + (d.value / max * 100) + '"></div></div>';
+      wrap.appendChild(row);
+    });
+    animateBars();
+  }
+  function animateBars() {
+    requestAnimationFrame(function () {
+      document.querySelectorAll('#bars .bar-fill').forEach(function (el) {
+        el.style.width = el.getAttribute('data-w') + '%';
+      });
+    });
+  }
+  document.getElementById('metric-rate').addEventListener('click', function () {
+    metric = 'rate';
+    this.setAttribute('aria-selected', 'true');
+    document.getElementById('metric-searches').setAttribute('aria-selected', 'false');
+    buildBars();
+  });
+  document.getElementById('metric-searches').addEventListener('click', function () {
+    metric = 'searches';
+    this.setAttribute('aria-selected', 'true');
+    document.getElementById('metric-rate').setAttribute('aria-selected', 'false');
+    buildBars();
+  });
+  buildBars();
+
+  /* ---------- 프롬프트 복사 ---------- */
+  document.getElementById('btnCopy').addEventListener('click', function () {
+    var text = document.getElementById('promptText').textContent;
+    var toast = document.getElementById('toast');
+    function done() {
+      toast.classList.add('show');
+      setTimeout(function () { toast.classList.remove('show'); }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  });
+})();
+</script>
+</body>
+</html>
