@@ -360,7 +360,7 @@
 
     var numbers = q.match(/\d[\d,.]*/g) || [];
     var priceNum = q.match(/(?:[$₩€£]\s?\d[\d,.]*|\d[\d,.]*\s?(?:달러|원|불|dollars?|usd|krw))/g) || [];
-    if (priceNum.length) signals.push({ t: '추정 가격·금액이 검색어에 있음', w: 34 });
+    if (priceNum.length) signals.push({ t: '추정 가격·금액이 검색어에 있음', w: 40 });
 
     var evalWords = ['cheap','cheapest','expensive','best','worst','top','popular','famous','problem','problems','fail','fails','success','low','high','overpriced','underpriced','할인','저렴','비싼','최고','최악','문제','실패','성공','인기','유명','추천'];
     var hitEval = evalWords.filter(function (w) { return q.indexOf(w) !== -1; });
