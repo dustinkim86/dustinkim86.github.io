@@ -309,8 +309,8 @@ function renderMusic(){
              : 'glockenspiel, ukulele, hand claps';
 
   const prompt =
-`${vocal === 'instrumental, no vocals' ? 'Instrumental' : 'Song'} in ${genre} style, ${mood}, ${bpm} BPM, ${dur}.
-Vocals: ${vocal}.${vocal !== 'instrumental, no vocals' ? ` Lyrics in ${lang}.` : ''}
+`${genre} ${vocal === 'instrumental, no vocals' ? 'instrumental' : 'song'}, ${mood}, ${bpm} BPM, ${dur}.
+${vocal === 'instrumental, no vocals' ? 'Instrumental — no vocals, melody carries the theme.' : `Vocals: ${vocal}. Lyrics in ${lang}.`}
 Instrumentation: ${instr}.
 Theme: ${subject}.${extra ? `\nExtra direction: ${extra}.` : ''}
 Structure: short intro, main groove, one lift in the middle, clean ending — loop-friendly.
@@ -398,7 +398,7 @@ function fitCalc(){
     const need=m.p*(bits/8)+ctxGB+1.2;
     // MoE는 전체 가중치가 메모리에 올라가야 하지만 속도는 활성 파라미터 기준
     const active = m.type==='moe' ? Math.max(3, Math.round(m.p*0.055)) : m.p;
-    const speed = Math.max(1, Math.round((bw/(m.p*(bits/8)+2))*0.55*10)/10);
+    const speed = Math.min(200, Math.max(1, Math.round((bw/(m.p*(bits/8)+2))*0.55*10)/10));
     let status, cls;
     if(need<=budget*0.8){status='여유';cls='ok';}
     else if(need<=budget){status='빠듯';cls='warn';}
@@ -422,7 +422,8 @@ function fitCalc(){
   });
 
   const good=rows.filter(r=>r.status!=='불가');
-  const pick=good.length?good[good.length-1]:null;
+  const fit=rows.filter(r=>r.status==='여유');
+  const pick=(fit.length?fit[fit.length-1]:null) || (good.length?good[0]:null);
   $('pickText').innerHTML = pick
     ? `<b>${pick.n}</b> — 필요 메모리 ${pick.need.toFixed(1)}GB / 예상 ${pick.speed.toFixed(1)} tok/s.<br>
        ${use==='coding'?'코딩 도우미로 쓰기 좋은 선. 긴 오류 로그를 넣을 땐 대화 길이를 줄여 보세요.':use==='longdoc'?'긴 문서 요약은 24k~32k 대화 길이를 확보해야 중간 내용을 놓치지 않습니다.':use==='vision'?'이미지 이해는 모델 지원 여부도 함께 확인해야 합니다.':`가장 무리 없이 돌아가는 선택입니다.`}`
