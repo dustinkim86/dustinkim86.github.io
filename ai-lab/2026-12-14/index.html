@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>노래 프롬프트 · 내 PC AI 찾기 · AI 실험실 2026-12-14</title>
+<meta name="description" content="AI로 노래를 만드는 프롬프트 빌더와, 내 컴퓨터에서 실제로 돌아가는 AI 모델을 찾는 계산기. 2026-12-14 AI 브리핑 실험실." />
+<style>
+  :root{
+    --bg:#0f1117; --card:#181b24; --card2:#1f2330; --border:#272b38;
+    --text:#f3f4f6; --muted:#9ca3af; --accent:#60a5fa; --green:#34d399;
+    --amber:#fbbf24; --red:#f87171; --violet:#a78bfa; --pink:#f472b6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.55;
+    padding:20px 14px calc(28px + env(safe-area-inset-bottom));word-break:keep-all;
+  }
+  .container{max-width:560px;margin:0 auto}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(96,165,250,.15);color:var(--accent);margin-bottom:8px}
+  h1{font-size:23px;margin:0 0 6px;letter-spacing:-.02em}
+  .subtitle{color:var(--muted);font-size:13.5px;margin:0}
+  nav.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin:16px 0;position:sticky;top:6px;z-index:5}
+  nav.tabs button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;padding:9px 4px;border-radius:9px;cursor:pointer;font-family:inherit}
+  nav.tabs button[aria-selected="true"]{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+  section.panel{display:none}
+  section.panel.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:14.5px;margin:0 0 4px;letter-spacing:-.01em}
+  .card p.lead{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  label.field{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-weight:600}
+  select,input[type=text],textarea{
+    width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);
+    border-radius:10px;padding:10px 11px;font-size:14px;font-family:inherit;appearance:none;
+  }
+  textarea{resize:vertical;min-height:64px;line-height:1.5}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .chips button{
+    appearance:none;border:1px solid var(--border);background:var(--card2);color:var(--muted);
+    border-radius:999px;padding:6px 11px;font-size:12.5px;font-family:inherit;cursor:pointer
+  }
+  .chips button[aria-pressed="true"]{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.55);color:#bfdbfe}
+  .row{display:flex;gap:8px}
+  .row>div{flex:1}
+  .out{background:#12151d;border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:10px}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .out-head span{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+  .copy{appearance:none;border:1px solid var(--border);background:var(--card2);color:var(--text);border-radius:8px;padding:5px 9px;font-size:11.5px;font-family:inherit;cursor:pointer}
+  .copy:active{background:#2a2f3d}
+  pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:12.5px;line-height:1.6;color:#e5e7eb;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  .metrics{display:flex;gap:8px;margin-top:10px}
+  .metric{flex:1;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px;text-align:center}
+  .metric b{display:block;font-size:16px;color:var(--text)}
+  .metric small{font-size:10.5px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-align:left;padding:6px 4px;border-bottom:1px solid var(--border)}
+  td{padding:8px 4px;border-bottom:1px solid #1e2230;vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  .chip{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+  .ok{background:rgba(52,211,153,.16);color:var(--green)}
+  .warn{background:rgba(251,191,36,.16);color:var(--amber)}
+  .no{background:rgba(248,113,113,.14);color:var(--red)}
+  .pick{margin-top:12px;background:linear-gradient(180deg,rgba(96,165,250,.12),rgba(96,165,250,.02));border:1px solid rgba(96,165,250,.35);border-radius:12px;padding:12px}
+  .pick b{color:#bfdbfe}
+  .pick p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+  .monetize{border-left:3px solid var(--violet);padding-left:10px;margin-top:12px;font-size:12.5px;color:#d1d5db}
+  footer{margin-top:22px;font-size:12px;color:var(--muted);text-align:center}
+  footer a{color:var(--accent);text-decoration:none}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#242938;color:#fff;font-size:12.5px;padding:9px 14px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;border:1px solid var(--border)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">AI 실험실 · 2026년 12월 14일 (월)</span>
+    <h1>오늘의 AI 실험실</h1>
+    <p class="subtitle">① AI 노래 프롬프트 스튜디오 ② 내 컴퓨터에서 돌아가는 AI 찾기</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-panel="p-music">🎵 노래 프롬프트</button>
+    <button role="tab" aria-selected="false" data-panel="p-pc">💻 내 PC AI 찾기</button>
+  </nav>
+
+  <!-- ================= TAB 1 ================= -->
+  <section class="panel active" id="p-music">
+    <div class="card">
+      <h2>곡 아이디어 → 바로 붙여넣는 프롬프트</h2>
+      <p class="lead">장르·무드만 골라도, ACE Music·Suno에 그대로 넣을 영어 설명과 한국어 가사 뼈대를 만들어 줍니다.</p>
+
+      <label class="field">장르</label>
+      <div class="chips" id="genres">
+        <button aria-pressed="true" data-v="deep house">딥 하우스</button>
+        <button aria-pressed="false" data-v="garage">UK 개러지</button>
+        <button aria-pressed="false" data-v="lo-fi hip hop">로파이</button>
+        <button aria-pressed="false" data-v="city pop">시티팝</button>
+        <button aria-pressed="false" data-v="acoustic ballad">발라드</button>
+        <button aria-pressed="false" data-v="trot">트로트</button>
+        <button aria-pressed="false" data-v="cinematic ambient">시네마틱</button>
+        <button aria-pressed="false" data-v="kids song">동요</button>
+      </div>
+
+      <label class="field">무드</label>
+      <div class="chips" id="moods">
+        <button aria-pressed="true" data-v="warm and nostalgic">따뜻한 그리움</button>
+        <button aria-pressed="false" data-v="late-night and moody">새벽 감성</button>
+        <button aria-pressed="false" data-v="bright and uplifting">밝고 신남</button>
+        <button aria-pressed="false" data-v="calm and focus-friendly">차분한 집중</button>
+        <button aria-pressed="false" data-v="playful and funny">장난스러운</button>
+      </div>
+
+      <div class="row">
+        <div>
+          <label class="field">보컬</label>
+          <select id="vocal">
+            <option value="female vocal">여성 보컬</option>
+            <option value="male vocal">남성 보컬</option>
+            <option value="duet">듀엣</option>
+            <option value="instrumental, no vocals" selected>연주곡(보컬 없음)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field">가사 언어</label>
+          <select id="lang">
+            <option value="Korean" selected>한국어</option>
+            <option value="English">영어</option>
+            <option value="Japanese">일본어</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="field">길이 · 빠르기</label>
+      <div class="row">
+        <div>
+          <select id="dur">
+            <option value="about 90 seconds">90초 (쇼츠용)</option>
+            <option value="about 3 minutes" selected>3분</option>
+            <option value="about 4 minutes">4분</option>
+          </select>
+        </div>
+        <div>
+          <select id="bpm">
+            <option value="96">느리게 (96 BPM)</option>
+            <option value="112">보통 (112 BPM)</option>
+            <option value="124" selected>하우스 (124 BPM)</option>
+            <option value="134">빠르게 (134 BPM)</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="field">곡 주제 (한 줄이면 충분)</label>
+      <textarea id="subject" placeholder="예: 새벽 2시 퇴근길, 지하철 창밖으로 스치는 네온 간판">새벽 두 시 퇴근길, 지하철 창밖으로 스치는 네온 간판</textarea>
+
+      <label class="field">참고 멜로디·키워드 (선택)</label>
+      <input type="text" id="extra" placeholder="예: 낮은 남성 훔, 피아노 리프, 90년대 신스" />
+      <p class="hint">입력하는 즉시 아래 결과가 바뀝니다. 복사 버튼으로 그대로 가져가세요.</p>
+    </div>
+
+    <div class="card">
+      <div class="out">
+        <div class="out-head"><span>① 영어 프롬프트 (ACE Music / Suno용)</span><button class="copy" data-target="promptText">복사</button></div>
+        <pre id="promptText"></pre>
+      </div>
+      <div class="out">
+        <div class="out-head"><span>② 한국어 가사 뼈대</span><button class="copy" data-target="lyricsText">복사</button></div>
+        <pre id="lyricsText"></pre>
+      </div>
+      <div class="out">
+        <div class="out-head"><span>③ 내 컴퓨터에서 돌리는 명령 (ACE Music V1 Flash)</span><button class="copy" data-target="cmdText">복사</button></div>
+        <pre id="cmdText"></pre>
+      </div>
+      <div class="monetize">
+        <b>수익화 포인트</b> — 같은 프롬프트 틀을 업종별로 저장해 두면 “행사용 맞춤곡 1곡 5만 원 / 10곡 패키지 30만 원”처럼 바로 견적을 낼 수 있어요. 로컬 모델은 곡당 비용이 0원이라 10곡을 만들어 1곡을 고르는 식으로 써도 손해가 없습니다.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2 ================= -->
+  <section class="panel" id="p-pc">
+    <div class="card">
+      <h2>내 하드웨어에서 실제로 돌아가는 AI</h2>
+      <p class="lead">기기를 고르면 메모리에 맞는 모델 크기와 대략적인 속도를 보여 줍니다. 정확한 판정은 llmfit 한 줄로 확인하세요.</p>
+
+      <label class="field">내 기기</label>
+      <select id="device">
+        <option value="16,0,120,1">M4 맥북 에어 · 16GB 통합 메모리</option>
+        <option value="24,0,150,1" selected>M5 맥북 프로 · 24GB 통합 메모리</option>
+        <option value="48,0,410,1">M5 Max 맥북 · 48GB 통합 메모리</option>
+        <option value="16,8,272,0">RTX 4060 게이밍 노트북 · 16GB + 8GB VRAM</option>
+        <option value="64,32,1792,0">RTX 5090 데스크톱 · 64GB + 32GB VRAM</option>
+        <option value="256,48,2000,0">회사 서버 · 256GB + 48GB VRAM</option>
+      </select>
+
+      <div class="row">
+        <div>
+          <label class="field">주 용도</label>
+          <select id="use">
+            <option value="chat">대화·글쓰기·번역</option>
+            <option value="coding" selected>코딩 도우미</option>
+            <option value="longdoc">긴 문서 요약</option>
+            <option value="vision">이미지 이해</option>
+          </select>
+        </div>
+        <div>
+          <label class="field">압축 수준</label>
+          <select id="quant">
+            <option value="4" selected>4비트 (가장 가벼움)</option>
+            <option value="6">6비트 (품질 우선)</option>
+            <option value="8">8비트 (원본에 가까움)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric"><b id="mBudget">–</b><small>쓸 수 있는 메모리</small></div>
+        <div class="metric"><b id="mCount">–</b><small>편하게 돌아가는 모델</small></div>
+        <div class="metric"><b id="mCtx">–</b><small>권장 대화 길이</small></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>모델별 판정</h2>
+      <table>
+        <thead><tr><th>모델 크기</th><th>필요 메모리</th><th>속도(추정)</th><th>판정</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="pick" id="pickBox">
+        <b>추천 1순위</b>
+        <p id="pickText">–</p>
+      </div>
+      <p class="hint">※ 필요 메모리 = 모델 크기 × 압축 비트 ÷ 8 + 대화 여유분. 속도는 메모리 대역폭으로 계산한 어림값이라 실제와 다를 수 있습니다.</p>
+      <div class="monetize">
+        <b>수익화 포인트</b> — “우리 PC로 돌릴 수 있는 AI”를 정해 주는 것만으로 중소 사업장 상담이 됩니다. 노트북 1대에 맞춘 설치·세팅 대행 30~80만 원, 월 관리 5만 원 정도가 시장 가격입니다. 클라우드 구독료를 없애 주는 것이 세일즈 포인트예요.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <a href="https://dustinkim86.github.io/ai-lab/">← 실험실 목록</a> · <a href="https://github.com/ACE-Music/ACE-Music-V1-Flash">ACE Music V1 Flash</a> · <a href="https://github.com/AlexsJones/llmfit">llmfit</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast">복사했어요</div>
+
+<script>
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav.tabs button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected','false'));
+    btn.setAttribute('aria-selected','true');
+    document.querySelectorAll('section.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById(btn.dataset.panel).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+/* ---------- toast + copy ---------- */
+const toast=document.getElementById('toast');
+function showToast(msg){toast.textContent=msg;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1400);}
+document.querySelectorAll('.copy').forEach(btn=>{
+  btn.addEventListener('click',async()=>{
+    const el=document.getElementById(btn.dataset.target);
+    const text=el.innerText;
+    try{ await navigator.clipboard.writeText(text); }
+    catch(e){
+      const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');}catch(_){}
+      document.body.removeChild(ta);
+    }
+    showToast('복사했어요');
+  });
+});
+
+/* ---------- music builder ---------- */
+const state={genre:'deep house',mood:'warm and nostalgic'};
+function bindChips(id,key){
+  const box=document.getElementById(id);
+  box.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed','true');
+      state[key]=b.dataset.v;
+      renderMusic();
+    });
+  });
+}
+bindChips('genres','genre');bindChips('moods','mood');
+
+const $=id=>document.getElementById(id);
+
+function renderMusic(){
+  const genre=state.genre, mood=state.mood;
+  const vocal=$('vocal').value, lang=$('lang').value;
+  const dur=$('dur').value, bpm=$('bpm').value;
+  const subject=($('subject').value||'새벽 두 시 퇴근길').trim();
+  const extra=($('extra').value||'').trim();
+  const instr = genre.includes('house') ? 'analog bass, soft piano chords, brushed hats'
+             : genre.includes('garage') ? 'chopped vocal samples, sub bass, syncopated drums'
+             : genre.includes('lo-fi') ? 'vinyl noise, mellow keys, lazy drums'
+             : genre.includes('city pop') ? 'chorus guitar, DX7 keys, tight drums'
+             : genre.includes('ballad') ? 'felt piano, string pad, soft brushes'
+             : genre.includes('trot') ? 'brass stabs, accordion, bouncy bass'
+             : genre.includes('cinematic') ? 'ambient pad, low strings, sparse percussion'
+             : 'glockenspiel, ukulele, hand claps';
+
+  const prompt =
+`${vocal === 'instrumental, no vocals' ? 'Instrumental' : 'Song'} in ${genre} style, ${mood}, ${bpm} BPM, ${dur}.
+Vocals: ${vocal}.${vocal !== 'instrumental, no vocals' ? ` Lyrics in ${lang}.` : ''}
+Instrumentation: ${instr}.
+Theme: ${subject}.${extra ? `\nExtra direction: ${extra}.` : ''}
+Structure: short intro, main groove, one lift in the middle, clean ending — loop-friendly.
+Mix: warm low end, clear mid detail, no long fade-out.`;
+
+  const hook = subject.split(/[,\s]+/).slice(0,3).join(' ');
+  const lyrics =
+`[Verse 1]
+(장면) ${subject}
+(감정) 아직 말하지 못한 한마디가 목에 걸려
+(행동) 한 정거장 더 지나서야 고개를 든다
+(여운) 창밖의 빛은 나보다 먼저 흘러가
+
+[Chorus]
+${hook} — 이 밤이 끝나기 전에
+${hook} — 한 번만 더 불러 본다
+(같은 문장을 두 번, 두 번째는 조금 낮게)
+
+[Verse 2]
+(시간이 지나며) 같은 자리, 다른 온도
+(구체적인 사물 하나) 손끝에 남은 영수증, 식어 버린 커피
+(다시 감정) 괜찮다는 말은 아직 이르니까
+
+[Bridge]
+(가장 조용한 구간) 반주를 걷어내고 목소리만
+(한 줄 반전) 사실은 돌아가고 싶었어
+
+[Chorus]
+(마지막 후렴, 조금 더 크게)
+
+[Outro]
+(같은 멜로디를 낮게) ${hook}…
+(끝은 자르지 말고 자연스럽게)`;
+
+  const cmd =
+`# 1) 가사는 파일로 저장 (위 ②를 lyrics.txt에 붙여넣기)
+# 2) 내 컴퓨터에서 곡 만들기 (ACE Music V1 Flash, Apache-2.0)
+acemusic run "<① 영어 프롬프트를 여기에 붙여넣기>" \\
+  --lyrics-file lyrics.txt --duration 180 -o song.flac
+
+# 맘에 안 드는 구간만 다시
+acemusic retake song --at 30
+
+# 앱으로 열어서 듣기 (설치 후)
+# http://127.0.0.1:23765`;
+
+  $('promptText').textContent=prompt;
+  $('lyricsText').textContent=lyrics;
+  $('cmdText').textContent=cmd;
+}
+['vocal','lang','dur','bpm','subject','extra'].forEach(id=>{
+  $(id).addEventListener('input',renderMusic);
+  $(id).addEventListener('change',renderMusic);
+});
+renderMusic();
+
+/* ---------- PC fit ---------- */
+const MODELS=[
+  {n:'3B급 (초소형)',p:3,type:'dense',note:'빠른 초안·번역, 품질은 아쉬움'},
+  {n:'8B급',p:8,type:'dense',note:'노트북에서 가장 무난한 균형'},
+  {n:'14B급',p:14,type:'dense',note:'글쓰기·요약 품질이 한 단계 위'},
+  {n:'32B급',p:32,type:'dense',note:'코딩·추론 실사용 하한선'},
+  {n:'70B급',p:70,type:'dense',note:'데스크톱 GPU·고사양 맥 영역'},
+  {n:'120B MoE (활성 12B)',p:120,type:'moe',note:'큰 모델의 품질, 작은 모델의 속도'},
+  {n:'235B MoE (활성 22B)',p:235,type:'moe',note:'서버·워크스테이션급'},
+  {n:'670B MoE (활성 37B)',p:670,type:'moe',note:'다중 GPU 서버 전용'}
+];
+
+function ctxFor(use){
+  return use==='longdoc' ? 32000 : use==='coding' ? 24000 : use==='vision' ? 16000 : 8000;
+}
+
+function fitCalc(){
+  const [ram,vram,bw,unified]=$('device').value.split(',').map(Number);
+  const use=$('use').value, bits=Number($('quant').value);
+
+  // 쓸 수 있는 메모리: 통합 메모리는 70%, 따로 있는 VRAM은 90% + 시스템 RAM 일부
+  const budget = unified ? ram*0.7 : Math.min(vram*0.9 + ram*0.25, ram*0.85);
+
+  const ctx=ctxFor(use);
+  const ctxGB = ctx/1000*0.12; // 대략적인 대화 여유분(GB)
+
+  const rows=[];
+  MODELS.forEach(m=>{
+    const need=m.p*(bits/8)+ctxGB+1.2;
+    // MoE는 전체 가중치가 메모리에 올라가야 하지만 속도는 활성 파라미터 기준
+    const active = m.type==='moe' ? Math.max(3, Math.round(m.p*0.055)) : m.p;
+    const speed = Math.max(1, Math.round((bw/(m.p*(bits/8)+2))*0.55*10)/10);
+    let status, cls;
+    if(need<=budget*0.8){status='여유';cls='ok';}
+    else if(need<=budget){status='빠듯';cls='warn';}
+    else {status='불가';cls='no';}
+    rows.push({...m,need,speed,status,cls,active});
+  });
+
+  $('mBudget').textContent=budget.toFixed(0)+'GB';
+  $('mCount').textContent=rows.filter(r=>r.status==='여유').length+'개';
+  $('mCtx').textContent=(ctx/1000)+'k';
+
+  const tb=$('rows');
+  tb.innerHTML='';
+  rows.forEach(r=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${r.n}<div style="font-size:10.5px;color:var(--muted);margin-top:2px">${r.note}</div></td>
+      <td>${r.need.toFixed(1)}GB</td>
+      <td>${r.status==='불가'?'–':r.speed.toFixed(1)+' tok/s'}</td>
+      <td><span class="chip ${r.cls}">${r.status}</span></td>`;
+    tb.appendChild(tr);
+  });
+
+  const good=rows.filter(r=>r.status!=='불가');
+  const pick=good.length?good[good.length-1]:null;
+  $('pickText').innerHTML = pick
+    ? `<b>${pick.n}</b> — 필요 메모리 ${pick.need.toFixed(1)}GB / 예상 ${pick.speed.toFixed(1)} tok/s.<br>
+       ${use==='coding'?'코딩 도우미로 쓰기 좋은 선. 긴 오류 로그를 넣을 땐 대화 길이를 줄여 보세요.':use==='longdoc'?'긴 문서 요약은 24k~32k 대화 길이를 확보해야 중간 내용을 놓치지 않습니다.':use==='vision'?'이미지 이해는 모델 지원 여부도 함께 확인해야 합니다.':`가장 무리 없이 돌아가는 선택입니다.`}`
+    : `이 기기에서는 4비트로도 여유 있는 모델이 없습니다. 작은 모델(3B)이나 클라우드 API를 권합니다.`;
+}
+['device','use','quant'].forEach(id=>$(id).addEventListener('change',fitCalc));
+fitCalc();
+</script>
+</body>
+</html>
