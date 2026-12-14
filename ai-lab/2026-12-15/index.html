@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>HTML로 영상 뽑기 · AI 청구서 다이어트 · 스킬팩 손익 — AI 실험실 2026-12-15</title>
+<meta name="description" content="HTML 장면을 영상으로 뽑는 도구의 스토리보드 계산기, 에이전트 청구서 계산기, 스킬팩을 켰을 때 손익을 보는 계산기. 2026-12-15 AI 브리핑 실험실." />
+<style>
+  :root{
+    --bg:#0f1117; --card:#181b24; --card2:#1f2330; --border:#272b38;
+    --text:#f3f4f6; --muted:#9ca3af; --accent:#60a5fa; --green:#34d399;
+    --amber:#fbbf24; --red:#f87171; --violet:#a78bfa; --pink:#f472b6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.55;
+    padding:20px 14px calc(28px + env(safe-area-inset-bottom));word-break:keep-all;
+  }
+  .container{max-width:560px;margin:0 auto}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(96,165,250,.15);color:var(--accent);margin-bottom:8px}
+  h1{font-size:22px;margin:0 0 6px;letter-spacing:-.02em;line-height:1.3}
+  .subtitle{color:var(--muted);font-size:13.5px;margin:0}
+  nav.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin:16px 0;position:sticky;top:6px;z-index:5}
+  nav.tabs button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;padding:9px 4px;border-radius:9px;cursor:pointer;font-family:inherit}
+  nav.tabs button[aria-selected="true"]{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+  section.panel{display:none}
+  section.panel.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:14.5px;margin:0 0 4px;letter-spacing:-.01em}
+  .card p.lead{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  label.field{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-weight:600}
+  input[type=number],select,input[type=text],textarea{
+    width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);
+    border-radius:10px;padding:10px 11px;font-size:14px;font-family:inherit;appearance:none;
+  }
+  textarea{resize:vertical;min-height:64px;line-height:1.5}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .chips button{
+    appearance:none;border:1px solid var(--border);background:var(--card2);color:var(--muted);
+    border-radius:999px;padding:6px 11px;font-size:12.5px;font-family:inherit;cursor:pointer
+  }
+  .chips button[aria-pressed="true"]{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.55);color:#bfdbfe}
+  .row{display:flex;gap:8px}
+  .row>div{flex:1}
+  .out{background:#12151d;border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:10px}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .out-head span{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+  .copy{appearance:none;border:1px solid var(--border);background:var(--card2);color:var(--text);border-radius:8px;padding:5px 9px;font-size:11.5px;font-family:inherit;cursor:pointer}
+  .copy:active{background:#2a2f3d}
+  pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.55;color:#e5e7eb;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;max-height:260px;overflow:auto}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:6px}
+  .metrics{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .metric{flex:1 1 30%;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px;text-align:center}
+  .metric b{display:block;font-size:15.5px;color:var(--text);font-variant-numeric:tabular-nums}
+  .metric small{font-size:10.5px;color:var(--muted)}
+  .metric.good b{color:var(--green)} .metric.bad b{color:var(--red)} .metric.warn b{color:var(--amber)}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-align:left;padding:6px 4px;border-bottom:1px solid var(--border)}
+  td{padding:8px 4px;border-bottom:1px solid #1e2230;vertical-align:middle;font-variant-numeric:tabular-nums}
+  tr:last-child td{border-bottom:0}
+  .chip{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+  .ok{background:rgba(52,211,153,.16);color:var(--green)}
+  .warnc{background:rgba(251,191,36,.16);color:var(--amber)}
+  .no{background:rgba(248,113,113,.14);color:var(--red)}
+  .pick{margin-top:12px;background:linear-gradient(180deg,rgba(96,165,250,.12),rgba(96,165,250,.02));border:1px solid rgba(96,165,250,.35);border-radius:12px;padding:12px}
+  .pick b{color:#bfdbfe}
+  .pick p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+  .monetize{border-left:3px solid var(--violet);padding-left:10px;margin-top:12px;font-size:12.5px;color:#d1d5db}
+  .scope{border-left:3px solid var(--amber);padding-left:10px;margin-top:10px;font-size:12px;color:#cbd5e1}
+  .scope b{color:var(--amber)}
+  footer{margin-top:22px;font-size:12px;color:var(--muted);text-align:center}
+  footer a{color:var(--accent);text-decoration:none}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#242938;color:#fff;font-size:12.5px;padding:9px 14px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;border:1px solid var(--border);z-index:20}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">AI 실험실 · 2026년 12월 15일 (화)</span>
+    <h1>영상 뼈대 · AI 청구서 · 스킬팩 손익</h1>
+    <p class="subtitle">오늘 브리핑의 세 가지를 숫자로 직접 만져보세요. 입력을 바꾸면 아래 결과가 바로 바뀝니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-panel="p1">① 영상 뼈대</button>
+    <button role="tab" aria-selected="false" data-panel="p2">② AI 청구서</button>
+    <button role="tab" aria-selected="false" data-panel="p3">③ 스킬팩 손익</button>
+  </nav>
+
+  <!-- ================= TAB 1 ================= -->
+  <section class="panel active" id="p1">
+    <div class="card">
+      <h2>HTML 장면 → 영상 스토리보드 계산기</h2>
+      <p class="lead">HyperFrames는 웹페이지(HTML)를 그대로 MP4 영상으로 뽑는 도구입니다. 장면 수와 길이를 넣으면 타임코드와 복사해서 쓸 수 있는 장면 뼈대 코드가 나옵니다.</p>
+
+      <div class="row">
+        <div>
+          <label class="field" for="scenes">장면 수</label>
+          <input type="number" id="scenes" value="5" min="1" max="30" step="1" />
+        </div>
+        <div>
+          <label class="field" for="perScene">장면당 길이(초)</label>
+          <input type="number" id="perScene" value="4" min="0.5" max="30" step="0.5" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label class="field" for="chars">대사·자막 총 글자 수</label>
+          <input type="number" id="chars" value="260" min="0" max="5000" step="10" />
+        </div>
+        <div>
+          <label class="field" for="cps">초당 읽는 글자 수</label>
+          <input type="number" id="cps" value="6.5" min="1" max="15" step="0.5" />
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric"><b id="m-total">20.0초</b><small>총 길이</small></div>
+        <div class="metric" id="m-limit-box"><b id="m-limit">여유 40초</b><small>쇼츠 60초 기준</small></div>
+        <div class="metric" id="m-cap-box"><b id="m-cap">130자</b><small>이 길이에 들어가는 자막</small></div>
+      </div>
+
+      <table>
+        <thead><tr><th>#</th><th>시작</th><th>끝</th><th>화면</th></tr></thead>
+        <tbody id="timeline"></tbody>
+      </table>
+
+      <div class="out">
+        <div class="out-head">
+          <span>장면 뼈대 코드 (HyperFrames 형식)</span>
+          <button class="copy" id="copy-code">복사</button>
+        </div>
+        <pre id="code"></pre>
+      </div>
+      <p class="hint">각 장면은 <code>data-start</code>(몇 초에 시작)와 <code>data-duration</code>(몇 초 동안)으로 시간을 정합니다. 같은 입력이면 늘 같은 영상이 나오는 방식이라, 매일 같은 포맷을 찍어낼 때 씁니다.</p>
+
+      <div class="pick">
+        <b>이렇게 쓰면 돈이 됩니다</b>
+        <p>반려동물 사연처럼 <strong>매일 같은 틀</strong>로 만드는 쇼츠·클립은 뼈대를 한 번 만들어 두면 대사만 갈아 끼워 하루 3~5편을 뽑을 수 있습니다. 업종별 틀(부동산 시세 브리핑, 병원 진료 안내, 가게 신메뉴 소개)을 만들어 9,900~49,000원에 파는 것도 방법입니다.</p>
+      </div>
+      <div class="scope"><b>검증 범위</b> HyperFrames는 GitHub에서 공개(Apache 2.0)된 HeyGen의 도구이고, 2026-12-14 하루에 별 1,900여 개를 받았습니다. 이 계산기는 장면 길이 계산만 하며, 실제 렌더 결과·화질·속도는 확인하지 않았습니다. 코드는 문서에 나온 형식(data-composition-id·data-start·data-duration)을 따른 초안입니다.</div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2 ================= -->
+  <section class="panel" id="p2">
+    <div class="card">
+      <h2>AI 청구서 다이어트 계산기</h2>
+      <p class="lead">에이전트가 파일·명령 결과를 통째로 읽어서 대화가 길어지면 토큰이 줄줄 샙니다. "필요한 줄만 꺼내 쓰기"로 바꿨을 때 월 청구서가 어떻게 달라지는지 계산합니다.</p>
+
+      <label class="field" for="jobs">한 달 작업 수</label>
+      <input type="number" id="jobs" value="300" min="1" max="100000" step="10" />
+
+      <div class="row">
+        <div>
+          <label class="field" for="kb">작업당 원문 출력(KB)</label>
+          <input type="number" id="kb" value="300" min="1" max="100000" step="10" />
+        </div>
+        <div>
+          <label class="field" for="save">절감률(%)</label>
+          <input type="number" id="save" value="99.4" min="0" max="99.9" step="0.1" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label class="field" for="pin">입력 단가($/1M토큰)</label>
+          <input type="number" id="pin" value="0.15" min="0" step="0.01" />
+        </div>
+        <div>
+          <label class="field" for="pout">출력 단가($/1M토큰)</label>
+          <input type="number" id="pout" value="0.6" min="0" step="0.01" />
+        </div>
+      </div>
+
+      <label class="field" for="ans">작업당 모델 답변 토큰 (추정)</label>
+      <input type="number" id="ans" value="2000" min="0" max="200000" step="100" />
+
+      <div class="chips" id="plans">
+        <button data-pin="0.15" data-pout="0.6" aria-pressed="true">DeepSeek Flash (비수기)</button>
+        <button data-pin="0.3" data-pout="1.2" aria-pressed="false">같은 모델 (피크)</button>
+      </div>
+      <p class="hint">단가는 직접 넣을 수 있습니다. 다른 모델 단가를 알고 있다면 바꿔 넣어 보세요. 답변 비용은 양쪽이 같아서 절감액에는 영향이 없습니다.</p>
+
+      <div class="metrics">
+        <div class="metric bad"><b id="c-raw">$0.00</b><small>지금 방식</small></div>
+        <div class="metric good"><b id="c-new">$0.00</b><small>바꾼 뒤</small></div>
+        <div class="metric good"><b id="c-save">$0.00</b><small>한 달에 아끼는 돈</small></div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><b id="c-krw">₩0</b><small>아끼는 돈(원)</small></div>
+        <div class="metric"><b id="c-tok">0만</b><small>월 토큰(바꾼 뒤)</small></div>
+        <div class="metric"><b id="c-year">$0</b><small>1년 누적</small></div>
+      </div>
+
+      <table>
+        <thead><tr><th>항목</th><th>지금</th><th>바꾼 뒤</th></tr></thead>
+        <tbody id="cmp"></tbody>
+      </table>
+
+      <div class="pick">
+        <b>이렇게 쓰면 돈이 됩니다</b>
+        <p>"AI 청구서 다이어트" 1회 점검 상품: 고객의 에이전트 로그를 받아 어떤 작업이 토큰을 많이 먹는지 표로 뽑고, 절감 시나리오 3개를 제시합니다. 회당 30~100만원, 월 100만원 이상 쓰는 팀이 타깃입니다. 결과를 공개 사례로 쓰면 다음 상담이 따라옵니다.</p>
+      </div>
+      <div class="scope"><b>검증 범위</b> 절감률 99.4%는 Context Mode 제작자가 공개한 측정값(10KB 이상 출력 36건의 중간값)입니다. 단가는 DeepSeek 공식 가격표(deepseek-flash: 입력 $0.15/$0.30, 출력 $0.60/$1.20, 캐시 맞은 입력 $0.003/$0.006)를 썼습니다. 원문 바이트는 4바이트=1토큰으로 어림했고, 모델 답변 토큰은 직접 넣은 추정값입니다. 환율은 계산 편의를 위해 1,380원으로 고정했습니다.</div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 3 ================= -->
+  <section class="panel" id="p3">
+    <div class="card">
+      <h2>스킬팩 켰을 때 손익 계산기</h2>
+      <p class="lead">"좋은 스킬팩"이 모델에 따라 독이 될 수 있습니다. 같은 규칙을 켜고 끈 실측(42개 이슈)을 바탕으로, 성공 1건당 비용이 어떻게 달라지는지 봅니다.</p>
+
+      <label class="field">모델 고르기 (Olson 실측값 불러오기)</label>
+      <div class="chips" id="models">
+        <button data-sr="65.5" data-sr2="54.8" data-cost="0.75" data-cost2="2.19" aria-pressed="true">Sol (최상위)</button>
+        <button data-sr="56.0" data-sr2="53.6" data-cost="" data-cost2="" aria-pressed="false">Terra (중간)</button>
+        <button data-sr="27.4" data-sr2="34.5" data-cost="" data-cost2="" aria-pressed="false">Luna (경량)</button>
+      </div>
+
+      <div class="row">
+        <div>
+          <label class="field" for="sr1">스킬팩 없이 해결률(%)</label>
+          <input type="number" id="sr1" value="65.5" min="0" max="100" step="0.1" />
+        </div>
+        <div>
+          <label class="field" for="sr2">스킬팩 켜면 해결률(%)</label>
+          <input type="number" id="sr2" value="54.8" min="0" max="100" step="0.1" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label class="field" for="c1">이슈당 비용($) · 없이</label>
+          <input type="number" id="c1" value="0.75" min="0" step="0.01" />
+        </div>
+        <div>
+          <label class="field" for="c2">이슈당 비용($) · 켜면</label>
+          <input type="number" id="c2" value="2.19" min="0" step="0.01" />
+        </div>
+      </div>
+      <label class="field" for="mon">한 달 이슈 수</label>
+      <input type="number" id="mon" value="60" min="1" max="10000" step="1" />
+
+      <div class="metrics">
+        <div class="metric"><b id="s-cost1">$0</b><small>월 비용 · 없이</small></div>
+        <div class="metric"><b id="s-cost2">$0</b><small>월 비용 · 켜면</small></div>
+        <div class="metric" id="s-diff-box"><b id="s-diff">$0</b><small>월 차이</small></div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><b id="s-succ1">0</b><small>해결 건수 · 없이</small></div>
+        <div class="metric"><b id="s-succ2">0</b><small>해결 건수 · 켜면</small></div>
+        <div class="metric" id="s-per1-box"><b id="s-per">$0</b><small>성공 1건당 · 없이</small></div>
+      </div>
+
+      <div class="out" id="verdict"></div>
+
+      <p class="hint" id="terra-note" style="display:none">Terra·Luna의 이슈당 비용은 원문에 숫자로 나오지 않습니다(비용이 올랐다는 설명만 있음). 직접 재본 값을 넣어 보세요.</p>
+
+      <div class="pick">
+        <b>이렇게 쓰면 돈이 됩니다</b>
+        <p>스킬팩을 "판다"가 아니라 <strong>"효과를 재서 판다"</strong>로 바꾸는 겁니다. 고객 업무 20건으로 켜고/끈 결과를 비교한 2장짜리 리포트를 50~150만원에 파는 '스킬팩 효과 측정' 서비스, 그리고 절차 설명 대신 결과를 검사하는 스크립트(테스트 통과·필수 파일 존재) 세트를 붙여 파는 방식입니다.</p>
+      </div>
+      <div class="scope"><b>검증 범위</b> 해결률·비용은 Randal Olson이 2026-12-12 공개한 실측(Codex, 42개 이슈, 모델 3종 × 켜고 끔 432회 채점)입니다. 작성자는 OpenAI 소속이며 비용은 추정치(청구서 아님), 이슈 42건은 작은 표본이라 우연한 차이가 섞일 수 있습니다. 이 계산기는 성공 1건당 비용 = 이슈당 비용 ÷ 해결률로 단순화했습니다.</div>
+    </div>
+  </section>
+
+  <footer>
+    <a href="../">← 실험실 목록</a> · <a href="https://dustinkim86.github.io/">블로그</a>
+  </footer>
+</div>
+<div class="toast" id="toast">복사했어요</div>
+
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const n = (id) => { const v = parseFloat($(id).value); return isNaN(v) ? 0 : v; };
+  const fx = 1380; // 참고 환율(원/달러) — 계산 편의용 고정값
+
+  /* tabs */
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+      document.querySelectorAll('section.panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.panel));
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+  });
+
+  function toast(msg){
+    const t = $('toast'); t.textContent = msg || '복사했어요';
+    t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1500);
+  }
+
+  /* ---------- TAB 1 ---------- */
+  function renderStory(){
+    const count = Math.max(1, Math.min(30, Math.round(n('scenes')) || 1));
+    const per = Math.max(0.5, n('perScene'));
+    const total = +(count * per).toFixed(1);
+    const chars = n('chars'), cps = Math.max(1, n('cps'));
+    const cap = Math.floor(total * cps);
+
+    $('m-total').textContent = total + '초';
+    const limitBox = $('m-limit-box'), limit = $('m-limit');
+    if (total <= 60) {
+      limit.textContent = '여유 ' + (60 - total).toFixed(1) + '초';
+      limitBox.className = 'metric good';
+    } else {
+      limit.textContent = '초과 ' + (total - 60).toFixed(1) + '초';
+      limitBox.className = 'metric bad';
+    }
+    const capBox = $('m-cap-box');
+    $('m-cap').textContent = cap + '자';
+    if (chars > cap) { capBox.className = 'metric bad'; }
+    else if (chars > cap * 0.85) { capBox.className = 'metric warn'; }
+    else { capBox.className = 'metric good'; }
+
+    const tbody = $('timeline'); tbody.innerHTML = '';
+    for (let i = 0; i < count; i++) {
+      const s = i * per, e = s + per;
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + (i + 1) + '</td><td>' + s.toFixed(1) + 's</td><td>' + e.toFixed(1) + 's</td>' +
+        '<td>' + (i === 0 ? '<span class="chip ok">훅</span>' : (i === count - 1 ? '<span class="chip warnc">마무리</span>' : '<span class="chip">본문</span>')) + '</td>';
+      tbody.appendChild(tr);
+    }
+
+    const subPer = Math.round(chars / count);
+    let code = '<div id="stage" data-composition-id="daily-shorts"\n     data-start="0" data-width="1080" data-height="1920">\n';
+    for (let i = 0; i < count; i++) {
+      const s = (i * per).toFixed(1), d = per.toFixed(1);
+      code += '\n  <div class="clip scene" data-start="' + s + '" data-duration="' + d + '" data-track-index="1">\n';
+      code += '    <h1>장면 ' + (i + 1) + ' 제목</h1>\n';
+      code += '    <p>자막 ' + subPer + '자 안팎</p>\n  </div>\n';
+    }
+    code += '\n  <audio src="나레이션.mp3" data-start="0" data-duration="' + total.toFixed(1) + '" data-track-index="2"></audio>\n';
+    code += '\n  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"><\/script>\n';
+    code += '  <script>\n    const tl = gsap.timeline({ paused: true });\n';
+    code += '    tl.from(".scene", { opacity: 0, y: 30, duration: 0.5, stagger: ' + per.toFixed(1) + ' });\n';
+    code += '    window.__timelines = window.__timelines || {};\n    window.__timelines["daily-shorts"] = tl;\n  <\/script>\n</div>';
+    $('code').textContent = code;
+  }
+  ['scenes','perScene','chars','cps'].forEach(id => $(id).addEventListener('input', renderStory));
+  $('copy-code').addEventListener('click', () => {
+    const text = $('code').textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast('장면 뼈대 코드를 복사했어요'), () => toast('복사가 막혔어요 — 길게 눌러 선택하세요'));
+    } else { toast('복사가 막혔어요 — 길게 눌러 선택하세요'); }
+  });
+
+  /* ---------- TAB 2 ---------- */
+  function renderCost(){
+    const jobs = Math.max(1, n('jobs'));
+    const kb = Math.max(1, n('kb'));
+    const save = Math.min(99.9, Math.max(0, n('save'))) / 100;
+    const pin = n('pin'), pout = n('pout');
+
+    const bytes = kb * 1024;
+    const rawTok = bytes / 4;              // 4바이트 ≈ 1토큰 (어림)
+    const newTok = rawTok * (1 - save);
+
+    const ansTok = Math.max(0, n('ans'));
+    const outCost = jobs * (ansTok / 1e6) * pout;   // 답변 길이는 두 경우가 같다고 봄
+    const rawCost = jobs * (rawTok / 1e6) * pin + outCost;
+    const newCost = jobs * (newTok / 1e6) * pin + outCost;
+    const diff = rawCost - newCost;
+
+    const money = (v) => '$' + (v < 10 ? v.toFixed(3) : v.toFixed(2));
+    const krw = (v) => '₩' + Math.round(v * fx).toLocaleString('ko-KR');
+
+    $('c-raw').textContent = money(rawCost);
+    $('c-new').textContent = money(newCost);
+    $('c-save').textContent = money(diff);
+    $('c-krw').textContent = krw(diff);
+    $('c-tok').textContent = (jobs * newTok / 1e4).toFixed(1) + '만';
+    $('c-year').textContent = money(diff * 12);
+
+    $('cmp').innerHTML =
+      '<tr><td>작업 1건당 입력 토큰</td><td>' + Math.round(rawTok).toLocaleString('ko-KR') + '</td><td>' + Math.round(newTok).toLocaleString('ko-KR') + '</td></tr>' +
+      '<tr><td>월 입력 토큰</td><td>' + (jobs * rawTok / 1e6).toFixed(1) + 'M</td><td>' + (jobs * newTok / 1e6).toFixed(2) + 'M</td></tr>' +
+      '<tr><td>월 입력 비용</td><td>' + money(rawCost - outCost) + '</td><td>' + money(newCost - outCost) + '</td></tr>' +
+      '<tr><td>월 답변 비용(동일)</td><td>' + money(outCost) + '</td><td>' + money(outCost) + '</td></tr>' +
+      '<tr><td>월 합계</td><td>' + money(rawCost) + '</td><td>' + money(newCost) + '</td></tr>' +
+      '<tr><td>월 절감률</td><td>–</td><td><span class="chip ok">' + (rawCost > 0 ? Math.round(diff / rawCost * 100) + '%' : '0%') + '</span></td></tr>';
+  }
+  ['jobs','kb','save','pin','pout','ans'].forEach(id => $(id).addEventListener('input', renderCost));
+  document.querySelectorAll('#plans button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#plans button').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      $('pin').value = btn.dataset.pin; $('pout').value = btn.dataset.pout; renderCost();
+    });
+  });
+
+  /* ---------- TAB 3 ---------- */
+  function renderSkill(){
+    const sr1 = n('sr1') / 100, sr2 = n('sr2') / 100;
+    const c1 = n('c1'), c2 = n('c2');
+    const m = Math.max(1, n('mon'));
+
+    const cost1 = m * c1, cost2 = m * c2;
+    const succ1 = m * sr1, succ2 = m * sr2;
+    const per1 = sr1 > 0 ? c1 / sr1 : 0, per2 = sr2 > 0 ? c2 / sr2 : 0;
+
+    const d = (v) => '$' + v.toFixed(2);
+    $('s-cost1').textContent = d(cost1);
+    $('s-cost2').textContent = d(cost2);
+    const diff = cost2 - cost1;
+    $('s-diff').textContent = (diff >= 0 ? '+' : '−') + d(Math.abs(diff));
+    $('s-diff-box').className = 'metric ' + (diff > 0 ? 'bad' : 'good');
+    $('s-succ1').textContent = succ1.toFixed(1) + '건';
+    $('s-succ2').textContent = succ2.toFixed(1) + '건';
+    $('s-per').textContent = d(per1);
+    $('s-per1-box').className = 'metric';
+
+    const perDiff = per2 - per1;
+    const better = succ2 > succ1 && (per2 <= per1 || c2 === 0 || c1 === 0);
+    let verdict;
+    if (succ2 < succ1) {
+      verdict = '<b style="color:#f87171">켜면 손해예요.</b> 해결 건수는 ' + succ1.toFixed(1) + ' → ' + succ2.toFixed(1) + '건으로 줄고, 성공 1건당 비용은 ' + d(per1) + ' → ' + d(per2) + '로 ' + (per1 > 0 ? (per2 / per1).toFixed(1) + '배' : '변화 없음') + '가 됩니다. 모델이 스스로 판단할 수 있는 일에는 절차 설명을 붙이지 마세요.';
+    } else if (succ2 > succ1) {
+      verdict = '<b style="color:#34d399">켜는 게 이득이에요.</b> 해결 건수 ' + succ1.toFixed(1) + ' → ' + succ2.toFixed(1) + '건, 성공 1건당 비용 ' + d(per1) + ' → ' + d(per2) + '. 약한 모델에는 절차가 발판이 됩니다.';
+    } else {
+      verdict = '<b>차이가 없어요.</b> 해결률이 같다면 비용과 시간이 덜 드는 쪽(끄는 쪽)을 고르세요.';
+    }
+    verdict += '<p style="margin:6px 0 0;font-size:11.5px;color:#9ca3af">성공 1건당 비용 = 이슈당 비용 ÷ 해결률</p>';
+    void perDiff; void better;
+    $('verdict').innerHTML = verdict;
+  }
+  ['sr1','sr2','c1','c2','mon'].forEach(id => $(id).addEventListener('input', renderSkill));
+  document.querySelectorAll('#models button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#models button').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      $('sr1').value = btn.dataset.sr; $('sr2').value = btn.dataset.sr2;
+      const c1 = btn.dataset.cost, c2 = btn.dataset.cost2;
+      $('terra-note').style.display = (c1 === '' || c2 === '') ? 'block' : 'none';
+      if (c1 !== '') $('c1').value = c1; else $('c1').value = '';
+      if (c2 !== '') $('c2').value = c2; else $('c2').value = '';
+      renderSkill();
+    });
+  });
+
+  renderStory(); renderCost(); renderSkill();
+})();
+</script>
+</body>
+</html>
