@@ -425,9 +425,12 @@
     const better = succ2 > succ1 && (per2 <= per1 || c2 === 0 || c1 === 0);
     let verdict;
     if (succ2 < succ1) {
-      verdict = '<b style="color:#f87171">켜면 손해예요.</b> 해결 건수는 ' + succ1.toFixed(1) + ' → ' + succ2.toFixed(1) + '건으로 줄고, 성공 1건당 비용은 ' + d(per1) + ' → ' + d(per2) + '로 ' + (per1 > 0 ? (per2 / per1).toFixed(1) + '배' : '변화 없음') + '가 됩니다. 모델이 스스로 판단할 수 있는 일에는 절차 설명을 붙이지 마세요.';
+      verdict = '<b style="color:#f87171">켜면 손해예요.</b> 해결 건수는 ' + succ1.toFixed(1) + ' → ' + succ2.toFixed(1) + '건으로 줄어듭니다.' +
+        (hasCost ? ' 성공 1건당 비용은 ' + d(per1) + ' → ' + d(per2) + '로 ' + (per1 > 0 ? (per2 / per1).toFixed(1) + '배' : '변화 없음') + '가 됩니다.' : '') +
+        ' 모델이 스스로 판단할 수 있는 일에는 절차 설명을 붙이지 마세요.';
     } else if (succ2 > succ1) {
-      verdict = '<b style="color:#34d399">켜는 게 이득이에요.</b> 해결 건수 ' + succ1.toFixed(1) + ' → ' + succ2.toFixed(1) + '건, 성공 1건당 비용 ' + d(per1) + ' → ' + d(per2) + '. 약한 모델에는 절차가 발판이 됩니다.';
+      verdict = '<b style="color:#34d399">켜는 게 이득이에요.</b> 해결 건수 ' + succ1.toFixed(1) + ' → ' + succ2.toFixed(1) + '건' +
+        (hasCost ? ', 성공 1건당 비용 ' + d(per1) + ' → ' + d(per2) : '') + '. 약한 모델에는 절차가 발판이 됩니다.';
     } else {
       verdict = '<b>차이가 없어요.</b> 해결률이 같다면 비용과 시간이 덜 드는 쪽(끄는 쪽)을 고르세요.';
     }
