@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>판단만 하는 AI · 노래 고치기 · AI 결제 승인 — AI 실험실 2026-12-16</title>
+<meta name="description" content="Gemini Decision 2로 대량 판단 비용을 계산하고, Lyria 4로 곡 편집 원가를 뽑고, AI 결제 승인 흐름을 직접 눌러보는 2026-12-16 AI 브리핑 실험실." />
+<style>
+  :root{
+    --bg:#0f1117; --card:#181b24; --card2:#1f2330; --border:#272b38;
+    --text:#f3f4f6; --muted:#9ca3af; --accent:#60a5fa; --green:#34d399;
+    --amber:#fbbf24; --red:#f87171; --violet:#a78bfa; --pink:#f472b6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.55;
+    padding:20px 14px calc(28px + env(safe-area-inset-bottom));word-break:keep-all;
+  }
+  .container{max-width:560px;margin:0 auto}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(96,165,250,.15);color:var(--accent);margin-bottom:8px}
+  h1{font-size:22px;margin:0 0 6px;letter-spacing:-.02em;line-height:1.3}
+  .subtitle{color:var(--muted);font-size:13.5px;margin:0}
+  nav.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin:16px 0;position:sticky;top:6px;z-index:5}
+  nav.tabs button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:9px 3px;border-radius:9px;cursor:pointer;font-family:inherit;line-height:1.3}
+  nav.tabs button[aria-selected="true"]{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+  section.panel{display:none}
+  section.panel.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:14.5px;margin:0 0 4px;letter-spacing:-.01em}
+  .card p.lead{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  label.field{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px;font-weight:600}
+  input[type=number],select{
+    width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);
+    border-radius:10px;padding:10px 11px;font-size:14px;font-family:inherit;appearance:none;
+  }
+  input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+  .row{display:flex;gap:8px}
+  .row>div{flex:1}
+  .out{background:#12151d;border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .out-head span{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+  .metrics{display:flex;gap:8px;margin-top:2px;flex-wrap:wrap}
+  .metric{flex:1 1 28%;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px;text-align:center}
+  .metric b{display:block;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums}
+  .metric small{font-size:10.5px;color:var(--muted);line-height:1.35;display:block;margin-top:2px}
+  .metric.good b{color:var(--green)} .metric.bad b{color:var(--red)} .metric.warn b{color:var(--amber)}
+  .say{font-size:13px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(96,165,250,.10);border:1px solid rgba(96,165,250,.3);color:#dbeafe}
+  .say.good{background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.3);color:#d1fae5}
+  .say.bad{background:rgba(248,113,113,.10);border-color:rgba(248,113,113,.3);color:#fee2e2}
+  .say.warn{background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.3);color:#fef3c7}
+  ul.notes{margin:10px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted)}
+  ul.notes li{margin-bottom:5px}
+  ul.notes b{color:var(--text);font-weight:600}
+  .kv{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px solid #1e2230}
+  .kv:last-child{border-bottom:0}
+  .kv span{color:var(--muted)}
+  .kv b{font-variant-numeric:tabular-nums}
+  .btn{
+    width:100%;appearance:none;border:1px solid rgba(96,165,250,.55);background:rgba(96,165,250,.18);
+    color:#dbeafe;border-radius:11px;padding:12px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:12px
+  }
+  .btn:active{background:rgba(96,165,250,.28)}
+  .btn.ghost{border-color:var(--border);background:var(--card2);color:var(--text);margin-top:8px}
+  .btn:disabled{opacity:.45;cursor:default}
+  .flow{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .step{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:10px 11px;opacity:.45}
+  .step.on{opacity:1;border-color:rgba(96,165,250,.5)}
+  .step.done{opacity:1;border-color:rgba(52,211,153,.45)}
+  .step .n{width:20px;height:20px;flex:0 0 20px;border-radius:50%;background:#2b3040;color:var(--muted);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .step.done .n{background:rgba(52,211,153,.25);color:#a7f3d0}
+  .step p{margin:0;font-size:12.5px}
+  .step p small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  .log{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#cbd5e1;background:#0e1118;border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:10px;max-height:150px;overflow:auto;white-space:pre-wrap}
+  footer{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.7}
+  footer a{color:var(--accent);text-decoration:none;word-break:break-all}
+  .tagline{font-size:11.5px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">AI 실험실 · 2026-12-16 (수)</span>
+    <h1>답을 쓰지 않는 AI, 노래를 고치는 AI, 돈을 준비하는 AI</h1>
+    <p class="subtitle">오늘 브리핑의 세 소식을 숫자로 만져보는 3개 탭입니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-panel="p1">① 판단 원가</button>
+    <button role="tab" aria-selected="false" data-panel="p2">② 곡 편집 원가</button>
+    <button role="tab" aria-selected="false" data-panel="p3">③ AI 결제 승인</button>
+  </nav>
+
+  <!-- ========== TAB 1 ========== -->
+  <section class="panel active" id="p1" role="tabpanel">
+    <div class="card">
+      <h2>Gemini Decision 2 — 글 대신 '확률'만 받는 판단 모델</h2>
+      <p class="lead">질문이 1개든 10개든 입력은 한 번만 청구되고, 출력 요금은 0원입니다. 문서 더미를 훑어 "서명 빠졌나?" 같은 판정을 대량으로 뽑을 때 계산이 확 달라집니다.</p>
+
+      <label class="field">검사할 건수 (계약서·통화·영상 등)</label>
+      <input type="number" id="d1_count" value="1200" min="1" step="1" inputmode="numeric" />
+
+      <label class="field">건당 평균 입력 길이 (토큰 · 한글 1,000자 ≈ 1,000~1,500토큰)</label>
+      <input type="number" id="d1_tokens" value="8000" min="100" step="100" inputmode="numeric" />
+
+      <label class="field">건당 질문 개수 <b id="d1_q_label" style="color:var(--text)">10개</b></label>
+      <input type="range" id="d1_q" min="1" max="30" step="1" value="10" />
+
+      <div class="row">
+        <div>
+          <label class="field">예산 (달러)</label>
+          <input type="number" id="d1_budget" value="5" min="0.1" step="0.1" inputmode="decimal" />
+        </div>
+        <div>
+          <label class="field">환율 (참고용·직접 수정)</label>
+          <input type="number" id="d1_fx" value="1400" min="1" step="10" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="out">
+        <div class="out-head"><span>청구서</span><span style="color:var(--muted);font-size:11px">$0.10 / 100만 입력 토큰 · 출력 $0</span></div>
+        <div class="metrics">
+          <div class="metric"><b id="d1_cost_usd">$0.00</b><small>총 비용</small></div>
+          <div class="metric"><b id="d1_cost_krw">0원</b><small>원화 환산</small></div>
+          <div class="metric"><b id="d1_per">0</b><small>건당 비용(원)</small></div>
+        </div>
+        <div class="kv"><span>총 입력 토큰</span><b id="d1_tot_tokens">0</b></div>
+        <div class="kv"><span>청구되는 요청 수</span><b id="d1_req">0</b></div>
+        <div class="kv"><span>질문 1개당 비용</span><b id="d1_per_q">0원</b></div>
+        <div class="kv"><span>예산으로 처리 가능한 건수</span><b id="d1_cap">0건</b></div>
+        <p class="say" id="d1_say"></p>
+      </div>
+
+      <ul class="notes">
+        <li><b>핵심:</b> 같은 문서에 질문을 30개 붙여도 입력은 1회분만 청구됩니다. 출력 토큰 요금이 없어서 "질문 늘리기"가 거의 공짜입니다.</li>
+        <li><b>한도:</b> 요청 1건당 256K 토큰까지. 판정 정확도는 Artificial Analysis Decision Index 79점(1위 동률), 응답 120~170ms.</li>
+        <li><b>주의:</b> 판단 모델은 글을 써주지 않습니다. 확률·선택지만 돌려주므로, 보고서 문장은 따로 만들어야 합니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 2 ========== -->
+  <section class="panel" id="p2" role="tabpanel">
+    <div class="card">
+      <h2>Lyria 4 — '한 번 뽑고 끝'이 아니라 '부분만 다시'</h2>
+      <p class="lead">먼저 곡 설계도(초 단위 구간·BPM·악기·가사)를 만들고 소리를 냅니다. 그래서 한 구간만 다시 뽑거나 악기 하나만 바꿀 수 있습니다. 문제는 <b>고칠 때마다 요청 1건씩 요금이 붙는다</b>는 점입니다.</p>
+
+      <label class="field">곡 하나에 넣는 편집 횟수 (가사 수정·스템 교체·길이 연장 등) <b id="l4_edit_label" style="color:var(--text)">4회</b></label>
+      <input type="range" id="l4_edit" min="0" max="20" step="1" value="4" />
+
+      <label class="field">한 달에 만드는 곡 수 <b id="l4_songs_label" style="color:var(--text)">20곡</b></label>
+      <input type="range" id="l4_songs" min="1" max="200" step="1" value="20" />
+
+      <label class="field">Flow Music 요금제 (구독으로 만들 때)</label>
+      <select id="l4_plan">
+        <option value="free" selected>Free — 0달러, 매일 크레딧 충전</option>
+        <option value="starter">Starter — 월 8달러, 3,000크레딧 ≈ 600곡</option>
+        <option value="plus">Plus — 월 24달러, 10,000크레딧 ≈ 2,000곡</option>
+        <option value="member">Member — 월 64달러, 30,000크레딧 ≈ 6,000곡</option>
+      </select>
+
+      <div class="out">
+        <div class="out-head"><span>원가 비교</span><span style="color:var(--muted);font-size:11px">API $0.10 / 요청(편집 포함)</span></div>
+        <div class="metrics">
+          <div class="metric"><b id="l4_req">0</b><small>곡당 요청 수</small></div>
+          <div class="metric"><b id="l4_api_song">$0.00</b><small>API 곡당</small></div>
+          <div class="metric"><b id="l4_api_month">$0.00</b><small>API 월 비용</small></div>
+        </div>
+        <div class="kv"><span>구독 곡당 환산</span><b id="l4_sub_song">—</b></div>
+        <div class="kv"><span>구독 월 비용</span><b id="l4_sub_month">—</b></div>
+        <p class="say" id="l4_say"></p>
+      </div>
+
+      <ul class="notes">
+        <li><b>구조:</b> 45초~5분, 48kHz 스테레오. 내 녹음(드럼·기타·허밍)을 재료로 얹거나 멜로디를 악기로 바꿀 수 있습니다.</li>
+        <li><b>API 제약:</b> 지금은 <b>악기 음원만</b> 업로드되고 노래·말소리는 거절됩니다. SDK는 <code>v1beta</code> 고정 필요.</li>
+        <li><b>한국어:</b> 가사 번역은 영어·스페인어·프랑스어·이탈리아어·포르투갈어·일본어만 지원 — <b>한국어는 아직 목록에 없습니다.</b></li>
+        <li><b>표시:</b> 모든 출력에 SynthID 워터마크와 C2PA 메타데이터가 붙습니다. 판매용 음원이라면 이 꼬리표를 감안해야 합니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 3 ========== -->
+  <section class="panel" id="p3" role="tabpanel">
+    <div class="card">
+      <h2>Nubank 'AI용 계좌' — AI는 준비만, 결제는 내 손가락</h2>
+      <p class="lead">브라질 Nubank가 MCP로 계좌를 AI에 연결했습니다. AI가 상품을 찾아 결제 요청을 만들지만, <b>한도 안이어도 자동 결제는 없습니다.</b> 앱에서 내가 승인해야 끝납니다. 직접 눌러보세요.</p>
+
+      <div class="row">
+        <div>
+          <label class="field">결제 금액 (원)</label>
+          <input type="number" id="n_amt" value="24900" min="1" step="100" inputmode="numeric" />
+        </div>
+        <div>
+          <label class="field">오늘 이미 쓴 금액</label>
+          <input type="number" id="n_used" value="30000" min="0" step="100" inputmode="numeric" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label class="field">건당 한도</label>
+          <input type="number" id="n_per" value="50000" min="0" step="1000" inputmode="numeric" />
+        </div>
+        <div>
+          <label class="field">하루 한도</label>
+          <input type="number" id="n_day" value="100000" min="0" step="1000" inputmode="numeric" />
+        </div>
+      </div>
+
+      <button class="btn" id="n_run">AI에게 결제 준비 시키기</button>
+      <button class="btn ghost" id="n_reset">초기화</button>
+
+      <div class="flow">
+        <div class="step" id="n_s1"><div class="n">1</div><p>대화에서 AI가 상품을 찾음<small>예: "2만5천원 이하 무선 이어폰 찾아줘"</small></p></div>
+        <div class="step" id="n_s2"><div class="n">2</div><p>결제 요청이 앱으로 도착<small>가맹점·금액을 내가 확인</small></p></div>
+        <div class="step" id="n_s3"><div class="n">3</div><p>내 승인 → 결제 완료<small>승인 없이는 절대 결제되지 않음</small></p></div>
+      </div>
+
+      <div class="log" id="n_log">대기 중 · 위 버튼을 눌러 시작하세요</div>
+      <p class="say" id="n_say">한도는 '요청할 수 있는 상한'일 뿐, 승인을 대신하지 않습니다.</p>
+
+      <ul class="notes">
+        <li><b>권한:</b> 조회만 / 결제 준비만 / 둘 다 — 연결할 때 고르고, 앱에서 언제든 끊을 수 있습니다. 연결은 무료.</li>
+        <li><b>범위:</b> 지금은 <b>온라인 매장 Pix 결제만</b>. 개인에게 송금, 카드 결제, 대출은 불가. 브라질 Croma·Ultravioleta 일부 고객부터 순차 오픈, 나머지는 대기 명단.</li>
+        <li><b>연결:</b> MCP 표준이라 ChatGPT·Claude·Grok Bot 등과 붙습니다. Claude는 공식 플러그인 없이 커스텀 커넥터로 연결.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div>출처 — <a href="https://deepmind.google/blog/gemini-decision-2-a-frontier-decision-model/">Gemini Decision 2 (2026-12-15)</a> · <a href="https://deepmind.google/blog/lyria-4-evolving-music-generation-into-co-production/">Lyria 4 (2026-12-15)</a> · <a href="https://ai.google.dev/gemini-api/docs/models/lyria-4">Lyria 4 가격·제약</a> · <a href="https://www.flowmusic.app/pricing">Flow Music 요금제</a> · <a href="https://nu-mcp.nubank.com.br/?lang=en">Nubank para IAs</a></div>
+    <div class="tagline">숫자는 공개된 단가·용량 기준이며, 실제 청구는 사용 패턴에 따라 달라집니다. 환율은 참고용입니다.</div>
+    <div class="tagline">AI 브리핑 실험실 · <a href="../">목록으로</a></div>
+  </footer>
+</div>
+
+<script>
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+      document.querySelectorAll('section.panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.panel));
+      window.scrollTo({top:0, behavior:'instant'});
+    });
+  });
+
+  const num = (id, def) => {
+    const v = parseFloat(document.getElementById(id).value);
+    return isFinite(v) && v >= 0 ? v : def;
+  };
+  const fmt = n => n.toLocaleString('ko-KR');
+  const usd = n => '$' + (n < 0.01 && n > 0 ? n.toFixed(4) : n.toFixed(2));
+
+  /* ---------- tab 1: decision cost ---------- */
+  const D1_PRICE = 0.10; // per 1M input tokens
+  function calcDecision(){
+    const count = Math.max(1, Math.round(num('d1_count', 1200)));
+    const tokens = Math.max(100, Math.round(num('d1_tokens', 8000)));
+    const q = parseInt(document.getElementById('d1_q').value, 10);
+    const budget = Math.max(0.1, num('d1_budget', 5));
+    const fx = Math.max(1, num('d1_fx', 1400));
+
+    document.getElementById('d1_q_label').textContent = q + '개';
+
+    const totTokens = count * tokens;
+    const costUsd = totTokens / 1e6 * D1_PRICE;   // one request per doc, questions share the input
+    const costKrw = costUsd * fx;
+    const perDoc = costKrw / count;
+    const perQ = perDoc / q;
+    const cap = budget / (tokens / 1e6 * D1_PRICE);
+
+    document.getElementById('d1_cost_usd').textContent = usd(costUsd);
+    document.getElementById('d1_cost_krw').textContent = Math.round(costKrw).toLocaleString('ko-KR') + '원';
+    document.getElementById('d1_per').textContent = perDoc < 1 ? perDoc.toFixed(2) : fmt(Math.round(perDoc));
+    document.getElementById('d1_tot_tokens').textContent = fmt(totTokens) + ' tok';
+    document.getElementById('d1_req').textContent = fmt(count) + '건';
+    document.getElementById('d1_per_q').textContent = perQ < 1 ? perQ.toFixed(2) + '원' : fmt(Math.round(perQ)) + '원';
+    document.getElementById('d1_cap').textContent = fmt(Math.floor(cap)) + '건';
+
+    const say = document.getElementById('d1_say');
+    say.className = 'say';
+    say.innerHTML = '질문을 <b>' + q + '개</b> 붙여도 청구는 <b>' + fmt(count) + '건</b> 그대로 — 질문을 3배로 늘리면 질문 1개당 단가는 ' +
+      (perQ).toFixed(2) + '원까지 내려갑니다. 예산 ' + usd(budget) + '이면 약 ' + fmt(Math.floor(cap)) + '건까지 훑을 수 있습니다.';
+  }
+  ['d1_count','d1_tokens','d1_q','d1_budget','d1_fx'].forEach(id => {
+    document.getElementById(id).addEventListener('input', calcDecision);
+  });
+  calcDecision();
+
+  /* ---------- tab 2: lyria cost ---------- */
+  const L4_PRICE = 0.10;
+  const PLANS = {
+    free:    { name:'Free',     month:0,  songs:0,    note:'매일 크레딧 충전(곡 수 비공개)' },
+    starter: { name:'Starter',  month:8,  songs:600,  note:'3,000크레딧 ≈ 600곡' },
+    plus:    { name:'Plus',     month:24, songs:2000, note:'10,000크레딧 ≈ 2,000곡' },
+    member:  { name:'Member',   month:64, songs:6000, note:'30,000크레딧 ≈ 6,000곡' }
+  };
+  function calcLyria(){
+    const edits = parseInt(document.getElementById('l4_edit').value, 10);
+    const songs = parseInt(document.getElementById('l4_songs').value, 10);
+    const planKey = document.getElementById('l4_plan').value;
+    const plan = PLANS[planKey];
+
+    document.getElementById('l4_edit_label').textContent = edits + '회';
+    document.getElementById('l4_songs_label').textContent = songs + '곡';
+
+    const reqPerSong = 1 + edits;
+    const apiPerSong = reqPerSong * L4_PRICE;
+    const apiMonth = apiPerSong * songs;
+
+    document.getElementById('l4_req').textContent = reqPerSong + '건';
+    document.getElementById('l4_api_song').textContent = '$' + apiPerSong.toFixed(2);
+    document.getElementById('l4_api_month').textContent = usd(apiMonth);
+
+    let subPerSong = null, subMonthTxt = '—';
+    if (plan.month === 0) {
+      document.getElementById('l4_sub_song').textContent = '$0 (한도 내)';
+      subMonthTxt = '$0 · ' + plan.note;
+    } else {
+      subPerSong = plan.month / plan.songs;
+      document.getElementById('l4_sub_song').textContent = '$' + subPerSong.toFixed(3) + ' (' + plan.note + ')';
+      subMonthTxt = '$' + plan.month;
+    }
+    document.getElementById('l4_sub_month').textContent = subMonthTxt;
+
+    const say = document.getElementById('l4_say');
+    if (plan.month === 0) {
+      say.className = 'say good';
+      say.innerHTML = '편집 ' + edits + '회를 넣으면 API로는 곡당 <b>$' + apiPerSong.toFixed(2) + '</b>입니다. Flow Music Free는 매일 크레딧이 충전되니, <b>월 ' + songs + '곡 규모라면 먼저 무료로 버티는 게 답</b>입니다.';
+    } else if (songs <= plan.songs && subPerSong < apiPerSong) {
+      say.className = 'say good';
+      say.innerHTML = '월 ' + songs + '곡이면 <b>' + plan.name + ' 구독이 유리</b>합니다. 곡당 $' + subPerSong.toFixed(3) + ' vs API $' + apiPerSong.toFixed(2) +
+        ' — 같은 곡을 API로 만들면 월 <b>$' + apiMonth.toFixed(2) + '</b>, 구독은 <b>$' + plan.month + '</b>.';
+    } else {
+      say.className = 'say warn';
+      say.innerHTML = '월 ' + songs + '곡은 ' + plan.name + ' 한도(' + plan.songs + '곡)를 넘습니다. API로 돌리면 월 <b>$' + apiMonth.toFixed(2) +
+        '</b>, 구독은 <b>$' + plan.month + '</b> — 넘는 곡은 크레딧 추가 구매($3/500크레딧)와 비교해 보세요.';
+    }
+
+    if (edits >= 8) {
+      say.innerHTML += '<br><b>편집이 ' + edits + '회</b>면 첫 곡값보다 수정값이 훨씬 큽니다. 설계도를 먼저 잡고 뽑는 편이 쌉니다.';
+    }
+  }
+  ['l4_edit','l4_songs','l4_plan'].forEach(id => {
+    document.getElementById(id).addEventListener('input', calcLyria);
+  });
+  calcLyria();
+
+  /* ---------- tab 3: payment approval ---------- */
+  let nState = 'idle';
+  function money(n){ return n.toLocaleString('ko-KR') + '원'; }
+  function logLine(t){
+    const el = document.getElementById('n_log');
+    if (el.dataset.clean !== '1') { el.textContent = ''; el.dataset.clean = '1'; }
+    el.textContent += (el.textContent ? '\n' : '') + t;
+    el.scrollTop = el.scrollHeight;
+  }
+  function setStep(i, cls){
+    const el = document.getElementById('n_s' + i);
+    el.classList.remove('on','done');
+    if (cls) el.classList.add(cls);
+  }
+  function resetPay(){
+    nState = 'idle';
+    document.getElementById('n_log').textContent = '대기 중 · 위 버튼을 눌러 시작하세요';
+    document.getElementById('n_log').dataset.clean = '0';
+    [1,2,3].forEach(i => setStep(i, null));
+    const say = document.getElementById('n_say');
+    say.className = 'say';
+    say.textContent = "한도는 '요청할 수 있는 상한'일 뿐, 승인을 대신하지 않습니다.";
+    const b = document.getElementById('n_run');
+    b.disabled = false;
+    b.textContent = 'AI에게 결제 준비 시키기';
+  }
+  function runPay(){
+    if (nState === 'pending') { approvePay(); return; }
+    if (nState === 'done') { resetPay(); }
+
+    const amt = Math.max(1, Math.round(num('n_amt', 24900)));
+    const used = Math.max(0, Math.round(num('n_used', 30000)));
+    const per = Math.max(0, Math.round(num('n_per', 50000)));
+    const day = Math.max(0, Math.round(num('n_day', 100000)));
+    const say = document.getElementById('n_say');
+
+    document.getElementById('n_log').textContent = '';
+    document.getElementById('n_log').dataset.clean = '1';
+    setStep(1,'done');
+    logLine('① AI: 조건에 맞는 상품을 찾았습니다 → ' + money(amt));
+
+    if (amt > per) {
+      setStep(2,'on');
+      logLine('② 앱: 요청 도착');
+      logLine('✕ 거절 — 건당 한도 초과 (' + money(per) + ' / 요청 ' + money(amt) + ')');
+      say.className = 'say bad';
+      say.innerHTML = 'AI는 결제를 <b>준비조차 못 했습니다</b>. 건당 한도가 막았으니, 한도를 올리거나 더 싼 상품을 다시 찾게 하세요.';
+      nState = 'idle';
+      return;
+    }
+    if (used + amt > day) {
+      setStep(2,'on');
+      logLine('② 앱: 요청 도착');
+      logLine('✕ 거절 — 하루 한도 초과 (한도 ' + money(day) + ' / 오늘 ' + money(used) + ' + 요청 ' + money(amt) + ')');
+      say.className = 'say bad';
+      say.innerHTML = '한도 안이라도 <b>오늘 쓴 돈까지 합치면</b> 넘을 수 있습니다. 이 경우 결제 요청이 앱에서 반려됩니다.';
+      nState = 'idle';
+      return;
+    }
+
+    setStep(2,'done');
+    logLine('② 앱: 결제 요청 도착 — 가맹점·금액 확인 대기');
+    logLine('   한도 점검: 건당 OK, 하루 ' + money(used + amt) + ' / ' + money(day) + ' OK');
+    logLine('③ 내 승인 대기 … (한도 안이어도 자동 결제 없음)');
+
+    say.className = 'say warn';
+    say.innerHTML = '한도 안이지만 <b>아직 결제 전</b>입니다. 아래 버튼을 눌러 승인해야 끝납니다 — 이 한 단계가 사고를 막습니다.';
+
+    nState = 'pending';
+    const b = document.getElementById('n_run');
+    b.textContent = '앱에서 승인하기 (비밀번호 대신)';
+  }
+  function approvePay(){
+    const amt = Math.max(1, Math.round(num('n_amt', 24900)));
+    const used = Math.max(0, Math.round(num('n_used', 30000)));
+    setStep(3,'done');
+    logLine('③ 승인 완료 — ' + money(amt) + ' 결제');
+    logLine('   오늘 사용액: ' + money(used) + ' → ' + money(used + amt));
+    document.getElementById('n_used').value = used + amt;
+    const say = document.getElementById('n_say');
+    say.className = 'say good';
+    say.innerHTML = '결제 완료. 오늘 사용액이 <b>' + money(used + amt) + '</b>로 늘었습니다. 같은 방식으로 한 번 더 요청해 한도에 걸리는지 시험해 보세요.';
+    nState = 'done';
+    const b = document.getElementById('n_run');
+    b.textContent = '다시 시험하기';
+  }
+  document.getElementById('n_run').addEventListener('click', runPay);
+  document.getElementById('n_reset').addEventListener('click', resetPay);
+</script>
+</body>
+</html>
