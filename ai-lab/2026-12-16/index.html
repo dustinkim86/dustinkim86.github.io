@@ -272,7 +272,7 @@
 
     document.getElementById('d1_cost_usd').textContent = usd(costUsd);
     document.getElementById('d1_cost_krw').textContent = Math.round(costKrw).toLocaleString('ko-KR') + '원';
-    document.getElementById('d1_per').textContent = perDoc < 1 ? perDoc.toFixed(2) : fmt(Math.round(perDoc));
+    document.getElementById('d1_per').textContent = perDoc < 1 ? perDoc.toFixed(2) + '원' : fmt(Math.round(perDoc)) + '원';
     document.getElementById('d1_tot_tokens').textContent = fmt(totTokens) + ' tok';
     document.getElementById('d1_req').textContent = fmt(count) + '건';
     document.getElementById('d1_per_q').textContent = perQ < 1 ? perQ.toFixed(2) + '원' : fmt(Math.round(perQ)) + '원';
@@ -280,8 +280,8 @@
 
     const say = document.getElementById('d1_say');
     say.className = 'say';
-    say.innerHTML = '질문을 <b>' + q + '개</b> 붙여도 청구는 <b>' + fmt(count) + '건</b> 그대로 — 질문을 3배로 늘리면 질문 1개당 단가는 ' +
-      (perQ).toFixed(2) + '원까지 내려갑니다. 예산 ' + usd(budget) + '이면 약 ' + fmt(Math.floor(cap)) + '건까지 훑을 수 있습니다.';
+    say.innerHTML = '질문을 <b>' + q + '개</b> 붙여도 청구는 <b>' + fmt(count) + '건</b> 그대로입니다. 그래서 질문 1개당 단가는 <b>' +
+      (perQ < 1 ? perQ.toFixed(2) : Math.round(perQ)) + '원</b>까지 떨어집니다. 예산 ' + usd(budget) + '이면 약 <b>' + fmt(Math.floor(cap)) + '건</b>까지 훑을 수 있습니다.';
   }
   ['d1_count','d1_tokens','d1_q','d1_budget','d1_fx'].forEach(id => {
     document.getElementById(id).addEventListener('input', calcDecision);
@@ -428,7 +428,7 @@
     document.getElementById('n_used').value = used + amt;
     const say = document.getElementById('n_say');
     say.className = 'say good';
-    say.innerHTML = '결제 완료. 오늘 사용액이 <b>' + money(used + amt) + '</b>로 늘었습니다. 같은 방식으로 한 번 더 요청해 한도에 걸리는지 시험해 보세요.';
+    say.innerHTML = '결제 완료. 오늘 사용액은 <b>' + money(used + amt) + '</b>이 되었습니다. 같은 방식으로 한 번 더 요청해 한도에 걸리는지 시험해 보세요.';
     nState = 'done';
     const b = document.getElementById('n_run');
     b.textContent = '다시 시험하기';
