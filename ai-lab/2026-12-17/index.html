@@ -322,7 +322,7 @@
     const say = document.getElementById('lv_say');
     say.className = 'say';
     if (labor > 0 && monthKrw / labor < 0.2) say.className = 'say good';
-    say.innerHTML = '월 <b>' + fmt(totMin) + '분</b> 상담을 ' + m.name + '로 돌리면 API 원가는 <b>' + fmt(monthKrw) + '원</b>, 통화 1건당 <b>' +
+    say.innerHTML = '월 <b>' + fmt(totMin) + '분</b> 상담을 ' + m.name + ' 기준으로 돌리면 API 원가는 <b>' + fmt(monthKrw) + '원</b>, 통화 1건당 <b>' +
       (perCall < 10 ? perCall.toFixed(1) : fmt(perCall)) + '원</b>입니다. 상담원 1명 인건비(' + fmt(labor) + '원)의 <b>' +
       (share < 1 ? share.toFixed(1) : Math.round(share)) + '%</b> 수준. <br>같은 상담을 상담원 없이 3배 가격으로 받아도 월 <b>' +
       fmt(price) + '원</b>이라 고객 부담이 인건비의 ' + (labor > 0 ? Math.round(price / labor * 100) : 0) + '%밖에 안 됩니다.';
@@ -435,7 +435,7 @@
       ' + 이미지 ' + imgs + '장 $' + imgUsd.toFixed(2) + ' → 합계 <b>$' + totalUsd.toFixed(2) + ' (' + fmt(costKrw) + '원)</b>. ' +
       fmt(price) + '원에 팔면 <b>' + fmt(profit) + '원</b>이 남습니다(마진 ' + Math.round(margin) + '%).';
     if (len > 10) {
-      say.innerHTML += '<br>30초를 한 번에 뽑기보다 <b>10초 안팎 컷으로 나눠</b> 뽑는 편이 지시를 더 잘 따릅니다.';
+      say.innerHTML += '<br>' + len + '초를 한 번에 뽑기보다 <b>10초 안팎 컷으로 나눠</b> 뽑는 편이 지시를 더 잘 따릅니다.';
     }
   }
   ['mv_len','mv_retry','mv_img','mv_price','mv_fx'].forEach(id => {
