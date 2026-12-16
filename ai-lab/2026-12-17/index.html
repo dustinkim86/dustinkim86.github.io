@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>전화 받는 AI · 방어 AI · 영상 원가 — AI 실험실 2026-12-17</title>
+<meta name="description" content="Gemini Live 1·Duplex 1 음성 상담 원가 계산기, AI 공격 대비 체크리스트, Meta Muse Video 2 영상 제작 원가 계산기 — 2026-12-17 AI 브리핑 실험실." />
+<style>
+  :root{
+    --bg:#0f1117; --card:#181b24; --card2:#1f2330; --border:#272b38;
+    --text:#f3f4f6; --muted:#9ca3af; --accent:#60a5fa; --green:#34d399;
+    --amber:#fbbf24; --red:#f87171; --violet:#a78bfa; --pink:#f472b6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.55;
+    padding:20px 14px calc(28px + env(safe-area-inset-bottom));word-break:keep-all;
+  }
+  .container{max-width:560px;margin:0 auto}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(96,165,250,.15);color:var(--accent);margin-bottom:8px}
+  h1{font-size:22px;margin:0 0 6px;letter-spacing:-.02em;line-height:1.3}
+  .subtitle{color:var(--muted);font-size:13.5px;margin:0}
+  nav.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin:16px 0;position:sticky;top:6px;z-index:5}
+  nav.tabs button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:9px 3px;border-radius:9px;cursor:pointer;font-family:inherit;line-height:1.3}
+  nav.tabs button[aria-selected="true"]{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+  section.panel{display:none}
+  section.panel.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:14.5px;margin:0 0 4px;letter-spacing:-.01em}
+  .card p.lead{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  label.field{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px;font-weight:600}
+  input[type=number],select{
+    width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);
+    border-radius:10px;padding:10px 11px;font-size:14px;font-family:inherit;appearance:none;
+  }
+  input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+  .row{display:flex;gap:8px}
+  .row>div{flex:1}
+  .out{background:#12151d;border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .out-head span{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+  .metrics{display:flex;gap:8px;margin-top:2px;flex-wrap:wrap}
+  .metric{flex:1 1 28%;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px;text-align:center}
+  .metric b{display:block;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums}
+  .metric small{font-size:10.5px;color:var(--muted);line-height:1.35;display:block;margin-top:2px}
+  .metric.good b{color:var(--green)} .metric.bad b{color:var(--red)} .metric.warn b{color:var(--amber)}
+  .say{font-size:13px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(96,165,250,.10);border:1px solid rgba(96,165,250,.3);color:#dbeafe}
+  .say.good{background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.3);color:#d1fae5}
+  .say.bad{background:rgba(248,113,113,.10);border-color:rgba(248,113,113,.3);color:#fee2e2}
+  .say.warn{background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.3);color:#fef3c7}
+  ul.notes{margin:10px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted)}
+  ul.notes li{margin-bottom:5px}
+  ul.notes b{color:var(--text);font-weight:600}
+  .kv{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px solid #1e2230}
+  .kv:last-child{border-bottom:0}
+  .kv span{color:var(--muted)}
+  .kv b{font-variant-numeric:tabular-nums}
+  .btn{
+    width:100%;appearance:none;border:1px solid rgba(96,165,250,.55);background:rgba(96,165,250,.18);
+    color:#dbeafe;border-radius:11px;padding:12px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:12px
+  }
+  .btn:active{background:rgba(96,165,250,.28)}
+  .btn.ghost{border-color:var(--border);background:var(--card2);color:var(--text);margin-top:8px}
+  .btn:disabled{opacity:.45;cursor:default}
+  .flow{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .step{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:10px 11px;opacity:.45}
+  .step.on{opacity:1;border-color:rgba(96,165,250,.5)}
+  .step.done{opacity:1;border-color:rgba(52,211,153,.45)}
+  .step .n{width:20px;height:20px;flex:0 0 20px;border-radius:50%;background:#2b3040;color:var(--muted);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .step.done .n{background:rgba(52,211,153,.25);color:#a7f3d0}
+  .step p{margin:0;font-size:12.5px}
+  .step p small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  .log{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#cbd5e1;background:#0e1118;border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:10px;max-height:150px;overflow:auto;white-space:pre-wrap}
+  /* checklist */
+  .check-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .check-item{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:10px 11px;cursor:pointer}
+  .check-item input{position:absolute;opacity:0;pointer-events:none}
+  .check-item .box{width:20px;height:20px;flex:0 0 20px;border-radius:6px;border:1.5px solid #3b4253;background:#151925;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;margin-top:1px}
+  .check-item.checked{border-color:rgba(52,211,153,.45)}
+  .check-item.checked .box{background:rgba(52,211,153,.25);border-color:var(--green);color:#a7f3d0}
+  .check-item p{margin:0;font-size:12.5px}
+  .check-item p small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  .bar{height:10px;border-radius:999px;background:#1b1f2b;border:1px solid var(--border);overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;width:0%;background:var(--red);transition:width .2s ease, background .2s ease}
+  .bar.mid>i{background:var(--amber)}
+  .bar.top>i{background:var(--green)}
+  .todo{margin:8px 0 0;padding-left:16px;font-size:12.5px;color:#fee2e2}
+  .todo li{margin-bottom:4px}
+  footer{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.7}
+  footer a{color:var(--accent);text-decoration:none;word-break:break-all}
+  .tagline{font-size:11.5px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">AI 실험실 · 2026-12-17 (목)</span>
+    <h1>전화 받는 AI, 방어하는 AI, 장면을 뽑는 AI</h1>
+    <p class="subtitle">오늘 브리핑의 세 소식을 숫자와 체크리스트로 만져보는 3개 탭입니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-panel="p1">① 음성 상담 원가</button>
+    <button role="tab" aria-selected="false" data-panel="p2">② AI 공격 체크</button>
+    <button role="tab" aria-selected="false" data-panel="p3">③ 영상 원가</button>
+  </nav>
+
+  <!-- ========== TAB 1 ========== -->
+  <section class="panel active" id="p1" role="tabpanel">
+    <div class="card">
+      <h2>Gemini Live 1 · Duplex 1 — 전화 받는 AI의 1분 원가</h2>
+      <p class="lead">Google이 12월 16일 내놓은 실시간 음성 모델입니다. Live 1은 한국어를 포함한 70여 개 언어를 받는 대량 상담용, Duplex 1은 끼어들기·동시에 보기와 말하기가 되는 영어 중심 모델입니다. 공식 단가로 한 통·한 달 원가를 계산해 보세요.</p>
+
+      <label class="field">쓸 모델</label>
+      <select id="lv_model">
+        <option value="live_audio" selected>Gemini Live 1 · 음성만 (한국어 포함 70개 언어)</option>
+        <option value="live_video">Gemini Live 1 · 음성 + 화면 공유(1fps)</option>
+        <option value="duplex_audio">Gemini Live Duplex 1 · 음성만 (끼어들기·동시 청취)</option>
+        <option value="duplex_video">Gemini Live Duplex 1 · 음성 + 영상(1fps)</option>
+      </select>
+
+      <div class="row">
+        <div>
+          <label class="field">하루 상담 통화 수</label>
+          <input type="number" id="lv_calls" value="30" min="1" step="1" inputmode="numeric" />
+        </div>
+        <div>
+          <label class="field">평균 통화 길이 (분)</label>
+          <input type="number" id="lv_min" value="3" min="0.5" step="0.5" inputmode="decimal" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label class="field">한 달 영업일</label>
+          <input type="number" id="lv_days" value="22" min="1" step="1" inputmode="numeric" />
+        </div>
+        <div>
+          <label class="field">상담원 월 인건비 (원)</label>
+          <input type="number" id="lv_labor" value="2500000" min="0" step="100000" inputmode="numeric" />
+        </div>
+      </div>
+
+      <label class="field">환율 (참고용 · 직접 수정)</label>
+      <input type="number" id="lv_fx" value="1350" min="1" step="10" inputmode="numeric" />
+
+      <div class="out">
+        <div class="out-head"><span>월 청구서</span><span id="lv_rate_note" style="color:var(--muted);font-size:11px"></span></div>
+        <div class="metrics">
+          <div class="metric"><b id="lv_per_call">0원</b><small>통화 1건 원가</small></div>
+          <div class="metric good"><b id="lv_month">0원</b><small>월 API 원가</small></div>
+          <div class="metric warn"><b id="lv_share">0%</b><small>상담원 인건비 대비</small></div>
+        </div>
+        <div class="kv"><span>월 총 통화 시간</span><b id="lv_totmin">0분</b></div>
+        <div class="kv"><span>분당 단가</span><b id="lv_permin">$0</b></div>
+        <div class="kv"><span>하루 원가</span><b id="lv_day">0원</b></div>
+        <div class="kv"><span>상담원 인건비로 대체 시 월 차이</span><b id="lv_save">0원</b></div>
+        <div class="kv"><span>원가의 3배 — 권장 판매가 예시</span><b id="lv_price">0원</b></div>
+        <p class="say" id="lv_say"></p>
+      </div>
+
+      <ul class="notes">
+        <li><b>단가:</b> Live 1은 음성 입력 $0.005/분 + 출력 $0.018/분 = 분당 약 $0.023(≈31원). 화면 공유(1fps)는 +$0.015/분. Duplex 1은 세션 시간 $0.09/분, 영상 포함 $0.105/분이고 <b>생각 토큰은 별도</b>입니다.</li>
+        <li><b>무료 등급:</b> 두 모델 모두 무료 등급이 있습니다(입력이 제품 개선에 사용됨). 시험은 무료로, 실제 서비스는 유료 등급으로.</li>
+        <li><b>한국어:</b> Live 1은 70여 개 언어·2,000개 이상 목소리를 지원합니다. Duplex 1은 <b>영어 중심</b>이라 한국어 전화 응대는 Live 1이 현실적입니다.</li>
+        <li><b>주의:</b> Duplex 1은 침묵 중에도 초 단위로 과금되니 켜둔 채 기다리는 용도에 맞지 않습니다. 모든 음성에 SynthID 워터마크가 붙고, 전화 응대에는 "AI가 응대 중"이라는 안내가 필요합니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 2 ========== -->
+  <section class="panel" id="p2" role="tabpanel">
+    <div class="card">
+      <h2>AI 공격 대비 체크리스트 — Gemini Titanium·Allstate가 남긴 숙제</h2>
+      <p class="lead">구글의 방어 전용 모델 Gemini Titanium은 연구자 5명이 48시간 만에 제로데이 100여 개를 찾아냈고, 같은 날 미국 보험사 Allstate는 "AI 도구가 거의 끊임없이 공격해 와" 시스템을 순차 차단했다고 밝혔습니다. 우리 가게·회사가 지금 확인할 8가지를 체크해 보세요.</p>
+
+      <div class="check-list" id="ck_list">
+        <div class="check-item"><input type="checkbox" data-ck="0" /><span class="box">✓</span><p>외부에 열린 서버·앱·계정 목록과 담당자가 있다<small>모르는 문이 있으면 그 문부터 뚫립니다</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="1" /><span class="box">✓</span><p>관리자 계정에 모두 2단계 인증(OTP·패스키)을 켰다<small>비밀번호 하나로 전체가 열리지 않게</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="2" /><span class="box">✓</span><p>백업이 따로 있고, 복구 훈련을 해봤다<small>공격당했을 때 되살릴 수 있어야 버팁니다</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="3" /><span class="box">✓</span><p>패치·취약점 점검을 달에 한 번 이상 한다<small>알려진 구멍은 자동 공격의 1순위 표적</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="4" /><span class="box">✓</span><p>AI 에이전트·봇 계정은 사람 계정과 분리하고 권한을 최소화했다<small>에이전트가 뚫려도 옆으로 번지지 않게</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="5" /><span class="box">✓</span><p>로그·이상 징후를 알려주는 곳이 있다<small>공격은 "거의 끊임없이" 오기 때문에 알림이 먼저다</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="6" /><span class="box">✓</span><p>사고 시 차단·공지·연락 순서가 정해져 있다<small>Allstate처럼 서비스를 잠깐 멈춰야 할 때의 매뉴얼</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="7" /><span class="box">✓</span><p>보안 점검을 맡길 외주·파트너(또는 예산)가 있다<small>혼자 다 막을 수 없다면 점검만이라도 맡기기</small></p></div>
+      </div>
+
+      <div class="out">
+        <div class="out-head"><span>우리 점수</span><span style="color:var(--muted);font-size:11px">0 ~ 8점</span></div>
+        <div class="metrics">
+          <div class="metric"><b id="ck_score">0 / 8</b><small>체크된 항목</small></div>
+          <div class="metric"><b id="ck_level">—</b><small>등급</small></div>
+          <div class="metric"><b id="ck_left">8개</b><small>남은 항목</small></div>
+        </div>
+        <div class="bar" id="ck_bar"><i id="ck_fill"></i></div>
+        <p class="say" id="ck_say"></p>
+        <ul class="todo" id="ck_todo"></ul>
+      </div>
+
+      <ul class="notes">
+        <li><b>Gemini Titanium:</b> 취약점 찾기·패치·모의 침투·악성코드 분석을 한 모델로 하는 구글의 방어 AI. Chrome에서 알려지지 않은 취약점 140개를 찾았고, Wiz는 15분 만에 우회 경로를 찾았습니다(기존 370+ 에이전트-시간엔 0건).</li>
+        <li><b>접근 범위:</b> 누구나 쓰는 API가 아닙니다. 핵심 인프라 기관·동맹국 정부·공인 레드팀만 쓰는 Fairwind Beacon 심사 계층이고, 보안 파트너(CrowdStrike·Palo Alto Networks·Fortinet 등)를 통해 기업에 공급됩니다.</li>
+        <li><b>합법 범위:</b> 한국에서 남의 서버를 허락 없이 스캔·공격하면 정보통신망법 위반입니다. 점검은 반드시 서면 허가(대상·기간·범위)를 받은 범위에서만.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 3 ========== -->
+  <section class="panel" id="p3" role="tabpanel">
+    <div class="card">
+      <h2>Meta Muse Video 2 · Muse Image 2 — 30초 영상 제작 원가</h2>
+      <p class="lead">Meta가 12월 16일 공개한 영상·이미지 모델입니다. 프롬프트 하나로 소리까지 포함한 최대 30초 영상을 뽑고, 단가는 초당 $0.08. 몇 번 다시 뽑아도 외주 단가와 비교가 안 됩니다.</p>
+
+      <label class="field">영상 길이 (초) <b id="mv_len_label" style="color:var(--text)">30초</b></label>
+      <input type="range" id="mv_len" min="5" max="30" step="1" value="30" />
+
+      <div class="row">
+        <div>
+          <label class="field">다시 뽑는 횟수 (재시도)</label>
+          <input type="number" id="mv_retry" value="2" min="0" max="20" step="1" inputmode="numeric" />
+        </div>
+        <div>
+          <label class="field">참고 이미지 (장 · $0.01/장)</label>
+          <input type="number" id="mv_img" value="4" min="0" max="60" step="1" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label class="field">고객에게 받는 가격 (원)</label>
+          <input type="number" id="mv_price" value="200000" min="0" step="10000" inputmode="numeric" />
+        </div>
+        <div>
+          <label class="field">환율 (참고용 · 직접 수정)</label>
+          <input type="number" id="mv_fx" value="1350" min="1" step="10" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="out">
+        <div class="out-head"><span>원가 계산서</span><span style="color:var(--muted);font-size:11px">Video $0.08/초 · Image $0.01/장</span></div>
+        <div class="metrics">
+          <div class="metric"><b id="mv_cost">0원</b><small>1편 원가(재시도 포함)</small></div>
+          <div class="metric good"><b id="mv_margin">0%</b><small>마진율</small></div>
+          <div class="metric warn"><b id="mv_profit">0원</b><small>남는 돈</small></div>
+        </div>
+        <div class="kv"><span>총 시도 횟수</span><b id="mv_takes">1회</b></div>
+        <div class="kv"><span>1회 시도 원가</span><b id="mv_one">$0.00</b></div>
+        <div class="kv"><span>영상 총 생성 초</span><b id="mv_sec">30초</b></div>
+        <div class="kv"><span>영상 + 이미지 원가 (달러)</span><b id="mv_usd">$0.00</b></div>
+        <div class="kv"><span>10초 컷으로 나눠 뽑을 때 (같은 길이·재시도)</span><b id="mv_cut">—</b></div>
+        <p class="say" id="mv_say"></p>
+      </div>
+
+      <ul class="notes">
+        <li><b>단가:</b> Muse Video 2는 초당 $0.08(입력·출력 영상 기준), Muse Image 2는 장당 $0.01. 30초 한 편이면 1회 $2.40(≈3,240원)입니다.</li>
+        <li><b>되는 것:</b> 프롬프트로 최대 30초 생성, 이미지·영상·오디오를 참고(@Image·@Audio)로 넣기, 기존 영상 편집(옷 갈아입히기·장면 바꾸기), 마지막 프레임에서 이어 붙이기, 거친 3D 미리보기를 실사 영상으로 바꾸기.</li>
+        <li><b>팁:</b> Meta 공식 가이드는 <b>10초 안팎 한 컷</b>이 품질과 지시 이행에 가장 좋다고 합니다. 20초 넘는 한 테이크는 컷이 끼거나 순서가 바뀔 수 있어요. 화면 글자는 따옴표로 정확히 적어도 틀릴 수 있으니 편집에서 얹는 게 안전합니다.</li>
+        <li><b>주의:</b> 결과 편차가 커서 재시도 비용을 원가에 꼭 넣어야 합니다. AI 생성 표시, 초상권·저작권 확인은 광고·유튜브 올릴 때 필수입니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div>출처 — <a href="https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/">Gemini Live 1·Duplex 1 (2026-12-16)</a> · <a href="https://aistudio.google.com/docs/pricing">Gemini API 가격</a> · <a href="https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/">Gemini Titanium (2026-12-16)</a> · <a href="https://www.allstate.com/serviceupdate">Allstate 서비스 안내 (12-15)</a> · <a href="https://research.meta.ai/blog/muse-video2-and-image2">Muse Video 2·Image 2 (2026-12-16)</a> · <a href="https://dev.meta.ai/docs/skills/muse-video-2-guide.md">Muse Video 2 프롬프트 가이드</a></div>
+    <div class="tagline">숫자는 공개된 단가·용량 기준이며, 실제 청구는 사용 패턴에 따라 달라집니다. 환율은 참고용입니다.</div>
+    <div class="tagline">AI 브리핑 실험실 · <a href="../">목록으로</a></div>
+  </footer>
+</div>
+
+<script>
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+      document.querySelectorAll('section.panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.panel));
+      window.scrollTo({top:0, behavior:'instant'});
+    });
+  });
+
+  const num = (id, def) => {
+    const v = parseFloat(document.getElementById(id).value);
+    return isFinite(v) && v >= 0 ? v : def;
+  };
+  const fmt = n => Math.round(n).toLocaleString('ko-KR');
+
+  /* ---------- tab 1: Gemini Live cost ---------- */
+  const LV_MODELS = {
+    live_audio:   { name:'Gemini Live 1 · 음성만',        usd: 0.023, note:'$0.005 입력 + $0.018 출력 /분' },
+    live_video:   { name:'Gemini Live 1 · 음성+화면',     usd: 0.038, note:'+ $0.015 영상 입력 /분 (1fps)' },
+    duplex_audio: { name:'Gemini Live Duplex 1 · 음성만', usd: 0.090, note:'세션 시간 $0.09 /분 (+ 생각 토큰)' },
+    duplex_video: { name:'Gemini Live Duplex 1 · 음성+영상', usd: 0.105, note:'세션 시간 $0.105 /분 (+ 생각 토큰)' }
+  };
+  function calcLive(){
+    const m = LV_MODELS[document.getElementById('lv_model').value] || LV_MODELS.live_audio;
+    const calls = Math.max(1, Math.round(num('lv_calls', 30)));
+    const min = Math.max(0.5, num('lv_min', 3));
+    const days = Math.max(1, Math.round(num('lv_days', 22)));
+    const labor = Math.max(0, Math.round(num('lv_labor', 2500000)));
+    const fx = Math.max(1, num('lv_fx', 1350));
+
+    const totMin = calls * min * days;
+    const monthUsd = totMin * m.usd;
+    const monthKrw = monthUsd * fx;
+    const perCall = monthKrw / (calls * days);
+    const dayKrw = monthKrw / days;
+    const share = labor > 0 ? monthKrw / labor * 100 : 0;
+    const save = labor - monthKrw;
+    const price = monthKrw * 3;
+
+    document.getElementById('lv_rate_note').textContent = m.note;
+    document.getElementById('lv_per_call').textContent = perCall < 10 ? perCall.toFixed(1) + '원' : fmt(perCall) + '원';
+    document.getElementById('lv_month').textContent = fmt(monthKrw) + '원';
+    document.getElementById('lv_share').textContent = (share < 1 ? share.toFixed(1) : Math.round(share)) + '%';
+    document.getElementById('lv_totmin').textContent = fmt(totMin) + '분';
+    document.getElementById('lv_permin').textContent = '$' + m.usd.toFixed(3) + ' (' + Math.round(m.usd * fx) + '원)';
+    document.getElementById('lv_day').textContent = fmt(dayKrw) + '원';
+    document.getElementById('lv_save').textContent = fmt(save) + '원';
+    document.getElementById('lv_price').textContent = fmt(price) + '원';
+
+    const say = document.getElementById('lv_say');
+    say.className = 'say';
+    if (labor > 0 && monthKrw / labor < 0.2) say.className = 'say good';
+    say.innerHTML = '월 <b>' + fmt(totMin) + '분</b> 상담을 ' + m.name + '로 돌리면 API 원가는 <b>' + fmt(monthKrw) + '원</b>, 통화 1건당 <b>' +
+      (perCall < 10 ? perCall.toFixed(1) : fmt(perCall)) + '원</b>입니다. 상담원 1명 인건비(' + fmt(labor) + '원)의 <b>' +
+      (share < 1 ? share.toFixed(1) : Math.round(share)) + '%</b> 수준. <br>같은 상담을 상담원 없이 3배 가격으로 받아도 월 <b>' +
+      fmt(price) + '원</b>이라 고객 부담이 인건비의 ' + (labor > 0 ? Math.round(price / labor * 100) : 0) + '%밖에 안 됩니다.';
+  }
+  ['lv_model','lv_calls','lv_min','lv_days','lv_labor','lv_fx'].forEach(id => {
+    document.getElementById(id).addEventListener('input', calcLive);
+    document.getElementById(id).addEventListener('change', calcLive);
+  });
+  calcLive();
+
+  /* ---------- tab 2: checklist ---------- */
+  const CK_LABELS = [
+    '외부에 열린 서버·앱·계정 목록과 담당자',
+    '관리자 계정 2단계 인증(OTP·패스키)',
+    '백업과 복구 훈련',
+    '월 1회 이상 패치·취약점 점검',
+    'AI 에이전트·봇 계정 분리와 최소 권한',
+    '로그·이상 징후 알림',
+    '사고 시 차단·공지·연락 순서',
+    '보안 점검 외주·파트너(또는 예산)'
+  ];
+  function calcCheck(){
+    const boxes = document.querySelectorAll('#ck_list input[type=checkbox]');
+    let done = 0;
+    const missing = [];
+    boxes.forEach(b => {
+      const item = b.closest('.check-item');
+      item.classList.toggle('checked', b.checked);
+      if (b.checked) done++;
+      else missing.push(CK_LABELS[parseInt(b.dataset.ck, 10)]);
+    });
+    const score = done;
+    document.getElementById('ck_score').textContent = score + ' / 8';
+    document.getElementById('ck_left').textContent = (8 - score) + '개';
+
+    const fill = document.getElementById('ck_fill');
+    const bar = document.getElementById('ck_bar');
+    fill.style.width = (score / 8 * 100) + '%';
+    bar.className = 'bar' + (score >= 7 ? ' top' : score >= 4 ? ' mid' : '');
+
+    const lv = document.getElementById('ck_level');
+    const say = document.getElementById('ck_say');
+    const todo = document.getElementById('ck_todo');
+    lv.textContent = score >= 7 ? '튼튼' : score >= 4 ? '부분' : '위험';
+    if (score >= 7) {
+      say.className = 'say good';
+      say.innerHTML = '<b>튼튼합니다.</b> 남은 ' + (8 - score) + '개만 채우면 기본 방어선은 갖춘 셈입니다. AI 자동 공격은 매일 오니 분기에 한 번은 다시 점검하세요.';
+    } else if (score >= 4) {
+      say.className = 'say warn';
+      say.innerHTML = '<b>절반쯤 왔습니다.</b> ' + (8 - score) + '개가 비어 있습니다. 특히 목록에 없는 문(외부 노출 계정)과 백업이 비어 있으면 한 번 뚫릴 때 복구가 안 됩니다.';
+    } else {
+      say.className = 'say bad';
+      say.innerHTML = '<b>위험합니다.</b> Allstate처럼 공격은 "거의 끊임없이" 옵니다. 아래 항목부터 이번 주 안에 하나씩 막아 보세요.';
+    }
+    if (missing.length === 0) {
+      todo.innerHTML = '';
+    } else {
+      todo.innerHTML = missing.slice(0, 4).map(t => '<li>' + t + '</li>').join('') +
+        (missing.length > 4 ? '<li>… 외 ' + (missing.length - 4) + '개</li>' : '');
+    }
+  }
+  document.querySelectorAll('#ck_list .check-item').forEach(item => {
+    const cb = item.querySelector('input[type=checkbox]');
+    item.addEventListener('click', () => {
+      cb.checked = !cb.checked;
+      calcCheck();
+    });
+  });
+  calcCheck();
+
+  /* ---------- tab 3: Muse Video 2 cost ---------- */
+  const MV_SEC = 0.08;
+  const MV_IMG = 0.01;
+  function calcVideo(){
+    const len = parseInt(document.getElementById('mv_len').value, 10);
+    const retry = Math.max(0, Math.min(20, Math.round(num('mv_retry', 2))));
+    const imgs = Math.max(0, Math.min(60, Math.round(num('mv_img', 4))));
+    const price = Math.max(0, Math.round(num('mv_price', 200000)));
+    const fx = Math.max(1, num('mv_fx', 1350));
+
+    document.getElementById('mv_len_label').textContent = len + '초';
+
+    const takes = 1 + retry;
+    const oneUsd = len * MV_SEC;
+    const vidUsd = oneUsd * takes;
+    const imgUsd = imgs * MV_IMG;
+    const totalUsd = vidUsd + imgUsd;
+    const costKrw = totalUsd * fx;
+    const profit = price - costKrw;
+    const margin = price > 0 ? profit / price * 100 : 0;
+
+    document.getElementById('mv_cost').textContent = fmt(costKrw) + '원';
+    document.getElementById('mv_margin').textContent = Math.round(margin) + '%';
+    document.getElementById('mv_profit').textContent = fmt(profit) + '원';
+    document.getElementById('mv_takes').textContent = takes + '회';
+    document.getElementById('mv_one').textContent = '$' + oneUsd.toFixed(2);
+    document.getElementById('mv_sec').textContent = len + '초';
+    document.getElementById('mv_usd').textContent = '$' + totalUsd.toFixed(2);
+
+    // 10초 컷으로 나눠 뽑을 때: 컷당 재시도가 따로 붙는다고 가정하지 않고, 총 초는 같되 컷 수만큼 1회분 추가 시도(각 컷 1번 더)
+    const cuts = Math.ceil(len / 10);
+    const cutUsd = oneUsd * 2; // 각 컷을 한 번씩 더 뽑는다고 가정 (총 생성 초 = 2 × 길이)
+    document.getElementById('mv_cut').textContent = cuts + '컷 · 각 컷을 한 번씩 더 뽑으면 $' + cutUsd.toFixed(2) + ' (' + fmt(cutUsd * fx) + '원)';
+
+    const say = document.getElementById('mv_say');
+    say.className = 'say';
+    if (profit < 0) say.className = 'say bad';
+    else if (margin >= 80) say.className = 'say good';
+    say.innerHTML = len + '초 영상 1편: 시도 <b>' + takes + '회</b> × $' + oneUsd.toFixed(2) + ' = $' + vidUsd.toFixed(2) +
+      ' + 이미지 ' + imgs + '장 $' + imgUsd.toFixed(2) + ' → 합계 <b>$' + totalUsd.toFixed(2) + ' (' + fmt(costKrw) + '원)</b>. ' +
+      fmt(price) + '원에 팔면 <b>' + fmt(profit) + '원</b>이 남습니다(마진 ' + Math.round(margin) + '%).';
+    if (len > 10) {
+      say.innerHTML += '<br>30초를 한 번에 뽑기보다 <b>10초 안팎 컷으로 나눠</b> 뽑는 편이 지시를 더 잘 따릅니다.';
+    }
+  }
+  ['mv_len','mv_retry','mv_img','mv_price','mv_fx'].forEach(id => {
+    document.getElementById(id).addEventListener('input', calcVideo);
+  });
+  calcVideo();
+</script>
+</body>
+</html>
