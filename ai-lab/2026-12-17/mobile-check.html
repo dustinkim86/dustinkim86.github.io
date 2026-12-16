@@ -10,7 +10,7 @@
 </style>
 </head>
 <body>
-<iframe id="f" src="./index.html"></iframe>
+<iframe id="f"></iframe>
 <script>
   const f = document.getElementById('f');
   const fit = () => {
@@ -23,6 +23,7 @@
   };
   f.addEventListener('load', fit);
   setInterval(fit, 400);
+  f.src = './index.html?v=' + Date.now();
 </script>
 </body>
 </html>
