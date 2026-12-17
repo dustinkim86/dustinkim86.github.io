@@ -291,7 +291,7 @@
   const fmt = n => Math.round(n).toLocaleString('ko-KR');
   const fmtKrw = n => {
     if (n >= 100000000) return (n / 100000000).toFixed(2).replace(/\.?0+$/, '') + '억 원';
-    if (n >= 10000000) return (n / 10000000).toFixed(1).replace(/\.0$/, '') + '천만 원';
+    if (n >= 10000000) return Math.round(n / 10000).toLocaleString('ko-KR') + '만 원';
     return fmt(n) + '원';
   };
 
@@ -469,6 +469,7 @@
         '구독료 $' + planUsd + '와 합치면 월 <b>' + fmtKrw(totalKrw) + '</b>입니다.';
       if (isFastest) {
         say.innerHTML += '<br>최고 속도는 분당 500크레딧이라, 기본 속도보다 같은 시간에 <b>10배</b>가 붙습니다.';
+        if (plan !== '500') say.innerHTML += ' 최고 속도는 Pro $500 전용이라 실제로는 Pro $500 구독($500)이 필요합니다.';
       }
     }
   }
