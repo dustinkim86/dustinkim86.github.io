@@ -339,7 +339,7 @@
     document.getElementById('ms_incost').textContent = fmtKrw(inUsd * fx);
     document.getElementById('ms_outcost').textContent = fmtKrw(outUsd * fx);
     document.getElementById('ms_save').textContent = fmtKrw(saveKrw);
-    document.getElementById('ms_other').textContent = other.name + ' · ' + fmtKrw(otherKrw) + (otherKrw >= monthKrw ? ' (+' + fmtKrw(otherKrw - monthKrw) + ')' : ' (-' + fmtKrw(monthKrw - otherKrw) + ')');
+    document.getElementById('ms_other').textContent = other.name + ' · ' + fmtKrw(otherKrw) + (otherKrw >= monthKrw ? ' (+' + fmtKrw(otherKrw - monthKrw) + ' 더 비쌈)' : ' (' + fmtKrw(monthKrw - otherKrw) + ' 저렴)');
 
     const say = document.getElementById('ms_say');
     say.className = 'say';
