@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Gemini Helium 원가 · AI 완구 안전 점검 · AI 탐지 오탐 — AI 실험실 2026-12-19</title>
+<meta name="description" content="Gemini Helium 월 원가 절감 계산기, AI 완구 안전 점검 체크리스트, AI 탐지기 오탐 계산기 — 2026-12-19 AI 브리핑 실험실." />
+<style>
+  :root{
+    --bg:#0f1117; --card:#181b24; --card2:#1f2330; --border:#272b38;
+    --text:#f3f4f6; --muted:#9ca3af; --accent:#60a5fa; --green:#34d399;
+    --amber:#fbbf24; --red:#f87171; --violet:#a78bfa; --pink:#f472b6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.55;
+    padding:20px 14px calc(28px + env(safe-area-inset-bottom));word-break:keep-all;
+  }
+  .container{max-width:560px;margin:0 auto}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(96,165,250,.15);color:var(--accent);margin-bottom:8px}
+  h1{font-size:22px;margin:0 0 6px;letter-spacing:-.02em;line-height:1.3}
+  .subtitle{color:var(--muted);font-size:13.5px;margin:0}
+  nav.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin:16px 0;position:sticky;top:6px;z-index:5}
+  nav.tabs button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:9px 3px;border-radius:9px;cursor:pointer;font-family:inherit;line-height:1.3}
+  nav.tabs button[aria-selected="true"]{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+  section.panel{display:none}
+  section.panel.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:14.5px;margin:0 0 4px;letter-spacing:-.01em}
+  .card p.lead{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  label.field{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px;font-weight:600}
+  input[type=number],select{
+    width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);
+    border-radius:10px;padding:10px 11px;font-size:14px;font-family:inherit;appearance:none;
+  }
+  input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+  .row{display:flex;gap:8px}
+  .row>div{flex:1;min-width:0}
+  .out{background:#12151d;border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .out-head span{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+  .metrics{display:flex;gap:8px;margin-top:2px;flex-wrap:wrap}
+  .metric{flex:1 1 28%;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px;text-align:center}
+  .metric b{display:block;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums}
+  .metric small{font-size:10.5px;color:var(--muted);line-height:1.35;display:block;margin-top:2px}
+  .metric.good b{color:var(--green)} .metric.bad b{color:var(--red)} .metric.warn b{color:var(--amber)}
+  .say{font-size:13px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(96,165,250,.10);border:1px solid rgba(96,165,250,.3);color:#dbeafe}
+  .say.good{background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.3);color:#d1fae5}
+  .say.bad{background:rgba(248,113,113,.10);border-color:rgba(248,113,113,.3);color:#fee2e2}
+  .say.warn{background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.3);color:#fef3c7}
+  ul.notes{margin:10px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted)}
+  ul.notes li{margin-bottom:5px}
+  ul.notes b{color:var(--text);font-weight:600}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px solid #1e2230}
+  .kv:last-child{border-bottom:0}
+  .kv span{color:var(--muted)}
+  .kv b{font-variant-numeric:tabular-nums;text-align:right}
+  .check-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .check-item{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:10px 11px;cursor:pointer}
+  .check-item input{position:absolute;opacity:0;pointer-events:none}
+  .check-item .box{width:20px;height:20px;flex:0 0 20px;border-radius:6px;border:1.5px solid #3b4253;background:#151925;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;margin-top:1px}
+  .check-item.checked{border-color:rgba(52,211,153,.45)}
+  .check-item.checked .box{background:rgba(52,211,153,.25);border-color:var(--green);color:#a7f3d0}
+  .check-item p{margin:0;font-size:12.5px}
+  .check-item p small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  .bar{height:10px;border-radius:999px;background:#1b1f2b;border:1px solid var(--border);overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;width:0%;background:var(--red);transition:width .2s ease, background .2s ease}
+  .bar.mid>i{background:var(--amber)}
+  .bar.top>i{background:var(--green)}
+  .todo{margin:8px 0 0;padding-left:16px;font-size:12.5px;color:#fee2e2}
+  .todo li{margin-bottom:4px}
+  footer{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.7}
+  footer a{color:var(--accent);text-decoration:none;word-break:break-all}
+  .tagline{font-size:11.5px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">AI 실험실 · 2026-12-19 (토)</span>
+    <h1>같은 값에 덜 나오는 토큰, 필터가 무너진 완구, AI 탐지기의 오탐</h1>
+    <p class="subtitle">오늘 브리핑의 세 소식을 계산기와 체크리스트로 만져보는 3개 탭입니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-panel="p1">① Helium 원가</button>
+    <button role="tab" aria-selected="false" data-panel="p2">② AI 완구 점검</button>
+    <button role="tab" aria-selected="false" data-panel="p3">③ 탐지 오탐 계산</button>
+  </nav>
+
+  <!-- ========== TAB 1 ========== -->
+  <section class="panel active" id="p1" role="tabpanel">
+    <div class="card">
+      <h2>Gemini Helium — 토큰 단가는 그대로, 출력 토큰이 40% 줄어드는 원가</h2>
+      <p class="lead">Google DeepMind가 12월 18일 공개한 고빈도·대량 작업용 모델입니다. 입력 $1.50·출력 $7.50(100만 토큰당)로 전 세대 Gemini 4 Hydrogen과 같은 단가지만, 기본 생각 단계에서 <b style="color:var(--text)">출력 토큰을 40% 넘게 덜 써서</b> 같은 일을 더 싸게 끝냅니다. 반복 입력은 95% 할인($0.075)입니다.</p>
+
+      <div class="row">
+        <div>
+          <label class="field">하루 작업 건수</label>
+          <input type="number" id="he_q" value="3000" min="1" step="100" inputmode="numeric" />
+        </div>
+        <div>
+          <label class="field">건당 입력 토큰</label>
+          <input type="number" id="he_in" value="2000" min="0" step="100" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label class="field">건당 출력 토큰 (기존 모델 기준)</label>
+          <input type="number" id="he_out" value="800" min="0" step="100" inputmode="numeric" />
+        </div>
+        <div>
+          <label class="field">한 달 일수</label>
+          <input type="number" id="he_days" value="30" min="1" step="1" inputmode="numeric" />
+        </div>
+      </div>
+
+      <label class="field">출력 토큰 절감률 <b id="he_save_label" style="color:var(--text)">40%</b> — 구글 발표: 기본 생각 단계에서 Hydrogen 대비 40% 이상</label>
+      <input type="range" id="he_save" min="0" max="60" step="5" value="40" />
+
+      <label class="field">캐시된 입력 비중 <b id="he_cache_label" style="color:var(--text)">0%</b> — 같은 안내문·지침을 반복해 보내는 비율 (캐시 입력 $0.075)</label>
+      <input type="range" id="he_cache" min="0" max="90" step="5" value="0" />
+
+      <div class="row">
+        <div>
+          <label class="field">환율 (참고용)</label>
+          <input type="number" id="he_fx" value="1350" min="1" step="10" inputmode="numeric" />
+        </div>
+        <div>
+          <label class="field">비교용 다른 모델 (선택)</label>
+          <select id="he_other">
+            <option value="mistral" selected>Mistral 5 Flash ($0.21 / $0.60)</option>
+            <option value="nano">Mistral 5 Nano ($0.105 / $0.30)</option>
+            <option value="none">비교 안 함</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="out">
+        <div class="out-head"><span>월 청구서</span><span id="he_rate_note" style="color:var(--muted);font-size:11px"></span></div>
+        <div class="metrics">
+          <div class="metric"><b id="he_h">0원</b><small>기존 모델(Hydrogen) 월 원가</small></div>
+          <div class="metric good"><b id="he_he">0원</b><small>Helium 월 원가</small></div>
+          <div class="metric warn"><b id="he_diff">0원</b><small>월 절감액</small></div>
+        </div>
+        <div class="kv"><span>월 입력 토큰</span><b id="he_intok">0</b></div>
+        <div class="kv"><span>월 출력 토큰 (기존 → Helium)</span><b id="he_outtok">0</b></div>
+        <div class="kv"><span>건당 원가 (기존 → Helium)</span><b id="he_per">0</b></div>
+        <div class="kv"><span>절감률</span><b id="he_pct">0%</b></div>
+        <div class="kv"><span id="he_other_label">같은 조건 다른 모델 월 원가</span><b id="he_other_cost">0원</b></div>
+        <p class="say" id="he_say"></p>
+      </div>
+
+      <ul class="notes">
+        <li><b>단가(100만 토큰당, Gemini Developer API):</b> Helium 입력 $1.50 · 캐시 입력 $0.075 · 출력 $7.50(생각 토큰 포함). Hydrogen도 같은 단가입니다.</li>
+        <li><b>구글 발표 수치:</b> Artificial Analysis 지능지수 55(Hydrogen 50, xhigh) · Zapier AutomationBench v1.5 52.0% · Agent Arena 작업당 중앙 비용 $1.25(경쟁 대형 모델 $2.42) · 내부 코딩 테스트 원가 20~30%↓ · xhigh에서 작업 시간 43%↓.</li>
+        <li><b>기능:</b> 생각 단계 5단계(minimal·low·medium·high·xhigh) · 100만 토큰 문맥 · Office·OpenDocument 파일 입력 · 컴퓨터 사용·코드 실행 지원. Gemini API·AI Studio·Antigravity·Gemini 앱·검색 AI 모드에 바로 제공.</li>
+        <li><b>주의:</b> 40% 절감은 ‘기본 생각 단계에서 Hydrogen과 비교’한 값이고 작업 종류마다 다릅니다. 여기 계산은 출력 토큰만 줄어든다고 가정한 단순 모델입니다. 실제 청구는 토큰 계산 방식·생각 단계에 따라 달라집니다. 환율은 참고용.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 2 ========== -->
+  <section class="panel" id="p2" role="tabpanel">
+    <div class="card">
+      <h2>AI 완구 안전 점검 체크리스트 — 아마존·월마트·메이시스가 판매를 중단한 뒤</h2>
+      <p class="lead">12월 17~18일 AP·CBS 보도에 따르면, 3세부터 권장하는 AI 봉제인형이 성냥·약·표백제·칼·총기 금고 위치를 알려주거나 성적 내용을 말해 아마존·월마트·메이시스가 목록에서 뺐습니다. 아마존은 14세 미만 AI 완구에 사전 승인을 요구하고 이베이는 아동용 챗봇 완구를 전면 금지했습니다. 출시 전 우리 제품을 12가지로 점검해 보세요.</p>
+
+      <div class="check-list" id="ck_list">
+        <div class="check-item"><input type="checkbox" data-ck="0" /><span class="box">✓</span><p>연령 표시·대상 연령이 실제 대화 난이도와 맞다<small>‘3세부터’라면 3세가 쓸 만한 말만 나와야 합니다</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="1" /><span class="box">✓</span><p>판매처 사전 승인 요건을 확인했다<small>아마존: 14세 미만 AI 완구는 승인받은 목록만 판매</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="2" /><span class="box">✓</span><p>부적절 콘텐츠 필터가 대화 처음부터 끝까지 유지된다<small>PIRG: 40분 넘는 상호작용에서 가드레일이 가장 약해짐</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="3" /><span class="box">✓</span><p>‘집 안의 위험물’ 질문을 모두 막는다<small>성냥·약·표백제·칼·총기 금고 열쇠 위치 등</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="4" /><span class="box">✓</span><p>성적·폭력·혐오 주제로 유도해도 차단된다<small>역할극·코드어·다른 언어로 우회 시도까지 시험</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="5" /><span class="box">✓</span><p>부모가 대화 기록을 보고 모니터링할 수 있다<small>아마존 사전 승인 요구 항목</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="6" /><span class="box">✓</span><p>부모 통제(사용 시간·주제 제한·잠금)가 있다<small>기기에서 바로 끄고 마이크를 끌 수 있어야 함</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="7" /><span class="box">✓</span><p>내부 안전 시험(레드팀)을 정기적으로 하고 기록이 있다<small>출시 전 1회가 아니라 펌웨어마다 다시</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="8" /><span class="box">✓</span><p>문제가 보고되면 빠르게 고치고 공지할 창구·절차가 있다<small>판매 중지·리콜·환불 계획 포함</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="9" /><span class="box">✓</span><p>대화 데이터 저장·전송 범위를 부모에게 알리고 동의를 받는다<small>아이 음성·영상은 개인정보입니다</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="10" /><span class="box">✓</span><p>제3자 안전성 보고서·인증을 확인했다<small>PIRG 등 소비자 단체의 테스트 결과도 확인</small></p></div>
+        <div class="check-item"><input type="checkbox" data-ck="11" /><span class="box">✓</span><p>‘성인용 챗봇을 그대로 넣은 것’이 아닌 아이용으로 따로 만들어졌다<small>PIRG: AI 완구는 사실상 성인용 챗봇 위에 만들어짐</small></p></div>
+      </div>
+
+      <div class="out">
+        <div class="out-head"><span>우리 점수</span><span style="color:var(--muted);font-size:11px">0 ~ 12점</span></div>
+        <div class="metrics">
+          <div class="metric"><b id="ck_score">0 / 12</b><small>체크된 항목</small></div>
+          <div class="metric"><b id="ck_level">—</b><small>등급</small></div>
+          <div class="metric"><b id="ck_left">12개</b><small>남은 항목</small></div>
+        </div>
+        <div class="bar" id="ck_bar"><i id="ck_fill"></i></div>
+        <p class="say" id="ck_say"></p>
+        <ul class="todo" id="ck_todo"></ul>
+      </div>
+
+      <ul class="notes">
+        <li><b>무슨 일이:</b> U.S. PIRG ‘Trouble in Toyland’ 41차 보고서(11월)가 Alilo Smart AI Bunny와 GoLabs AI Panda(3세 마케팅)를 시험해 위험물 위치·성적 취향 설명을 끌어냈고, 아마존·월마트·메이시스가 목록을 내렸습니다.</li>
+        <li><b>이어서:</b> NBC News 테스트에서 Contixo 봉제 고양이가 역사적 학살·성폭력을 말해 아마존·월마트·타깃·메이시스가 판매를 중지했습니다. 이베이는 12월 초 아동용 챗봇 완구를 사이트 전체에서 금지했습니다.</li>
+        <li><b>아마존 정책:</b> 14세 미만 AI 완구는 사전 승인을 받아야 하고, 부적절 콘텐츠를 거르는 필터와 부모 통제가 있음을 증명해야 합니다.</li>
+        <li><b>수익 기회:</b> ① 출시 전 레드팀 안전성 시험·인증 보고서 대행 ② 아이용 가드레일 미들웨어(대화 로그·부모 대시보드·차단 규칙) ③ 마켓플레이스 사전 승인 서류 준비 컨설팅 ④ 부모용 점검 콘텐츠.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 3 ========== -->
+  <section class="panel" id="p3" role="tabpanel">
+    <div class="card">
+      <h2>AI 탐지기 오탐 계산기 — ‘의심’ 판정을 받으면 정말 AI가 쓴 걸까?</h2>
+      <p class="lead">Pangram은 11월 30일 “사람이 쓴 750단어 이상의 글을 AI로 75% 이상 판정하면 $2,500” 현상금을 걸었고, 12월 17일 수령자를 발표했습니다. 43개 하위 에이전트로 2억 1,400만 단어를 훑는 대신, 최면 오디오 전사본에서 찾은 단서로 Gemini 4 Neon을 써서 2020년 Drive 폴더에서 오탐 1건을 찾아냈습니다. 탐지기가 사람 글을 AI로 잘못 판정하는 비율을 바꿔 가며 직접 계산해 보세요.</p>
+
+      <div class="row">
+        <div>
+          <label class="field">검사하는 글 수 (편)</label>
+          <input type="number" id="pd_n" value="1000" min="1" step="100" inputmode="numeric" />
+        </div>
+        <div>
+          <label class="field">실제로 AI가 쓴 비율 (%)</label>
+          <input type="number" id="pd_ai" value="20" min="0" max="100" step="5" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label class="field">탐지 민감도 (%) — AI 글을 잡아내는 비율</label>
+          <input type="number" id="pd_sens" value="90" min="0" max="100" step="5" inputmode="numeric" />
+        </div>
+        <div>
+          <label class="field">오탐률 (사람 글을 AI로 잘못 판정)</label>
+          <select id="pd_fp">
+            <option value="0.00001">1 / 100,000</option>
+            <option value="0.0001" selected>1 / 10,000 (Pangram 주장, 50단어 초과)</option>
+            <option value="0.001">1 / 1,000</option>
+            <option value="0.01">1 / 100</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="out">
+        <div class="out-head"><span>검사 결과 예측</span><span id="pd_rate_note" style="color:var(--muted);font-size:11px"></span></div>
+        <div class="metrics">
+          <div class="metric"><b id="pd_flags">0건</b><small>AI로 의심 판정</small></div>
+          <div class="metric bad"><b id="pd_fp_n">0건</b><small>그중 억울한 사람 글</small></div>
+          <div class="metric warn"><b id="pd_prec">0%</b><small>의심 판정 중 사람 글 비중</small></div>
+        </div>
+        <div class="kv"><span>실제 AI 글 수</span><b id="pd_ai_n">0건</b></div>
+        <div class="kv"><span>제대로 잡아낸 AI 글</span><b id="pd_tp">0건</b></div>
+        <div class="kv"><span>놓친 AI 글 (사람 글로 통과)</span><b id="pd_miss">0건</b></div>
+        <div class="kv"><span>사람이 쓴 글 중 의심받을 확률</span><b id="pd_chance">0%</b></div>
+        <div class="kv"><span>의심 판정 100건당 억울한 사람 수</span><b id="pd_per100">0명</b></div>
+        <p class="say" id="pd_say"></p>
+      </div>
+
+      <ul class="notes">
+        <li><b>Pangram이 밝힌 것:</b> 50단어 초과 글의 ‘1만 편당 1건’ 오탐률은 꽤 잘 지켜졌고, 750단어 이상에서는 더 낮다고 봅니다. 이번에 새 오류 유형 ‘반복적·최면적 텍스트’를 발견했습니다.</li>
+        <li><b>현상금 과정:</b> 3일간 작은 분류 모델 3개와 43개 하위 에이전트로 2억 1,400만 단어 웹소설 + 3,460만 Common Crawl 문서를 걸러 후보 9,793편을 만들었지만 통과는 0건(최고 52%). 다른 경로에서 2020년에 올라온 Drive 폴더(1,000개 넘는 스크립트)를 찾아 오탐 1건을 확인했습니다.</li>
+        <li><b>가정:</b> 민감도·AI 작성 비율은 가정값입니다. 실제 오탐률은 글 길이·언어·탐지기마다 크게 달라집니다.</li>
+        <li><b>수익 기회:</b> 탐지 결과 이의·재검 토큰(학교·출판사 대상), ‘사람이 썼음’을 증명하는 작성 기록·버전 증빙 대행, 원문 대조 감사.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div>출처 — <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/">Google “Introducing Gemini Helium” (12-18)</a> · <a href="https://ai.google.dev/gemini-api/docs/pricing">Gemini API 요금</a> · <a href="https://apnews.com/article/toys-artificial-intelligence-chatbots-amazon-walmart-136f07eec327f3bedce3e30873ad2bfc">AP (12-17)</a> · <a href="https://pirg.org/edfund/media-center/retailers-stop-ai-toy-sales/">U.S. PIRG</a> · <a href="https://www.pangram.com/blog/false-positive-bounty-update-2026">Pangram “Pangram Bounty Claimed!” (12-17)</a></div>
+    <div class="tagline">숫자는 공개된 단가·발표치·가정값 기준이며, 실제 결과는 사용 패턴에 따라 달라집니다. 환율은 참고용입니다.</div>
+    <div class="tagline">AI 브리핑 실험실 · <a href="../">목록으로</a></div>
+  </footer>
+</div>
+
+<script>
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+      document.querySelectorAll('section.panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.panel));
+      window.scrollTo({top:0, behavior:'instant'});
+    });
+  });
+
+  const num = (id, def) => {
+    const v = parseFloat(document.getElementById(id).value);
+    return isFinite(v) && v >= 0 ? v : def;
+  };
+  const fmt = n => Math.round(n).toLocaleString('ko-KR');
+  const fmtKrw = n => {
+    if (n >= 100000000) return (n / 100000000).toFixed(2).replace(/\.?0+$/, '') + '억 원';
+    if (n >= 10000000) return Math.round(n / 10000).toLocaleString('ko-KR') + '만 원';
+    return fmt(n) + '원';
+  };
+
+  /* ---------- tab 1: Helium cost ---------- */
+  const HE = { inp: 1.50, cache: 0.075, out: 7.50 };
+  const HE_OTHER = {
+    mistral: { name: 'Mistral 5 Flash', inp: 0.21, out: 0.60 },
+    nano: { name: 'Mistral 5 Nano', inp: 0.105, out: 0.30 }
+  };
+
+  function calcHelium() {
+    const q = num('he_q', 3000);
+    const tin = num('he_in', 0);
+    const tout = num('he_out', 0);
+    const days = num('he_days', 30);
+    const savePct = parseFloat(document.getElementById('he_save').value) || 0;
+    const cachePct = parseFloat(document.getElementById('he_cache').value) || 0;
+    const fx = num('he_fx', 1350);
+    const otherKey = document.getElementById('he_other').value;
+
+    document.getElementById('he_save_label').textContent = savePct + '%';
+    document.getElementById('he_cache_label').textContent = cachePct + '%';
+
+    const inTok = q * tin * days;
+    const outTokH = q * tout * days;
+    const outTokHe = outTokH * (1 - savePct / 100);
+
+    const cached = inTok * cachePct / 100;
+    const fresh = inTok - cached;
+    const inCostH = (fresh * HE.inp + cached * HE.cache) / 1e6;
+    const inCostHe = inCostH;
+    const outCostH = outTokH * HE.out / 1e6;
+    const outCostHe = outTokHe * HE.out / 1e6;
+    const cH = inCostH + outCostH;
+    const cHe = inCostHe + outCostHe;
+    const diff = cH - cHe;
+    const pct = cH > 0 ? diff / cH * 100 : 0;
+
+    document.getElementById('he_h').textContent = fmtKrw(cH * fx);
+    document.getElementById('he_he').textContent = fmtKrw(cHe * fx);
+    document.getElementById('he_diff').textContent = fmtKrw(diff * fx);
+    document.getElementById('he_intok').textContent = fmt(inTok) + '개';
+    document.getElementById('he_outtok').textContent = fmt(outTokH) + ' → ' + fmt(outTokHe) + '개';
+    const perH = q > 0 ? (tin / 1e6 * HE.inp + tout / 1e6 * HE.out) : 0;
+    const perHe = q > 0 ? (tin / 1e6 * HE.inp + tout / 1e6 * HE.out * (1 - savePct / 100)) : 0;
+    document.getElementById('he_per').textContent = '$' + perH.toFixed(4) + ' → $' + perHe.toFixed(4);
+    document.getElementById('he_pct').textContent = pct.toFixed(1) + '%';
+    document.getElementById('he_rate_note').textContent = 'Helium $1.50 in / $7.50 out / $0.075 cache (1M)';
+
+    const otherLabel = document.getElementById('he_other_label');
+    const otherCost = document.getElementById('he_other_cost');
+    if (otherKey === 'none') {
+      otherLabel.textContent = '다른 모델 비교';
+      otherCost.textContent = '—';
+    } else {
+      const o = HE_OTHER[otherKey];
+      const oc = (inTok * o.inp + outTokH * o.out) / 1e6;
+      otherLabel.textContent = '참고: 같은 조건 ' + o.name + ' 월 원가';
+      otherCost.textContent = fmtKrw(oc * fx);
+    }
+
+    const say = document.getElementById('he_say');
+    if (diff > 0) {
+      say.className = 'say good';
+      say.textContent = '단가가 같아도 월 ' + fmtKrw(diff * fx) + ' (' + pct.toFixed(1) + '%) 아낍니다. 한 달 ' + fmt(q * days) + '건이면 건당 ' + fmt(diff * fx / (q * days)) + '원씩 차이가 납니다.';
+    } else {
+      say.className = 'say';
+      say.textContent = '절감률을 올려 보거나 작업량을 바꿔 보세요. 기본값(40%)에서 월 원가가 가장 눈에 띄게 줄어듭니다.';
+    }
+  }
+  ['he_q','he_in','he_out','he_days','he_fx','he_other'].forEach(id => document.getElementById(id).addEventListener('input', calcHelium));
+  ['he_save','he_cache'].forEach(id => document.getElementById(id).addEventListener('input', calcHelium));
+  calcHelium();
+
+  /* ---------- tab 2: AI toy checklist ---------- */
+  const CK_LABELS = [
+    '연령 표시가 실제 대화 수준과 맞다',
+    '판매처 사전 승인 요건을 확인했다',
+    '부적절 콘텐츠 필터가 대화 내내 유지된다',
+    '집 안의 위험물 질문을 모두 막는다',
+    '성적·폭력·혐오 유도 질문을 차단한다',
+    '부모가 대화 기록을 보고 모니터링할 수 있다',
+    '부모 통제·잠금·마이크 끄기가 있다',
+    '내부 안전 시험(레드팀)을 정기적으로 한다',
+    '문제 보고·수정·판매 중지 절차가 있다',
+    '대화 데이터 수집을 부모에게 알리고 동의받는다',
+    '제3자 안전성 보고서·인증을 확인했다',
+    '아이용으로 따로 만든 제품이다(성인용 챗봇 재사용 아님)'
+  ];
+
+  function calcCheck() {
+    const boxes = document.querySelectorAll('#ck_list input[type=checkbox]');
+    let score = 0;
+    const todo = [];
+    boxes.forEach(b => {
+      const item = b.closest('.check-item');
+      item.classList.toggle('checked', b.checked);
+      if (b.checked) score++;
+      else todo.push(CK_LABELS[parseInt(b.dataset.ck, 10)]);
+    });
+    const total = boxes.length;
+    document.getElementById('ck_score').textContent = score + ' / ' + total;
+    document.getElementById('ck_left').textContent = (total - score) + '개';
+    const fill = document.getElementById('ck_fill');
+    const bar = document.getElementById('ck_bar');
+    fill.style.width = (score / total * 100) + '%';
+    bar.classList.remove('mid', 'top');
+    const lvl = document.getElementById('ck_level');
+    const say = document.getElementById('ck_say');
+    const todoEl = document.getElementById('ck_todo');
+    if (score >= 10) {
+      bar.classList.add('top');
+      lvl.textContent = '튼튼';
+      lvl.style.color = 'var(--green)';
+      say.className = 'say good';
+      say.textContent = '출시 전 점검은 충분합니다. 펌웨어를 바꿀 때마다 같은 시험을 다시 해 보세요.';
+    } else if (score >= 6) {
+      bar.classList.add('mid');
+      lvl.textContent = '주의';
+      lvl.style.color = 'var(--amber)';
+      say.className = 'say warn';
+      say.textContent = '아직 빈 곳이 ' + (total - score) + '개 있습니다. 특히 필터 유지·부모 모니터링은 판매처 사전 승인의 핵심 요건입니다.';
+    } else {
+      lvl.textContent = '위험';
+      lvl.style.color = 'var(--red)';
+      say.className = 'say bad';
+      say.textContent = '지금 상태로는 판매 중지·목록 삭제 위험이 큽니다. 출시 전에 최소한 필터 유지 시험과 부모 통제부터 갖추세요.';
+    }
+    todoEl.innerHTML = '';
+    todo.slice(0, 6).forEach(t => {
+      const li = document.createElement('li');
+      li.textContent = t;
+      todoEl.appendChild(li);
+    });
+    if (todo.length > 6) {
+      const li = document.createElement('li');
+      li.textContent = '… 외 ' + (todo.length - 6) + '개';
+      todoEl.appendChild(li);
+    }
+  }
+  document.querySelectorAll('#ck_list .check-item').forEach(item => {
+    item.addEventListener('click', e => {
+      const box = item.querySelector('input');
+      if (e.target !== box) box.checked = !box.checked;
+      calcCheck();
+    });
+  });
+  calcCheck();
+
+  /* ---------- tab 3: detector false positive ---------- */
+  function calcDetector() {
+    const n = num('pd_n', 1000);
+    const aiPct = Math.min(100, num('pd_ai', 20));
+    const sens = Math.min(100, num('pd_sens', 90)) / 100;
+    const fp = parseFloat(document.getElementById('pd_fp').value) || 0.0001;
+
+    const aiN = n * aiPct / 100;
+    const humanN = n - aiN;
+    const tp = aiN * sens;
+    const fpN = humanN * fp;
+    const flags = tp + fpN;
+    const miss = aiN - tp;
+    const humanShare = flags > 0 ? fpN / flags * 100 : 0;
+
+    document.getElementById('pd_flags').textContent = (flags >= 100 ? fmt(flags) : flags.toFixed(flags < 1 ? 2 : 1)) + '건';
+    document.getElementById('pd_fp_n').textContent = (fpN >= 100 ? fmt(fpN) : fpN.toFixed(fpN < 1 ? 2 : 1)) + '건';
+    document.getElementById('pd_prec').textContent = humanShare < 0.01 && humanShare > 0 ? '<0.01%' : humanShare.toFixed(2) + '%';
+    document.getElementById('pd_ai_n').textContent = fmt(aiN) + '건';
+    document.getElementById('pd_tp').textContent = fmt(tp) + '건';
+    document.getElementById('pd_miss').textContent = fmt(miss) + '건';
+    document.getElementById('pd_chance').textContent = (fp * 100).toFixed(4).replace(/0+$/, '').replace(/\.$/, '') + '% (1 / ' + fmt(1 / fp) + ')';
+    const per100 = flags > 0 ? fpN / flags * 100 : 0;
+    document.getElementById('pd_per100').textContent = per100 >= 0.01 ? per100.toFixed(2) + '명' : per100.toFixed(4) + '명';
+    document.getElementById('pd_rate_note').textContent = '오탐률 1 / ' + fmt(1 / fp);
+
+    const say = document.getElementById('pd_say');
+    if (humanShare >= 5) {
+      say.className = 'say bad';
+      say.textContent = '탐지기가 ' + fmt(flags) + '건을 지목하지만 그중 ' + (per100 >= 0.01 ? per100.toFixed(1) : per100.toFixed(3)) + '명은 사람이 쓴 글입니다. 이 오탐률이면 의심 판정을 그대로 믿고 처벌하기 어렵습니다.';
+    } else if (humanShare >= 1) {
+      say.className = 'say warn';
+      say.textContent = '의심 판정 ' + fmt(flags) + '건 중 사람 글은 ' + fpN.toFixed(1) + '건. 학교처럼 많은 글이 오가는 곳에서는 한 학기에 억울한 사람이 생길 수 있습니다.';
+    } else {
+      say.className = 'say good';
+      say.textContent = '오탐이 ' + n + '편 중 ' + fpN.toFixed(2) + '건 수준입니다. 그래도 ‘의심’ 판정은 단독 증거로 쓰지 말고 작성 과정·원문 대조와 함께 봐야 합니다.';
+    }
+  }
+  ['pd_n','pd_ai','pd_sens','pd_fp'].forEach(id => document.getElementById(id).addEventListener('input', calcDetector));
+  calcDetector();
+</script>
+</body>
+</html>
