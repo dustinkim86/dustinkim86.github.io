@@ -147,18 +147,18 @@
         </div>
       </div>
 
+      <label class="field">로컬 장비 (Meta 공개 속도)</label>
+      <select id="gl_speed">
+        <option value="12900|258" selected>RTX 5090 NVFP4 — 출력 258 tok/s</option>
+        <option value="1400|50">Apple M5 Max — 출력 ~50 tok/s</option>
+      </select>
+
       <div class="row">
-        <div>
-          <label class="field">로컬 장비 (Meta 공개 속도)</label>
-          <select id="gl_speed">
-            <option value="12900|258" selected>RTX 5090 NVFP4 (입력 12.9K · 출력 258 tok/s)</option>
-            <option value="1400|50">Apple M5 Max (입력 ~1.4K · 출력 ~50 tok/s)</option>
-          </select>
-        </div>
         <div>
           <label class="field">환율 (참고용)</label>
           <input type="number" id="gl_fx" value="1350" min="1" step="10" inputmode="numeric" />
         </div>
+        <div></div>
       </div>
 
       <div class="out">
