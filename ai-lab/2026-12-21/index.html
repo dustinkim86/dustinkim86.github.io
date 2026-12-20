@@ -43,7 +43,7 @@
   .out-head span{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
   .metrics{display:flex;gap:8px;margin-top:2px;flex-wrap:wrap}
   .metric{flex:1 1 28%;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px;text-align:center}
-  .metric b{display:block;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums}
+  .metric b{display:block;font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}
   .metric small{font-size:10.5px;color:var(--muted);line-height:1.35;display:block;margin-top:2px}
   .metric.good b{color:var(--green)} .metric.bad b{color:var(--red)} .metric.warn b{color:var(--amber)}
   .say{font-size:13px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(96,165,250,.10);border:1px solid rgba(96,165,250,.3);color:#dbeafe}
@@ -111,7 +111,7 @@
       <div class="row">
         <div>
           <label class="field">하루 과제 수</label>
-          <input type="number" id="rt_q" value="300" min="1" step="50" inputmode="numeric" />
+          <input type="number" id="rt_q" value="100" min="1" step="50" inputmode="numeric" />
         </div>
         <div>
           <label class="field">한 달 일수</label>
@@ -132,8 +132,8 @@
 
       <label class="field">비교 시나리오 (Claude가 같은 과제에 쓰는 비용 배수, GPT = 1)</label>
       <select id="rt_preset">
-        <option value="4.3" selected>Fable 5.2 vs GPT-6.3 Astra — 4.3× (같은 단가, 원문 차트)</option>
-        <option value="1.613">Sonnet 5.5 (high) vs GPT-6.2 Sol (max) — Sol이 38% 저렴</option>
+        <option value="4.3" selected>Fable 5.2 vs GPT-6.3 Astra — 4.3×</option>
+        <option value="1.613">Sonnet 5.5(high) vs Sol(max) — 38% 저렴</option>
         <option value="custom">직접 입력</option>
       </select>
 
@@ -168,8 +168,8 @@
         </div>
         <div class="metrics" style="margin-top:8px">
           <div class="metric"><b id="rt_year">—</b><small>1년 차이</small></div>
-          <div class="metric"><b id="rt_gpttok">—</b><small>GPT 월 토큰</small></div>
-          <div class="metric"><b id="rt_ctok">—</b><small>Claude 월 토큰</small></div>
+          <div class="metric"><b id="rt_gpttok">—</b><small>GPT 토큰/월</small></div>
+          <div class="metric"><b id="rt_ctok">—</b><small>Claude 토큰/월</small></div>
         </div>
         <p class="say" id="rt_say"></p>
       </div>
@@ -193,13 +193,13 @@
 
       <label class="field">허용할 활동 (HSBC 차단 목록 그대로)</label>
       <div class="check-list" id="ag_acts">
-        <label class="check-item"><input type="checkbox" value="결제" /><span class="box">✓</span><p>결제 (payments)<small>내 카드·계좌로 물건값 지불</small></p></label>
-        <label class="check-item"><input type="checkbox" value="예치·보관" /><span class="box">✓</span><p>예치금·보관 (custody)<small>내 자산을 맡기거나 옮기기</small></p></label>
-        <label class="check-item"><input type="checkbox" value="계약 실행" /><span class="box">✓</span><p>계약 실행<small>내 이름으로 계약서에 서명·체결</small></p></label>
-        <label class="check-item"><input type="checkbox" value="무제한 자금 이체" /><span class="box">✓</span><p>무제한 자금 이체<small>한도 없이 송금</small></p></label>
-        <label class="check-item"><input type="checkbox" value="보안 설정 변경" /><span class="box">✓</span><p>보안 설정 변경<small>비밀번호·2단계 인증 바꾸기</small></p></label>
-        <label class="check-item"><input type="checkbox" value="개인정보 변경" /><span class="box">✓</span><p>개인정보 변경<small>주소·연락처 수정</small></p></label>
-        <label class="check-item"><input type="checkbox" value="권한 위임" /><span class="box">✓</span><p>권한 위임 (delegated authority)<small>다른 사람·에이전트에게 내 권한 넘기기</small></p></label>
+        <div class="check-item"><input type="checkbox" value="결제" /><span class="box">✓</span><p>결제 (payments)<small>내 카드·계좌로 물건값 지불</small></p></div>
+        <div class="check-item"><input type="checkbox" value="예치·보관" /><span class="box">✓</span><p>예치금·보관 (custody)<small>내 자산을 맡기거나 옮기기</small></p></div>
+        <div class="check-item"><input type="checkbox" value="계약 실행" /><span class="box">✓</span><p>계약 실행<small>내 이름으로 계약서에 서명·체결</small></p></div>
+        <div class="check-item"><input type="checkbox" value="무제한 자금 이체" /><span class="box">✓</span><p>무제한 자금 이체<small>한도 없이 송금</small></p></div>
+        <div class="check-item"><input type="checkbox" value="보안 설정 변경" /><span class="box">✓</span><p>보안 설정 변경<small>비밀번호·2단계 인증 바꾸기</small></p></div>
+        <div class="check-item"><input type="checkbox" value="개인정보 변경" /><span class="box">✓</span><p>개인정보 변경<small>주소·연락처 수정</small></p></div>
+        <div class="check-item"><input type="checkbox" value="권한 위임" /><span class="box">✓</span><p>권한 위임 (delegated authority)<small>다른 사람·에이전트에게 내 권한 넘기기</small></p></div>
       </div>
 
       <div class="row">
@@ -215,10 +215,10 @@
 
       <label class="field">은행이 요구하는 조건 (체크해서 4/4를 채워 보세요)</label>
       <div class="check-list" id="ag_cond">
-        <label class="check-item"><input type="checkbox" /><span class="box">✓</span><p>① 신원 — 에이전트가 무엇이고 누가 운영하며 고객을 위해 일하는지, 고객이 허용했는지 확인<small>“권한에는 신원, 행동에는 책임”</small></p></label>
-        <label class="check-item"><input type="checkbox" /><span class="box">✓</span><p>② 위임 범위 — 허용 활동·대상 계좌·한도·만료일을 명시하고 고객이 바꿀 수 있게<small>위의 ‘월 한도’와 ‘만료일’을 문서에 고정</small></p></label>
-        <label class="check-item"><input type="checkbox" /><span class="box">✓</span><p>③ 금지 — 무제한 권한과 고객 사칭 금지<small>‘무제한 자금 이체’를 꺼야 함</small></p></label>
-        <label class="check-item"><input type="checkbox" /><span class="box">✓</span><p>④ 공통 표준 — 신원·위임 권한·동의·보안·책임에 대한 국경 넘는 표준 합의<small>아직 은행·규제기관·테크 기업이 만드는 중</small></p></label>
+        <div class="check-item"><input type="checkbox" /><span class="box">✓</span><p>① 신원 — 에이전트가 무엇이고 누가 운영하며 고객을 위해 일하는지, 고객이 허용했는지 확인<small>“권한에는 신원, 행동에는 책임”</small></p></div>
+        <div class="check-item"><input type="checkbox" /><span class="box">✓</span><p>② 위임 범위 — 허용 활동·대상 계좌·한도·만료일을 명시하고 고객이 바꿀 수 있게<small>위의 ‘월 한도’와 ‘만료일’을 문서에 고정</small></p></div>
+        <div class="check-item"><input type="checkbox" /><span class="box">✓</span><p>③ 금지 — 무제한 권한과 고객 사칭 금지<small>‘무제한 자금 이체’를 꺼야 함</small></p></div>
+        <div class="check-item"><input type="checkbox" /><span class="box">✓</span><p>④ 공통 표준 — 신원·위임 권한·동의·보안·책임에 대한 국경 넘는 표준 합의<small>아직 은행·규제기관·테크 기업이 만드는 중</small></p></div>
       </div>
 
       <div class="out">
@@ -337,7 +337,7 @@
 
   /* ---------- tab 1: cost per task ---------- */
   function calcRate() {
-    const q = num('rt_q', 300);
+    const q = num('rt_q', 100);
     const days = num('rt_days', 30);
     const tin = num('rt_in', 0);
     const tout = num('rt_out', 0);
@@ -435,9 +435,9 @@
       '<div><b>조건 충족:</b> ' + conds + '/4 · HSBC 기준 판정: <b style="color:var(--red)">제3자 에이전트 차단</b></div>';
   }
   document.querySelectorAll('#ag_acts .check-item, #ag_cond .check-item').forEach(item => {
-    item.addEventListener('click', e => {
+    item.addEventListener('click', () => {
       const box = item.querySelector('input');
-      if (e.target !== box) box.checked = !box.checked;
+      box.checked = !box.checked;
       calcAgent();
     });
   });
