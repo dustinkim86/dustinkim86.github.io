@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>과제당 AI 원가 · AI 에이전트 위임서 · 구독 로열티 선물 — AI 실험실 2026-12-21</title>
+<meta name="description" content="Claude vs GPT 과제당 원가 계산기, HSBC가 요구하는 AI 에이전트 위임서 만들기, 구독 해지 방지 로열티 선물 계산기 — 2026-12-21 AI 브리핑 실험실." />
+<style>
+  :root{
+    --bg:#0f1117; --card:#181b24; --card2:#1f2330; --border:#272b38;
+    --text:#f3f4f6; --muted:#9ca3af; --accent:#60a5fa; --green:#34d399;
+    --amber:#fbbf24; --red:#f87171; --violet:#a78bfa; --pink:#f472b6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.55;
+    padding:20px 14px calc(28px + env(safe-area-inset-bottom));word-break:keep-all;
+  }
+  .container{max-width:560px;margin:0 auto}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(96,165,250,.15);color:var(--accent);margin-bottom:8px}
+  h1{font-size:22px;margin:0 0 6px;letter-spacing:-.02em;line-height:1.3}
+  .subtitle{color:var(--muted);font-size:13.5px;margin:0}
+  nav.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin:16px 0;position:sticky;top:6px;z-index:5}
+  nav.tabs button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:9px 3px;border-radius:9px;cursor:pointer;font-family:inherit;line-height:1.3}
+  nav.tabs button[aria-selected="true"]{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+  section.panel{display:none}
+  section.panel.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:14.5px;margin:0 0 4px;letter-spacing:-.01em}
+  .card p.lead{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  label.field{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px;font-weight:600}
+  input[type=number],select,input[type=text]{
+    width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);
+    border-radius:10px;padding:10px 11px;font-size:14px;font-family:inherit;appearance:none;
+  }
+  input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+  .row{display:flex;gap:8px}
+  .row>div{flex:1;min-width:0}
+  .out{background:#12151d;border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .out-head span{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+  .metrics{display:flex;gap:8px;margin-top:2px;flex-wrap:wrap}
+  .metric{flex:1 1 28%;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px;text-align:center}
+  .metric b{display:block;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums}
+  .metric small{font-size:10.5px;color:var(--muted);line-height:1.35;display:block;margin-top:2px}
+  .metric.good b{color:var(--green)} .metric.bad b{color:var(--red)} .metric.warn b{color:var(--amber)}
+  .say{font-size:13px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(96,165,250,.10);border:1px solid rgba(96,165,250,.3);color:#dbeafe}
+  .say.good{background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.3);color:#d1fae5}
+  .say.bad{background:rgba(248,113,113,.10);border-color:rgba(248,113,113,.3);color:#fee2e2}
+  .say.warn{background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.3);color:#fef3c7}
+  ul.notes{margin:10px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted)}
+  ul.notes li{margin-bottom:5px}
+  ul.notes b{color:var(--text);font-weight:600}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px solid #1e2230}
+  .kv:last-child{border-bottom:0}
+  .kv span{color:var(--muted)}
+  .kv b{font-variant-numeric:tabular-nums;text-align:right}
+  .check-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .check-item{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:10px 11px;cursor:pointer}
+  .check-item input{position:absolute;opacity:0;pointer-events:none}
+  .check-item .box{width:20px;height:20px;flex:0 0 20px;border-radius:6px;border:1.5px solid #3b4253;background:#151925;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;margin-top:1px}
+  .check-item.checked{border-color:rgba(52,211,153,.45)}
+  .check-item.checked .box{background:rgba(52,211,153,.25);border-color:var(--green);color:#a7f3d0}
+  .check-item p{margin:0;font-size:12.5px}
+  .check-item p small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  .bar{height:10px;border-radius:999px;background:#1b1f2b;border:1px solid var(--border);overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;width:0%;background:var(--red);transition:width .2s ease, background .2s ease}
+  .bar.mid>i{background:var(--amber)}
+  .bar.top>i{background:var(--green)}
+  .todo{margin:8px 0 0;padding-left:16px;font-size:12.5px;color:#fee2e2}
+  .todo li{margin-bottom:4px}
+  .doc{background:#12151d;border:1px dashed #3b4253;border-radius:11px;padding:12px;margin-top:12px;font-size:12.5px;line-height:1.7}
+  .doc b{color:var(--text)}
+  .doc .doc-title{font-size:11px;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:6px}
+  .mascots{display:flex;justify-content:center;gap:18px;margin:6px 0 10px}
+  .mascot{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f8fafc,#cbd5e1);position:relative;box-shadow:0 0 16px rgba(148,163,184,.35)}
+  .mascot::before,.mascot::after{content:"";position:absolute;top:44%;width:5px;height:2px;background:#64748b;border-radius:2px}
+  .mascot::before{left:8px}.mascot::after{right:8px}
+  .modal-prev{background:linear-gradient(180deg,#1e2540,#141826);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:12px;text-align:center}
+  .modal-prev .mt{font-size:14px;font-weight:700;margin:2px 0 4px}
+  .modal-prev .ms{font-size:11.5px;color:var(--muted);margin:0 0 10px;line-height:1.5}
+  .modal-prev .btn{display:block;background:#f3f4f6;color:#111827;border-radius:999px;padding:8px 10px;font-size:12px;font-weight:700;margin:0 0 6px}
+  .modal-prev .cancel{font-size:11.5px;color:var(--muted)}
+  footer{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.7}
+  footer a{color:var(--accent);text-decoration:none;word-break:break-all}
+  .tagline{font-size:11.5px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">AI 실험실 · 2026-12-21 (월)</span>
+    <h1>과제당 AI 원가, 은행이 믿는 AI 위임서, 해지 직전에 주는 선물</h1>
+    <p class="subtitle">오늘 브리핑의 세 소식을 계산기와 작성기로 만져보는 3개 탭입니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-panel="p1">① 과제당 원가</button>
+    <button role="tab" aria-selected="false" data-panel="p2">② 위임 권한서</button>
+    <button role="tab" aria-selected="false" data-panel="p3">③ 로열티 선물</button>
+  </nav>
+
+  <!-- ========== TAB 1 ========== -->
+  <section class="panel active" id="p1" role="tabpanel">
+    <div class="card">
+      <h2>‘Claude API 요금 내지 마라’ — 단가표가 아니라 과제당 원가로 비교</h2>
+      <p class="lead">12월 15일 lukasschwab.me가 Artificial Analysis 지수를 원형 차트로 다시 그려 비교했습니다. Fable 5.2와 GPT-6.3 Astra는 입력 8달러·출력 40달러로 <b style="color:var(--text)">토큰 단가가 같은데도</b>, 같은 과제 1건을 끝내는 데 Claude가 훨씬 많은 토큰을 써서 과제당 원가가 4.3배였습니다. 같은 단가로 내 업무 과제를 넣었을 때 월 청구서가 얼마 차이 나는지 계산해 보세요.</p>
+
+      <div class="row">
+        <div>
+          <label class="field">하루 과제 수</label>
+          <input type="number" id="rt_q" value="300" min="1" step="50" inputmode="numeric" />
+        </div>
+        <div>
+          <label class="field">한 달 일수</label>
+          <input type="number" id="rt_days" value="30" min="1" step="1" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label class="field">과제당 입력 토큰 (GPT 기준)</label>
+          <input type="number" id="rt_in" value="30000" min="0" step="1000" inputmode="numeric" />
+        </div>
+        <div>
+          <label class="field">과제당 출력 토큰 (GPT 기준)</label>
+          <input type="number" id="rt_out" value="5000" min="0" step="500" inputmode="numeric" />
+        </div>
+      </div>
+
+      <label class="field">비교 시나리오 (Claude가 같은 과제에 쓰는 비용 배수, GPT = 1)</label>
+      <select id="rt_preset">
+        <option value="4.3" selected>Fable 5.2 vs GPT-6.3 Astra — 4.3× (같은 단가, 원문 차트)</option>
+        <option value="1.613">Sonnet 5.5 (high) vs GPT-6.2 Sol (max) — Sol이 38% 저렴</option>
+        <option value="custom">직접 입력</option>
+      </select>
+
+      <div class="row">
+        <div>
+          <label class="field">배수 (Claude ÷ GPT)</label>
+          <input type="number" id="rt_mult" value="4.3" min="0" step="0.1" inputmode="decimal" />
+        </div>
+        <div>
+          <label class="field">환율 (원/$)</label>
+          <input type="number" id="rt_fx" value="1350" min="1" step="10" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label class="field">입력 단가 ($/100만 토큰)</label>
+          <input type="number" id="rt_pin" value="8" min="0" step="0.5" inputmode="decimal" />
+        </div>
+        <div>
+          <label class="field">출력 단가 ($/100만 토큰)</label>
+          <input type="number" id="rt_pout" value="40" min="0" step="0.5" inputmode="decimal" />
+        </div>
+      </div>
+
+      <div class="out">
+        <div class="out-head"><span>월 청구서 비교</span><span id="rt_note"></span></div>
+        <div class="metrics">
+          <div class="metric"><b id="rt_gpt">—</b><small>GPT 월 원가</small></div>
+          <div class="metric bad"><b id="rt_claude">—</b><small>Claude 월 원가</small></div>
+          <div class="metric warn"><b id="rt_diff">—</b><small>월 차이</small></div>
+        </div>
+        <div class="metrics" style="margin-top:8px">
+          <div class="metric"><b id="rt_year">—</b><small>1년 차이</small></div>
+          <div class="metric"><b id="rt_gpttok">—</b><small>GPT 월 토큰</small></div>
+          <div class="metric"><b id="rt_ctok">—</b><small>Claude 월 토큰</small></div>
+        </div>
+        <p class="say" id="rt_say"></p>
+      </div>
+
+      <ul class="notes">
+        <li><b>계산 방식:</b> GPT 월 원가 = 하루 과제 수 × 일수 × (입력 토큰×입력 단가 + 출력 토큰×출력 단가) ÷ 100만. Claude 월 원가 = GPT 월 원가 × 배수. 토큰 단가가 같다는 전제(원문: 둘 다 입력 8달러·출력 40달러)에서 배수를 토큰 소모 차이로 환산했습니다.</li>
+        <li><b>원문의 다른 포인트:</b> Anthropic 모델 중 비용·지능 최적선(파레토) 위에 있는 건 Fable 5.2 하나뿐이고, 그마저 Astra보다 +0.74점 차이에 가격은 4.3배. 과제 예산 0.25~25달러 구간에선 OpenAI 모델이 점수당 가성비 최고.</li>
+        <li><b>한계:</b> 벤치마크 지수 선택에 따라 결론이 달라질 수 있음(Vals 지수는 Claude를 더 높게 평가) · 모델 단가가 보조금일 가능성 · 구독 플랜은 별개(저자는 구독이 손실 리드 상품일 수 있다고 추정).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 2 ========== -->
+  <section class="panel" id="p2" role="tabpanel">
+    <div class="card">
+      <h2>HSBC가 요구하는 ‘AI 에이전트 위임 권한서’ 만들어 보기</h2>
+      <p class="lead">HSBC는 12월 16일 공지에서 제3자 AI 에이전트의 계좌 접근·거래를 허용하지 않는다고 밝혔습니다. 결제·예치·보관·계약 실행·무제한 자금 이체·보안 설정 변경·개인정보 변경·권한 위임이 모두 차단 대상입니다. 반면 노르딕 증권사 Nordnet은 12월 17일부터 Claude·ChatGPT·Google AI를 계좌에 연결하는 베타를 시작했습니다. 아래에서 내가 허용하려는 권한을 고르고, 은행이 요구하는 4가지 조건을 채워 위임서를 만들어 보세요.</p>
+
+      <label class="field">에이전트 이름</label>
+      <input type="text" id="ag_name" value="내 AI 비서" maxlength="30" />
+
+      <label class="field">허용할 활동 (HSBC 차단 목록 그대로)</label>
+      <div class="check-list" id="ag_acts">
+        <label class="check-item"><input type="checkbox" value="결제" /><span class="box">✓</span><p>결제 (payments)<small>내 카드·계좌로 물건값 지불</small></p></label>
+        <label class="check-item"><input type="checkbox" value="예치·보관" /><span class="box">✓</span><p>예치금·보관 (custody)<small>내 자산을 맡기거나 옮기기</small></p></label>
+        <label class="check-item"><input type="checkbox" value="계약 실행" /><span class="box">✓</span><p>계약 실행<small>내 이름으로 계약서에 서명·체결</small></p></label>
+        <label class="check-item"><input type="checkbox" value="무제한 자금 이체" /><span class="box">✓</span><p>무제한 자금 이체<small>한도 없이 송금</small></p></label>
+        <label class="check-item"><input type="checkbox" value="보안 설정 변경" /><span class="box">✓</span><p>보안 설정 변경<small>비밀번호·2단계 인증 바꾸기</small></p></label>
+        <label class="check-item"><input type="checkbox" value="개인정보 변경" /><span class="box">✓</span><p>개인정보 변경<small>주소·연락처 수정</small></p></label>
+        <label class="check-item"><input type="checkbox" value="권한 위임" /><span class="box">✓</span><p>권한 위임 (delegated authority)<small>다른 사람·에이전트에게 내 권한 넘기기</small></p></label>
+      </div>
+
+      <div class="row">
+        <div>
+          <label class="field">월 한도 (만 원)</label>
+          <input type="number" id="ag_cap" value="50" min="0" step="10" inputmode="numeric" />
+        </div>
+        <div>
+          <label class="field">만료일</label>
+          <input type="text" id="ag_exp" value="2027-01-31" maxlength="10" />
+        </div>
+      </div>
+
+      <label class="field">은행이 요구하는 조건 (체크해서 4/4를 채워 보세요)</label>
+      <div class="check-list" id="ag_cond">
+        <label class="check-item"><input type="checkbox" /><span class="box">✓</span><p>① 신원 — 에이전트가 무엇이고 누가 운영하며 고객을 위해 일하는지, 고객이 허용했는지 확인<small>“권한에는 신원, 행동에는 책임”</small></p></label>
+        <label class="check-item"><input type="checkbox" /><span class="box">✓</span><p>② 위임 범위 — 허용 활동·대상 계좌·한도·만료일을 명시하고 고객이 바꿀 수 있게<small>위의 ‘월 한도’와 ‘만료일’을 문서에 고정</small></p></label>
+        <label class="check-item"><input type="checkbox" /><span class="box">✓</span><p>③ 금지 — 무제한 권한과 고객 사칭 금지<small>‘무제한 자금 이체’를 꺼야 함</small></p></label>
+        <label class="check-item"><input type="checkbox" /><span class="box">✓</span><p>④ 공통 표준 — 신원·위임 권한·동의·보안·책임에 대한 국경 넘는 표준 합의<small>아직 은행·규제기관·테크 기업이 만드는 중</small></p></label>
+      </div>
+
+      <div class="out">
+        <div class="out-head"><span>판정</span><span id="ag_count"></span></div>
+        <div class="bar" id="ag_bar"><i></i></div>
+        <p class="say" id="ag_say"></p>
+        <div class="doc" id="ag_doc"></div>
+        <div class="kv" style="margin-top:10px"><span>HSBC (영국·약 4,100만 고객)</span><b style="color:var(--red)">제3자 AI 에이전트 전면 차단</b></div>
+        <div class="kv"><span>Nordnet (노르딕 증권사, 12-17)</span><b style="color:var(--green)">계좌 연결 베타 · 자율 거래 선택</b></div>
+        <div class="kv"><span>LHV (에스토니아 은행)</span><b style="color:var(--blue)">결제 ‘준비’만, 고객이 건별 서명</b></div>
+      </div>
+
+      <ul class="notes">
+        <li><b>HSBC가 차단하는 것:</b> 결제 · 예치금·보관 · 계약 실행 · 무제한 자금 이체 · 보안 설정 변경 · 개인정보 변경 · 권한 위임. 고객에게 비밀번호·일회용 코드·Secure Key 코드를 제3자 AI 에이전트나 개발사에 알려 주지 말라고 경고합니다.</li>
+        <li><b>주의:</b> 이 문서는 HSBC 공지와 최고 AI 책임자(David Rice)의 원칙을 바탕으로 만든 학습용 예시이며 실제 은행 제출용 서식이 아닙니다. 은행별 정책이 다르고(영국 FCA는 11-24 소비자 지침에서 “은행에 먼저 확인하라”고 안내), 표준은 아직 만들어지는 중입니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 3 ========== -->
+  <section class="panel" id="p3" role="tabpanel">
+    <div class="card">
+      <h2>OpenAI ‘Persimmon’ — 해지 직전에 ‘곧 선물이 와요’로 붙잡으면 남는 돈</h2>
+      <p class="lead">TestingCatalog가 12월 21일 07:25(KST)에 포착한 개발 중 화면입니다. ChatGPT Plus·Pro 구독자가 마일스톤에 도달하면 보너스 크레딧을 주고, 해지 화면에서는 “Your first Plus gift is almost here … Each milestone brings an even bigger gift”라며 ‘계속하기’와 ‘해지’를 놓고 고르게 합니다. 해지하면 안 쓴 보너스 크레딧과 앞으로의 선물을 잃는다고 안내합니다. 구독 서비스에 이 장치를 붙였을 때의 손익을 계산해 보세요.</p>
+
+      <div class="row">
+        <div>
+          <label class="field">월 구독료 ($)</label>
+          <input type="number" id="ps_price" value="20" min="0" step="1" inputmode="decimal" />
+        </div>
+        <div>
+          <label class="field">환율 (원/$)</label>
+          <input type="number" id="ps_fx" value="1350" min="1" step="10" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label class="field">한 달 해지 시도 고객 수</label>
+          <input type="number" id="ps_try" value="100" min="0" step="10" inputmode="numeric" />
+        </div>
+        <div>
+          <label class="field">유지 고객 1명당 선물 원가 ($)</label>
+          <input type="number" id="ps_gift" value="3" min="0" step="0.5" inputmode="decimal" />
+        </div>
+      </div>
+
+      <label class="field">선물을 보고 ‘계속하기’를 누르는 비율 — <span id="ps_rate_label">15%</span></label>
+      <input type="range" id="ps_rate" min="0" max="60" step="1" value="15" />
+
+      <div class="out">
+        <div class="out-head"><span>한 달 효과 (1개월 추가 유지 가정)</span><span id="ps_note"></span></div>
+        <div class="metrics">
+          <div class="metric good"><b id="ps_kept">—</b><small>유지된 고객</small></div>
+          <div class="metric"><b id="ps_rev">—</b><small>지킨 월 매출</small></div>
+          <div class="metric bad"><b id="ps_cost">—</b><small>선물 원가</small></div>
+        </div>
+        <div class="metrics" style="margin-top:8px">
+          <div class="metric good"><b id="ps_net">—</b><small>순이익</small></div>
+          <div class="metric"><b id="ps_per">—</b><small>해지 1명당 순효과</small></div>
+          <div class="metric"><b id="ps_before">—</b><small>선물 없을 때 매출</small></div>
+        </div>
+        <p class="say" id="ps_say"></p>
+      </div>
+
+      <div class="modal-prev">
+        <div class="mascots"><span class="mascot"></span><span class="mascot"></span><span class="mascot"></span></div>
+        <div class="mt">Your first Plus gift is almost here</div>
+        <p class="ms">Your Plus plan has a special surprise next week.<br />Each milestone brings an even bigger gift.</p>
+        <span class="btn">Continue with Plus</span>
+        <span class="cancel">Continue to cancel</span>
+      </div>
+
+      <ul class="notes">
+        <li><b>화면에서 확인된 규칙:</b> 마일스톤 상태는 scheduled · pending · earned · 갱신 대기로 나뉘고, 잠금이 풀리면 애니메이션 보상 카드로 금액이 공개됩니다. 보상은 보너스 크레딧과 ‘유료 갱신’ 관련 보너스 크레딧이며, 금액·날짜·자격·만료 조건은 서버가 정합니다. 해지 시 안 쓴 보너스 크레딧과 미래 선물은 사라지고, 직접 구매한 크레딧은 남습니다.</li>
+        <li><b>계산 방식:</b> 유지 고객 = 해지 시도 × 유지 비율. 지킨 월 매출 = 유지 고객 × 월 구독료. 선물 원가 = 유지 고객 × 1인당 선물 원가. 순이익 = 지킨 월 매출 − 선물 원가. 보너스 크레딧의 실제 원가는 현금 할인이 아니라 추가 사용량의 토큰값에 가깝지만, 여기서는 입력한 금액을 가정값으로 씁니다.</li>
+        <li><b>한계:</b> 정식 발표가 아닌 개발 중 화면이고 A/B 테스트나 미출시로 끝날 수 있음 · 보상 금액·지급 시점·대상 국가 미확정 · 화면에 뜬 날짜(Week 2·Jan 19·Feb 18)는 예시값 · ‘계속하기’ 이후에도 다음 달 해지할 수 있으므로 1개월 유지 효과로만 계산했습니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div><b style="color:var(--text)">오늘의 출처</b></div>
+    <div>· <a href="https://lukasschwab.me/blog/gen/dont-pay-claude-api-rates.html" target="_blank" rel="noopener">Don’t Pay Claude API Rates — lukasschwab.me</a> · <a href="https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index" target="_blank" rel="noopener">Artificial Analysis Intelligence Index</a></div>
+    <div>· <a href="https://www.hsbc.com/news-and-views/news/media-releases/2026/keep-your-online-banking-safe-do-not-share-login-details-with-third-party-agents" target="_blank" rel="noopener">HSBC 공지 — Keep your online banking safe</a> · <a href="https://i10x.ai/news/hsbc-blocks-third-party-ai-agents-customer-accounts-permissions-limits" target="_blank" rel="noopener">i10X 정리(HSBC·Nordnet·LHV·FCA 비교)</a></div>
+    <div>· <a href="https://www.testingcatalog.com/openai-prepares-loyalty-rewards-for-chatgpt-plus-and-pro/" target="_blank" rel="noopener">OpenAI prepares Persimmon rewards — TestingCatalog</a></div>
+    <div class="tagline">AI 실험실 · 2026-12-21 (월) · 브리핑에서 뽑은 아이디어를 숫자로 만져보는 미니 도구입니다. 입력값과 환율·단가는 가정이며 투자·법률 자문이 아닙니다.</div>
+  </footer>
+</div>
+
+<script>
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+      document.querySelectorAll('section.panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.panel));
+      window.scrollTo({top:0, behavior:'instant'});
+    });
+  });
+
+  const num = (id, def) => {
+    const v = parseFloat(document.getElementById(id).value);
+    return isFinite(v) && v >= 0 ? v : def;
+  };
+  const fmt = n => Math.round(n).toLocaleString('ko-KR');
+  const fmtKrw = n => {
+    if (n >= 100000000) return (n / 100000000).toFixed(2).replace(/\.?0+$/, '') + '억 원';
+    if (n >= 10000) return Math.round(n / 10000).toLocaleString('ko-KR') + '만 원';
+    return fmt(n) + '원';
+  };
+  const fmtTok = n => {
+    if (n >= 100000000) return (n / 100000000).toFixed(2).replace(/\.?0+$/, '') + '억';
+    if (n >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, '') + '만';
+    return fmt(n);
+  };
+
+  /* ---------- tab 1: cost per task ---------- */
+  function calcRate() {
+    const q = num('rt_q', 300);
+    const days = num('rt_days', 30);
+    const tin = num('rt_in', 0);
+    const tout = num('rt_out', 0);
+    const mult = Math.max(0, num('rt_mult', 1));
+    const fx = num('rt_fx', 1350);
+    const pin = num('rt_pin', 0);
+    const pout = num('rt_pout', 0);
+
+    const inTok = q * tin * days;
+    const outTok = q * tout * days;
+    const gptUsd = (inTok * pin + outTok * pout) / 1e6;
+    const claudeUsd = gptUsd * mult;
+    const diffUsd = claudeUsd - gptUsd;
+
+    document.getElementById('rt_gpt').textContent = fmtKrw(gptUsd * fx);
+    document.getElementById('rt_claude').textContent = fmtKrw(claudeUsd * fx);
+    document.getElementById('rt_diff').textContent = fmtKrw(diffUsd * fx);
+    document.getElementById('rt_year').textContent = fmtKrw(diffUsd * fx * 12);
+    document.getElementById('rt_gpttok').textContent = fmtTok(inTok + outTok) + ' 토큰';
+    document.getElementById('rt_ctok').textContent = fmtTok((inTok + outTok) * mult) + ' 토큰';
+    document.getElementById('rt_note').textContent = '입력 $' + pin + ' · 출력 $' + pout + ' /100만 · 배수 ' + mult + '×';
+
+    const say = document.getElementById('rt_say');
+    if (mult <= 1.0001) {
+      say.className = 'say good';
+      say.textContent = '이 설정에서는 Claude 쪽 과제당 원가가 GPT보다 비싸지 않습니다. 배수를 1보다 크게 올려 보세요.';
+    } else {
+      const pct = (mult - 1) * 100;
+      say.className = 'say warn';
+      say.textContent = '같은 토큰 단가로 과제 ' + fmt(q * days) + '건/월을 돌리면 GPT ' + fmtKrw(gptUsd * fx) + ' vs Claude ' + fmtKrw(claudeUsd * fx) +
+        ' — Claude가 ' + fmtKrw(diffUsd * fx) + ' 더 씁니다(약 ' + pct.toFixed(0) + '% 비쌈). 1년이면 ' + fmtKrw(diffUsd * fx * 12) + '. 반대로 GPT로 바꾸면 이만큼이 남습니다.';
+    }
+  }
+  document.getElementById('rt_preset').addEventListener('change', e => {
+    const v = e.target.value;
+    if (v !== 'custom') document.getElementById('rt_mult').value = v;
+    calcRate();
+  });
+  ['rt_q','rt_days','rt_in','rt_out','rt_mult','rt_fx','rt_pin','rt_pout'].forEach(id =>
+    document.getElementById(id).addEventListener('input', () => {
+      if (id === 'rt_mult') document.getElementById('rt_preset').value = 'custom';
+      calcRate();
+    }));
+  calcRate();
+
+  /* ---------- tab 2: agent mandate ---------- */
+  function calcAgent() {
+    document.querySelectorAll('#ag_acts .check-item').forEach(it => it.classList.toggle('checked', it.querySelector('input').checked));
+    document.querySelectorAll('#ag_cond .check-item').forEach(it => it.classList.toggle('checked', it.querySelector('input').checked));
+
+    const acts = Array.from(document.querySelectorAll('#ag_acts .check-item input:checked')).map(i => i.value);
+    const conds = document.querySelectorAll('#ag_cond .check-item input:checked').length;
+    const name = (document.getElementById('ag_name').value || '내 AI 비서').trim();
+    const cap = num('ag_cap', 0);
+    const exp = (document.getElementById('ag_exp').value || '미정').trim();
+    const unlimited = acts.includes('무제한 자금 이체');
+
+    document.getElementById('ag_count').textContent = '조건 ' + conds + ' / 4 · 활동 ' + acts.length + ' / 7';
+    const bar = document.getElementById('ag_bar');
+    bar.className = 'bar' + (conds >= 4 ? ' top' : conds >= 2 ? ' mid' : '');
+    bar.querySelector('i').style.width = (conds / 4 * 100) + '%';
+
+    let penalty = 0;
+    if (unlimited) penalty++;
+    if (cap <= 0) penalty++;
+    if (!exp || exp === '미정') penalty++;
+    const score = conds - (unlimited ? 1 : 0);
+
+    const say = document.getElementById('ag_say');
+    if (acts.length === 0) {
+      say.className = 'say';
+      say.textContent = '아직 허용할 활동을 고르지 않았습니다. 현실적으론 ‘결제 + 월 한도 + 만료일’처럼 작게 시작해 보세요.';
+    } else if (unlimited) {
+      say.className = 'say bad';
+      say.textContent = '‘무제한 자금 이체’가 켜져 있습니다. HSBC 원칙상 무제한 권한은 절대 허용될 수 없고, 조건 체크와 상관없이 이 위임서는 거절됩니다.';
+    } else if (conds >= 4 && penalty === 0) {
+      say.className = 'say good';
+      say.textContent = '은행이 요구하는 4가지 조건을 모두 갖췄습니다. 다만 HSBC는 이런 위임서를 받아도 제3자 AI 에이전트 자체를 아직 허용하지 않습니다 — Nordnet·LHV처럼 연결을 여는 곳이 먼저입니다.';
+    } else if (conds >= 2) {
+      say.className = 'say warn';
+      say.textContent = '조건을 ' + (4 - conds) + '개 더 채워야 합니다' + (penalty ? ' (한도·만료일·무제한 권한 중 ' + penalty + '개 문제)' : '') + '. 은행이 봤을 때 “누가 무엇을 얼마나, 언제까지”가 비어 있으면 신원 조회도 동의도 성립하지 않습니다.';
+    } else {
+      say.className = 'say bad';
+      say.textContent = '조건이 ' + conds + '/4뿐입니다. HSBC 기준으로는 이 요청은 즉시 거절 대상입니다 — 신원·범위·금지·공통 표준을 모두 명시해야 검토 테이블에라도 올라갑니다.';
+    }
+
+    const actTxt = acts.length ? acts.join(', ') : '(아직 없음)';
+    document.getElementById('ag_doc').innerHTML =
+      '<div class="doc-title">위임 권한서 (미리보기)</div>' +
+      '<div><b>에이전트:</b> ' + name.replace(/</g, '&lt;') + '</div>' +
+      '<div><b>허용 활동:</b> ' + actTxt + '</div>' +
+      '<div><b>월 한도:</b> ' + (cap > 0 ? fmt(cap) + '만 원' : '미정 — 1원도 허용되지 않음') + '</div>' +
+      '<div><b>만료일:</b> ' + exp.replace(/</g, '&lt;') + '</div>' +
+      '<div><b>고객 사칭 금지:</b> 예 · <b>권한 재위임:</b> ' + (acts.includes('권한 위임') ? '허용(위험)' : '금지') + '</div>' +
+      '<div><b>조건 충족:</b> ' + conds + '/4 · HSBC 기준 판정: <b style="color:var(--red)">제3자 에이전트 차단</b></div>';
+  }
+  document.querySelectorAll('#ag_acts .check-item, #ag_cond .check-item').forEach(item => {
+    item.addEventListener('click', e => {
+      const box = item.querySelector('input');
+      if (e.target !== box) box.checked = !box.checked;
+      calcAgent();
+    });
+  });
+  ['ag_name','ag_cap','ag_exp'].forEach(id => document.getElementById(id).addEventListener('input', calcAgent));
+  calcAgent();
+
+  /* ---------- tab 3: loyalty gift ---------- */
+  function calcPersimmon() {
+    const price = num('ps_price', 20);
+    const fx = num('ps_fx', 1350);
+    const tri = num('ps_try', 0);
+    const gift = num('ps_gift', 0);
+    const rate = parseFloat(document.getElementById('ps_rate').value) || 0;
+    document.getElementById('ps_rate_label').textContent = rate + '%';
+
+    const kept = tri * rate / 100;
+    const revUsd = kept * price;
+    const costUsd = kept * gift;
+    const netUsd = revUsd - costUsd;
+    const perKept = rate > 0 ? netUsd / kept : 0;
+    const beforeUsd = tri * price;
+
+    document.getElementById('ps_kept').textContent = kept.toFixed(1).replace(/\.0$/, '') + '명';
+    document.getElementById('ps_rev').textContent = fmtKrw(revUsd * fx);
+    document.getElementById('ps_cost').textContent = fmtKrw(costUsd * fx);
+    document.getElementById('ps_net').textContent = fmtKrw(netUsd * fx);
+    document.getElementById('ps_per').textContent = fmtKrw(perKept * fx);
+    document.getElementById('ps_before').textContent = fmtKrw(beforeUsd * fx);
+    document.getElementById('ps_note').textContent = '구독 $' + price + ' · 유지 ' + rate + '% · 선물 $' + gift + '/명';
+
+    const say = document.getElementById('ps_say');
+    if (kept <= 0) {
+      say.className = 'say warn';
+      say.textContent = '유지 비율이 0%면 선물로 붙잡는 사람이 없습니다. 선물 원가도 0원이지만 지킨 매출도 없습니다.';
+    } else if (netUsd <= 0) {
+      say.className = 'say bad';
+      say.textContent = '선물 원가(' + fmtKrw(costUsd * fx) + ')가 지킨 매출(' + fmtKrw(revUsd * fx) + ')보다 큽니다. 선물 금액을 줄이거나 유지 비율을 높여야 합니다.';
+    } else {
+      say.className = 'say good';
+      const roi = costUsd > 0 ? (netUsd / costUsd) : Infinity;
+      say.textContent = '해지 시도 ' + fmt(tri) + '명 중 ' + kept.toFixed(1).replace(/\.0$/, '') + '명이 한 달 더 남으면 ' + fmtKrw(revUsd * fx) +
+        '을 지키고, 선물 원가 ' + fmtKrw(costUsd * fx) + '을 빼도 ' + fmtKrw(netUsd * fx) + '이 남습니다' + (isFinite(roi) ? ' (선물 1원당 ' + roi.toFixed(1) + '원)' : '') +
+        '. 다만 ‘계속하기’를 누른 뒤에도 다음 달에 해지할 수 있으니 1개월 유지 기준입니다.';
+    }
+  }
+  document.getElementById('ps_rate').addEventListener('input', calcPersimmon);
+  ['ps_price','ps_fx','ps_try','ps_gift'].forEach(id => document.getElementById(id).addEventListener('input', calcPersimmon));
+  calcPersimmon();
+</script>
+</body>
+</html>
