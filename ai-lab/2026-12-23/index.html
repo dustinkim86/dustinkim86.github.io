@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Opus 5.6 데이터 보관 점검 · Kimi K3.2 Flash 원가 계산기 · Claude 안전장치 대응 — AI 실험실 2026-12-23</title>
+<meta name="description" content="Claude Opus 5.6의 30일 데이터 보관·ZDR 자가 점검, Kimi K3.2 Flash와 GPT-6.2 Sol의 문서 처리 원가 계산기, Claude 안전장치에 막혔을 때 Cyber Verification Program 대응 체크리스트 — 2026-12-23 AI 브리핑 실험실." />
+<style>
+  :root{
+    --bg:#0f1117; --card:#181b24; --card2:#1f2330; --border:#272b38;
+    --text:#f3f4f6; --muted:#9ca3af; --accent:#60a5fa; --green:#34d399;
+    --amber:#fbbf24; --red:#f87171; --violet:#a78bfa; --pink:#f472b6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.55;
+    padding:20px 14px calc(28px + env(safe-area-inset-bottom));word-break:keep-all;
+  }
+  .container{max-width:560px;margin:0 auto}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(96,165,250,.15);color:var(--accent);margin-bottom:8px}
+  h1{font-size:21px;margin:0 0 6px;letter-spacing:-.02em;line-height:1.3}
+  .subtitle{color:var(--muted);font-size:13.5px;margin:0}
+  nav.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin:16px 0;position:sticky;top:6px;z-index:5}
+  nav.tabs button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:9px 3px;border-radius:9px;cursor:pointer;font-family:inherit;line-height:1.3}
+  nav.tabs button[aria-selected="true"]{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+  section.panel{display:none}
+  section.panel.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:14.5px;margin:0 0 4px;letter-spacing:-.01em}
+  .card p.lead{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  .btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .btn{appearance:none;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:11.5px;font-weight:600;padding:7px 10px;border-radius:9px;cursor:pointer;font-family:inherit}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.45);color:#dbeafe}
+  .out{background:#12151d;border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .out-head span{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+  .score-big{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+  .bar{height:10px;border-radius:999px;background:#1b1f2b;border:1px solid var(--border);overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;width:0%;background:var(--green);transition:width .2s ease,background .2s ease}
+  .bar.mid>i{background:var(--amber)}
+  .bar.bad>i{background:var(--red)}
+  .say{font-size:13px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(96,165,250,.10);border:1px solid rgba(96,165,250,.3);color:#dbeafe}
+  .say.good{background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.3);color:#d1fae5}
+  .say.bad{background:rgba(248,113,113,.10);border-color:rgba(248,113,113,.3);color:#fee2e2}
+  .say.warn{background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.3);color:#fef3c7}
+  .flag-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .flag-list li{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px}
+  .flag-list li b{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+  .flag-list li b em{font-style:normal;font-size:11px;font-weight:700;white-space:nowrap}
+  .flag-list li small{display:block;color:var(--muted);font-size:11.2px;margin-top:2px;line-height:1.45}
+  .flag-list li.warn{border-color:rgba(251,191,36,.35)}
+  .flag-list li.warn em{color:var(--amber)}
+  .flag-list li.bad{border-color:rgba(248,113,113,.35)}
+  .flag-list li.bad em{color:var(--red)}
+  .flag-list li.ok{border-color:rgba(52,211,153,.3)}
+  .flag-list li.ok em{color:var(--green)}
+  .check-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .check-item{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:10px 11px;cursor:pointer}
+  .check-item .box{width:20px;height:20px;flex:0 0 20px;border-radius:6px;border:1.5px solid #3b4253;background:#151925;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;margin-top:1px}
+  .check-item.checked{border-color:rgba(52,211,153,.45)}
+  .check-item.checked .box{background:rgba(52,211,153,.25);border-color:var(--green);color:#a7f3d0}
+  .check-item p{margin:0;font-size:12.5px}
+  .check-item p small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  .metrics{display:flex;gap:8px;margin-top:2px;flex-wrap:wrap}
+  .metric{flex:1 1 28%;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px;text-align:center}
+  .metric b{display:block;font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}
+  .metric small{font-size:10.5px;color:var(--muted);line-height:1.35;display:block;margin-top:2px}
+  .metric.good b{color:var(--green)} .metric.bad b{color:var(--red)} .metric.warn b{color:var(--amber)}
+  ul.notes{margin:10px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted)}
+  ul.notes li{margin-bottom:5px}
+  ul.notes b{color:var(--text);font-weight:600}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chip{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+  .chip.bad{color:var(--red);border-color:rgba(248,113,113,.4)}
+  .chip.warn{color:var(--amber);border-color:rgba(251,191,36,.4)}
+  .chip.good{color:var(--green);border-color:rgba(52,211,153,.4)}
+  /* calculator */
+  .field-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+  .field-row label{font-size:12px;color:var(--muted);font-weight:600;flex:1 1 auto}
+  .field-row label small{display:block;font-weight:400;font-size:10.5px;margin-top:1px}
+  .field-row input[type=number]{
+    width:112px;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:9px;
+    padding:8px 9px;font-size:13px;font-family:inherit;text-align:right;font-variant-numeric:tabular-nums;
+  }
+  .field-row input[type=number]:focus{outline:none;border-color:var(--accent)}
+  .seg{display:flex;gap:4px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:3px}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:600;padding:6px 9px;border-radius:8px;cursor:pointer;font-family:inherit}
+  .seg button[aria-pressed="true"]{background:rgba(96,165,250,.2);color:#dbeafe;box-shadow:inset 0 0 0 1px rgba(96,165,250,.45)}
+  .cmp{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .cmp-row{background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:10px 11px}
+  .cmp-row.hot{border-color:rgba(52,211,153,.4)}
+  .cmp-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .cmp-name{font-size:12px;font-weight:700}
+  .cmp-cost{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+  .cmp-sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .cmp-bar{height:7px;border-radius:999px;background:#1b1f2b;border:1px solid var(--border);overflow:hidden;margin-top:6px}
+  .cmp-bar>i{display:block;height:100%;background:var(--amber);transition:width .2s ease}
+  .cmp-row.hot .cmp-bar>i{background:var(--green)}
+  .savings{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.3);font-size:12.5px;color:#d1fae5}
+  .savings b{font-variant-numeric:tabular-nums}
+  footer{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.7}
+  footer a{color:var(--accent);text-decoration:none;word-break:break-all}
+  .tagline{font-size:11.5px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">AI 실험실 · 2026-12-23 (수)</span>
+    <h1>Opus 5.6 보관 점검, Kimi Flash 원가 계산, 안전장치 대응</h1>
+    <p class="subtitle">Opus 5.6 API의 30일 데이터 보관·ZDR 조건, 초저가 Kimi K3.2 Flash와 GPT-6.2 Sol 원가 비교, Claude 안전장치에 막혔을 때의 대응을 직접 만져보는 3개 탭입니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-panel="p1">① 보관·ZDR 점검</button>
+    <button role="tab" aria-selected="false" data-panel="p2">② Kimi 원가 계산</button>
+    <button role="tab" aria-selected="false" data-panel="p3">③ 안전장치 대응</button>
+  </nav>
+
+  <!-- ========== TAB 1 ========== -->
+  <section class="panel active" id="p1" role="tabpanel">
+    <div class="card">
+      <h2>우리 팀은 Opus 5.6을 써도 될까?</h2>
+      <p class="lead">Anthropic은 12-22 기준 Claude Opus 5.6을 <b style="color:var(--text)">셀프서브 API에서는 30일 데이터 보관 조건</b>으로 제공합니다. ZDR(무보관)은 자격을 갖춘 기업·파트너 클라우드 고객만 유지할 수 있고, 별도로 고객 저장소에 직접 보관하는 EFS(공개 베타)가 있습니다. 해당하는 항목을 모두 골라 보세요.</p>
+
+      <div class="check-list" id="zdr_list">
+        <div class="check-item" data-id="consumer"><span class="box">✓</span><p>Free·Pro·Max·Ultra 또는 Claude Code만 쓴다<small>소비자 플랜은 보관 정책 변화 없음</small></p></div>
+        <div class="check-item" data-id="api"><span class="box">✓</span><p>Claude Platform(API)을 직접 쓰거나 셀프서브 계정이다<small>계정팀·기업 계약 없이 가입해 API를 호출</small></p></div>
+        <div class="check-item" data-id="zdr"><span class="box">✓</span><p>지금 ZDR(무보관) 설정을 쓰고 있다<small>기존 ZDR 설정이 있어도 자격을 확인해야 함</small></p></div>
+        <div class="check-item" data-id="reg"><span class="box">✓</span><p>의료·금융·법무 등 외부 업체 저장을 금지하는 규정이 있다<small>금융·의료·법무처럼 ‘외부 보관 금지’ 조항이 있는 업무</small></p></div>
+        <div class="check-item" data-id="cust"><span class="box">✓</span><p>고객 데이터·개인정보가 들어간 입력을 다룬다<small>상담 내용, 계약서, 환자·고객 정보 등</small></p></div>
+        <div class="check-item" data-id="enterprise"><span class="box">✓</span><p>Enterprise 계약과 Anthropic 계정팀이 있다<small>기업 고객은 ZDR 유지 가능 대상</small></p></div>
+        <div class="check-item" data-id="cloud"><span class="box">✓</span><p>Amazon Bedrock·Google Cloud 등 파트너 클라우드로 쓴다<small>Anthropic·파트너와 관계 있는 클라우드면 ZDR 가능</small></p></div>
+        <div class="check-item" data-id="switch"><span class="box">✓</span><p>Opus 5.6으로 전환할 예정이다<small>이미 ZDR을 쓰던 팀도 전환 전에 테스트 필요</small></p></div>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>확인 필요도</span>
+          <span class="score-big" id="zd_score">0%</span>
+        </div>
+        <div class="bar" id="zd_bar"><i></i></div>
+        <div class="say" id="zd_say">해당 항목을 고르면 무엇을 확인해야 하는지 보여 줍니다.</div>
+        <div class="chips" id="zd_chips"></div>
+        <ul class="flag-list" id="zd_flags"></ul>
+      </div>
+
+      <ul class="notes">
+        <li><b>Opus 5.6 데이터 보관:</b> 셀프서브 API·클라우드에서 Anthropic 또는 클라우드가 30일 보관 후 삭제(제한적 예외). 기업 고객은 ZDR 유지 가능(Claude Platform·파트너 클라우드). 계정팀이 없는 회사는 Verification Portal로 ZDR 신청.</li>
+        <li><b>EFS(Enterprise Frontier Safeguards, 공개 베타):</b> 고객이 자기 저장소(S3 등)에 암호화해 보관 → 자동 안전 모니터링만 스캔, 사람(Anthropic·클라우드 직원)은 못 봄. Opus 5.6에는 필수는 아니지만 권장.</li>
+        <li><b>주의:</b> ZDR 자격 기준·전환 후 오류 여부는 Anthropic 공식 문서·계정팀으로 함께 확인하세요. (ZDR 자격이 없으면 API가 오류를 반환한다는 내용은 GeekNews가 전한 정리입니다.)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 2 ========== -->
+  <section class="panel" id="p2" role="tabpanel">
+    <div class="card">
+      <h2>Kimi K3.2 Flash는 정말 싼가? — 문서 처리 원가 계산</h2>
+      <p class="lead">Moonshot의 K3.2 Flash 단가는 100만 토큰당 입력 $0.30·출력 $1.20(캐시 입력 $0.006)로, GPT-6.2 Sol($2/$10·캐시 $0.10)보다 훨씬 낮습니다. 다만 작업당 출력이 약 3.5배로 많다는 지적이 있어, 그 경우까지 계산해 봅니다.</p>
+
+      <div class="btn-row" style="margin-bottom:8px">
+        <button class="btn" type="button" data-preset="receipt">PDF·영수증 1,000장</button>
+        <button class="btn" type="button" data-preset="contract">계약서 300건</button>
+        <button class="btn" type="button" data-preset="ticket">고객 문의 10,000건</button>
+      </div>
+
+      <div class="field-row">
+        <label for="km_docs">월 처리 문서 수<small>기본: PDF 1,000장</small></label>
+        <input type="number" id="km_docs" min="1" step="1" value="1000" inputmode="numeric" />
+      </div>
+      <div class="field-row">
+        <label for="km_in">문서당 입력 토큰<small>지시문 + 본문 전체</small></label>
+        <input type="number" id="km_in" min="0" step="100" value="2000" inputmode="numeric" />
+      </div>
+      <div class="field-row">
+        <label for="km_out">문서당 출력 토큰<small>정리 결과(표·요약)</small></label>
+        <input type="number" id="km_out" min="0" step="50" value="300" inputmode="numeric" />
+      </div>
+      <div class="field-row">
+        <label for="km_cache">캐시 적중률 (%)<small>같은 지시문·FAQ 앞부분을 재사용하는 비율</small></label>
+        <input type="number" id="km_cache" min="0" max="100" step="5" value="0" inputmode="numeric" />
+      </div>
+      <div class="field-row">
+        <label>Kimi 답 길이 보정<small>Artificial Analysis 실측: 작업당 출력 277,000 vs 중앙값 79,700토큰(약 3.5배)</small></label>
+        <div class="seg" id="km_mult">
+          <button type="button" data-mult="1" aria-pressed="true">×1.0 보통</button>
+          <button type="button" data-mult="3.5" aria-pressed="false">×3.5 실측</button>
+        </div>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>월 예상 원가 (입력·출력 합계)</span>
+          <span class="score-big" id="km_kimi_total">$0</span>
+        </div>
+        <div class="cmp">
+          <div class="cmp-row hot" id="km_row_kimi">
+            <div class="cmp-top"><span class="cmp-name">Kimi K3.2 Flash</span><span class="cmp-cost" id="km_kimi_cost">$0</span></div>
+            <div class="cmp-sub" id="km_kimi_sub">—</div>
+            <div class="cmp-bar"><i id="km_kimi_bar"></i></div>
+          </div>
+          <div class="cmp-row" id="km_row_gpt">
+            <div class="cmp-top"><span class="cmp-name">GPT-6.2 Sol</span><span class="cmp-cost" id="km_gpt_cost">$0</span></div>
+            <div class="cmp-sub" id="km_gpt_sub">—</div>
+            <div class="cmp-bar"><i id="km_gpt_bar"></i></div>
+          </div>
+        </div>
+        <div class="savings" id="km_savings">—</div>
+        <div class="metrics" style="margin-top:10px">
+          <div class="metric"><b id="km_tin">0M</b><small>월 입력 토큰</small></div>
+          <div class="metric"><b id="km_tout">0M</b><small>월 출력 토큰</small></div>
+          <div class="metric"><b id="km_perdoc">$0</b><small>문서 1건당 Kimi</small></div>
+        </div>
+        <div class="say warn" id="km_warn" style="display:none"></div>
+      </div>
+
+      <ul class="notes">
+        <li><b>단가:</b> Kimi K3.2 Flash = 입력 $0.30·출력 $1.20·캐시 입력 $0.006 / GPT-6.2 Sol = 입력 $2·출력 $10·캐시 입력 $0.10 (100만 토큰당, SiliconANGLE 보도·Moonshot 공식). Claude Sonnet 5.6도 입력 $2·출력 $10(12-22 브리핑 기준).</li>
+        <li><b>환율·캐시:</b> 1달러 = 1,450원 가정으로 표시합니다. 캐시 적중률은 ‘반복되는 앞부분’을 재사용한다고 단순 계산한 값이며, 실제 캐시 규칙·할인은 제공사마다 다릅니다.</li>
+        <li><b>주의:</b> Kimi K3.2 Flash는 12-23 현재 Kimi.ai·앱·Work·Code에 먼저 적용되고, API·가중치 공개는 ‘곧(수 주 내)’ 예정입니다. Moonshot 자체적으로도 과잉 설명·과잉 추론·범위 초과를 한계로 꼽습니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 3 ========== -->
+  <section class="panel" id="p3" role="tabpanel">
+    <div class="card">
+      <h2>Claude가 내 보안 점검을 막았다 — 6단계 대응</h2>
+      <p class="lead">12-22 한 개발자가 자기 웹사이트 XSS 감사 중 Opus 5.6 안전장치에 막혀 Opus 4.8로 전환됐고, 화면이 ‘Defense Access 등록’ 선택지를 내줬습니다. 실제로 신청해 승인받은 사례를 바탕으로 정리한 순서입니다. 하나씩 확인하고 체크하세요.</p>
+
+      <div class="check-list" id="ck_list">
+        <div class="check-item" data-id="c1"><span class="box">✓</span><p>1. 공격 재현 대신 ‘방어적 수정안’을 요청한다<small>익스플로잇 코드 없이 취약 지점·수정안만 받는 모드 → 계속 진행 가능</small></p></div>
+        <div class="check-item" data-id="c2"><span class="box">✓</span><p>2. 자동 전환 설정을 정했다<small>Config &gt; MODEL &amp; OUTPUT: 켜면 Opus 4.8로 자동 전환, 끄면 대화가 멈춤(차단이 풀리진 않음)</small></p></div>
+        <div class="check-item" data-id="c3"><span class="box">✓</span><p>3. 내 작업이 Cyber Verification Program 대상인지 확인했다<small>취약점 분류·검증, 악성코드 분석, 사고 대응 → Defense Access · 승인된 침투 테스트 → Red Team(기업)</small></p></div>
+        <div class="check-item" data-id="c4"><span class="box">✓</span><p>4. Defense Access 신청 준비를 했다<small>Pro·Max·Ultra·Team·Enterprise·API 자격 · 신분증·얼굴 스캔 · 보안 업무 설명 · 심사 목표 2일</small></p></div>
+        <div class="check-item" data-id="c5"><span class="box">✓</span><p>5. 승인돼도 100% 무중단은 아니라는 걸 안다<small>Anthropic 자체 테스트에서도 Defense Access로 50건 중 46건이 어느 시점 차단 (Chip Dispatch 인용)</small></p></div>
+        <div class="check-item" data-id="c6"><span class="box">✓</span><p>6. 대안 모델·도구를 준비했다<small>Gemini·GPT 등 다른 모델이나 로컬 코드 검토 도구로 작업을 이어갈 수 있게</small></p></div>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>대응 준비</span>
+          <span class="score-big" id="ck_score">0 / 6</span>
+        </div>
+        <div class="bar" id="ck_bar"><i></i></div>
+        <div class="say" id="ck_say">아직 아무것도 확인하지 않았습니다. 1번부터 하나씩 눌러 보세요.</div>
+        <ul class="flag-list" id="ck_flags"></ul>
+      </div>
+
+      <ul class="notes">
+        <li><b>신청 경로:</b> Anthropic Console → Verification → Programs → Cyber Verification Program. 개인도 Defense Access 신청 가능(승인되면 연결한 Pro·Max·Ultra·Team·Enterprise·API 플랜에 자동 적용).</li>
+        <li><b>적용 범위:</b> Defense Access는 ‘허용된 보안 작업’에 대한 사이버 안전장치만 완화합니다. 허용된 작업에도 모델 거부·분류기 차단이 일부 남을 수 있다고 Anthropic도 안내합니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div><b style="color:var(--text)">오늘의 출처</b></div>
+    <div>· <a href="https://claude.com/changelog/claude-opus-5-6-data-retention" target="_blank" rel="noopener">Claude Opus 5.6 and data retention — Anthropic (12-21, 12-22 수정)</a></div>
+    <div>· <a href="https://claude.com/resources/articles/zero-data-retention-with-enterprise-frontier-safeguards" target="_blank" rel="noopener">Zero data retention with Enterprise Frontier Safeguards — Anthropic</a></div>
+    <div>· <a href="https://www.kimi.ai/blog/kimi-k3-2-flash" target="_blank" rel="noopener">Meet Kimi K3.2 Flash — Moonshot (12-22)</a> · <a href="https://siliconangle.com/2026/12/22/moonshot-launches-kimi-k3-2-flash-the-companys-first-small-model-for-everyday-work/" target="_blank" rel="noopener">SiliconANGLE 가격·토큰 비교</a></div>
+    <div>· <a href="https://www.comentr.com/aiml/01MAE52ZVHW781P059B8JC3B27" target="_blank" rel="noopener">Not cool Claude, I’m just trying to audit the security of my own website — Comentr (12-22)</a></div>
+    <div>· <a href="https://support.claude.com/en/articles/14604842-cyber-verification-program" target="_blank" rel="noopener">Cyber Verification Program — Claude Help Center</a></div>
+    <div class="tagline">AI 실험실 · 2026-12-23 (수) · 체험용 점검표·계산기이며 실제 법률·보안·가격 안내가 아닙니다. 계약 전 Anthropic·클라우드 파트너 공식 문서와 계정팀으로 확인하세요.</div>
+  </footer>
+</div>
+
+<script>
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+      document.querySelectorAll('section.panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.panel));
+      window.scrollTo({top:0, behavior:'instant'});
+    });
+  });
+
+  /* ---------- tab 1: Opus 5.6 retention / ZDR self-check ---------- */
+  const ZDR_ITEMS = {
+    consumer:  {w:0,  cls:'ok',   label:'소비자 플랜만 사용', tag:'영향 없음',
+                why:'Free·Pro·Max·Ultra(+Claude Code)는 데이터 보관 정책 변화가 없습니다.',
+                todo:'그대로 쓰면 됩니다. 회사 업무로 API를 함께 쓴다면 다른 항목도 체크하세요.'},
+    api:       {w:20, cls:'bad',  label:'셀프서브 API로 Opus 5.6 사용', tag:'+20',
+                why:'셀프서브 Claude Platform에서 Opus 5.6은 ‘30일 보관’ 조건으로만 제공됩니다.',
+                todo:'계정팀이 없으면 Verification Portal로 ZDR을 신청하거나, 30일 보관을 수용할 수 있는 데이터만 보내세요.'},
+    zdr:       {w:20, cls:'bad',  label:'기존 ZDR 설정 사용 중', tag:'+20',
+                why:'Opus 5.6으로 넘어가기 전에 ZDR 자격을 확인해야 합니다(자격 없으면 전환 후 오류·GeekNews 정리).',
+                todo:'전환 전에 계정팀·클라우드 파트너에 자격을 확인하고, 스테이징에서 Opus 5.6 요청 1건을 테스트하세요.'},
+    reg:       {w:20, cls:'bad',  label:'외부 업체 저장 금지 규정 있음', tag:'+20',
+                why:'입력·출력이 Anthropic 또는 클라우드에 30일 저장될 수 있어 규정과 충돌할 수 있습니다.',
+                todo:'EFS(고객 저장소에 직접 암호화 보관, 공개 베타) 또는 ZDR 승인 경로가 아니면 Opus 5.6을 쓰지 마세요.'},
+    cust:      {w:10, cls:'warn', label:'고객 데이터·개인정보 입력', tag:'+10',
+                why:'보관되는 30일 동안 Anthropic·클라우드가 입력·출력을 보관합니다.',
+                todo:'민감정보는 비식별화하거나 EFS·ZDR 경로로만 보내세요.'},
+    enterprise:{w:0,  cls:'ok',   label:'Enterprise 계약·계정팀 있음', tag:'ZDR 가능',
+                why:'기업 고객은 Claude Platform·파트너 클라우드에서 Opus 5.6의 ZDR 유지가 가능합니다.',
+                todo:'계정팀에 Opus 5.6의 ZDR·EFS 적용 여부와 자격 확인 절차를 문의하세요.'},
+    cloud:     {w:0,  cls:'ok',   label:'파트너 클라우드로 사용', tag:'ZDR 가능',
+                why:'Anthropic·파트너와 관계 있는 클라우드(Amazon Bedrock·Google Cloud 등)면 ZDR이 가능합니다.',
+                todo:'사용 중인 클라우드 파트너에 Opus 5.6의 ZDR·EFS 지원 여부를 문의하세요.'},
+    'switch':  {w:10, cls:'warn', label:'Opus 5.6으로 전환 예정', tag:'+10',
+                why:'전환하는 순간 보관 조건이 달라질 수 있습니다. 이미 ZDR을 쓰던 팀도 자격이 없으면 문제가 생깁니다.',
+                todo:'전환 전에 보관 설정과 오류 여부를 먼저 테스트하세요.'}
+  };
+  function calcZdr() {
+    const picked = [];
+    document.querySelectorAll('#zdr_list .check-item').forEach(it => {
+      if (it.classList.contains('checked')) picked.push(it.dataset.id);
+    });
+    let score = 0;
+    picked.forEach(id => { score += ZDR_ITEMS[id].w; });
+    score = Math.min(100, score);
+
+    const consumerOnly = picked.length === 1 && picked[0] === 'consumer';
+    const se = document.getElementById('zd_score');
+    se.textContent = score + '%';
+    const bar = document.getElementById('zd_bar');
+    bar.className = 'bar' + (score >= 50 ? ' bad' : score >= 20 ? ' mid' : '');
+    bar.querySelector('i').style.width = score + '%';
+
+    const say = document.getElementById('zd_say');
+    if (picked.length === 0) {
+      se.style.color = 'var(--text)';
+      say.className = 'say';
+      say.textContent = '해당 항목을 고르면 무엇을 확인해야 하는지 보여 줍니다.';
+    } else if (consumerOnly) {
+      se.style.color = 'var(--green)';
+      say.className = 'say good';
+      say.textContent = '영향 없음 — Free·Pro·Max·Ultra·Claude Code는 데이터 보관 정책이 바뀌지 않았습니다.';
+    } else if (score >= 50) {
+      se.style.color = 'var(--red)';
+      say.className = 'say bad';
+      say.textContent = '높음(' + score + '%) — 지금 조치가 필요합니다. 셀프서브 API의 Opus 5.6은 30일 보관이 기본이라, ZDR 자격 확인·EFS 베타·대체 모델 중 하나를 먼저 정하세요.';
+    } else if (score >= 20) {
+      se.style.color = 'var(--amber)';
+      say.className = 'say warn';
+      say.textContent = '주의(' + score + '%) — 전환 전에 확인이 필요합니다. 아래 항목을 하나씩 정리한 뒤 Opus 5.6을 켜세요.';
+    } else {
+      se.style.color = 'var(--green)';
+      say.className = 'say good';
+      say.textContent = '낮음(' + score + '%) — 다만 Opus 5.6 전환 전에는 보관 설정을 한 번 확인하세요.';
+    }
+
+    const chips = document.getElementById('zd_chips');
+    const badN = picked.filter(id => ZDR_ITEMS[id].cls === 'bad').length;
+    const warnN = picked.filter(id => ZDR_ITEMS[id].cls === 'warn').length;
+    const okN = picked.filter(id => ZDR_ITEMS[id].cls === 'ok').length;
+    chips.innerHTML = picked.length
+      ? (badN ? '<span class="chip bad">높은 위험 ' + badN + '</span>' : '') +
+        (warnN ? '<span class="chip warn">주의 ' + warnN + '</span>' : '') +
+        (okN ? '<span class="chip good">확인 항목 ' + okN + '</span>' : '')
+      : '';
+
+    const flags = document.getElementById('zd_flags');
+    flags.style.display = picked.length ? '' : 'none';
+    flags.innerHTML = picked.map(id => {
+      const d = ZDR_ITEMS[id];
+      return '<li class="' + d.cls + '"><b><span>' + d.label + '</span><em>' + d.tag + '</em></b><small>' + d.why + ' <b style="color:var(--text)">→ ' + d.todo + '</b></small></li>';
+    }).join('');
+  }
+  document.querySelectorAll('#zdr_list .check-item').forEach(it => {
+    it.addEventListener('click', () => { it.classList.toggle('checked'); calcZdr(); });
+  });
+
+  /* ---------- tab 2: Kimi K3.2 Flash cost calculator ---------- */
+  const PRICE = {
+    kimi: {inp:0.30, out:1.20, cache:0.006},
+    gpt:  {inp:2.00, out:10.00, cache:0.10}
+  };
+  const USD_KRW = 1450;
+  let verboseMult = 1;
+  function fmtUsd(v) {
+    if (v >= 100) return '$' + v.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    if (v >= 10) return '$' + v.toFixed(1);
+    return '$' + v.toFixed(2);
+  }
+  function fmtKrw(usd) {
+    const won = Math.round(usd * USD_KRW);
+    return '≈' + won.toLocaleString('ko-KR') + '원';
+  }
+  function calcKimi() {
+    const docs = Math.max(0, Number(document.getElementById('km_docs').value) || 0);
+    const tokIn = Math.max(0, Number(document.getElementById('km_in').value) || 0);
+    const tokOut = Math.max(0, Number(document.getElementById('km_out').value) || 0);
+    const cachePct = Math.min(100, Math.max(0, Number(document.getElementById('km_cache').value) || 0));
+    const inM = docs * tokIn / 1e6;
+    const outM = docs * tokOut / 1e6;
+    const cachedM = inM * cachePct / 100;
+    const uncachedM = inM - cachedM;
+
+    const kimiOutM = outM * verboseMult;
+    const kimi = uncachedM * PRICE.kimi.inp + cachedM * PRICE.kimi.cache + kimiOutM * PRICE.kimi.out;
+    const gpt = uncachedM * PRICE.gpt.inp + cachedM * PRICE.gpt.cache + outM * PRICE.gpt.out;
+
+    document.getElementById('km_kimi_cost').textContent = fmtUsd(kimi);
+    document.getElementById('km_kimi_sub').textContent =
+      fmtUsd(kimi) + ' · ' + fmtKrw(kimi) + ' · 문서 1건당 ' + fmtUsd(docs ? kimi / docs : 0) +
+      (verboseMult > 1 ? ' (출력 ×3.5 적용)' : '');
+    document.getElementById('km_gpt_cost').textContent = fmtUsd(gpt);
+    document.getElementById('km_gpt_sub').textContent = fmtUsd(gpt) + ' · ' + fmtKrw(gpt) + ' · 문서 1건당 ' + fmtUsd(docs ? gpt / docs : 0);
+
+    const maxCost = Math.max(kimi, gpt, 0.0001);
+    document.getElementById('km_kimi_bar').style.width = Math.min(100, kimi / maxCost * 100) + '%';
+    document.getElementById('km_gpt_bar').style.width = Math.min(100, gpt / maxCost * 100) + '%';
+
+    const totalEl = document.getElementById('km_kimi_total');
+    totalEl.textContent = fmtUsd(kimi);
+
+    const save = gpt - kimi;
+    const savePct = gpt > 0 ? Math.round(save / gpt * 100) : 0;
+    const sav = document.getElementById('km_savings');
+    if (save > 0) {
+      sav.className = 'savings';
+      sav.innerHTML = 'GPT-6.2 Sol 대비 월 <b>' + fmtUsd(save) + ' (' + fmtKrw(save) + ', ' + savePct + '%)</b> 절약';
+    } else if (save < 0) {
+      sav.className = 'savings';
+      sav.style.background = 'rgba(248,113,113,.08)';
+      sav.style.borderColor = 'rgba(248,113,113,.3)';
+      sav.style.color = '#fee2e2';
+      sav.innerHTML = '이 설정에서는 Kimi가 오히려 <b>' + fmtUsd(-save) + ' 더 비쌉니다</b> — 답 길이 보정·캐시 적중률을 확인하세요';
+    } else {
+      sav.className = 'savings';
+      sav.textContent = '두 모델 원가가 같습니다.';
+    }
+    if (save >= 0) { sav.style.background = ''; sav.style.borderColor = ''; sav.style.color = ''; }
+
+    document.getElementById('km_tin').textContent = inM.toFixed(1).replace(/\.0$/, '') + 'M';
+    document.getElementById('km_tout').textContent = (outM * verboseMult).toFixed(1).replace(/\.0$/, '') + 'M';
+    document.getElementById('km_perdoc').textContent = fmtUsd(docs ? kimi / docs : 0);
+
+    const warn = document.getElementById('km_warn');
+    if (verboseMult > 1) {
+      warn.style.display = '';
+      warn.textContent = '×3.5 보정: Artificial Analysis 실측에서 Kimi K3.2 Flash는 작업당 277,000토큰(중앙값 79,700토큰의 약 3.5배)을 출력했습니다. 출력 단가가 싸도 답이 길면 비용이 이렇게 뛰니, 프롬프트에 분량·형식을 꼭 제한하세요.';
+    } else {
+      warn.style.display = 'none';
+    }
+  }
+  ['km_docs','km_in','km_out','km_cache'].forEach(id => {
+    document.getElementById(id).addEventListener('input', calcKimi);
+  });
+  document.querySelectorAll('#km_mult button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      verboseMult = Number(btn.dataset.mult);
+      document.querySelectorAll('#km_mult button').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      calcKimi();
+    });
+  });
+  const PRESETS = {
+    receipt:  {docs:1000, tokIn:2000, tokOut:300, cache:0},
+    contract: {docs:300,  tokIn:12000, tokOut:800, cache:30},
+    ticket:   {docs:10000, tokIn:600,  tokOut:150, cache:60}
+  };
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.preset];
+      document.getElementById('km_docs').value = p.docs;
+      document.getElementById('km_in').value = p.tokIn;
+      document.getElementById('km_out').value = p.tokOut;
+      document.getElementById('km_cache').value = p.cache;
+      calcKimi();
+    });
+  });
+
+  /* ---------- tab 3: guardrail response checklist ---------- */
+  const CK_LEFT = {
+    c1: '방어적 수정안 모드로 요청하지 않았습니다 — 공격 코드 없이 취약 지점·수정안만 받는 방식으로 계속할 수 있습니다.',
+    c2: '자동 전환 설정을 정하지 않았습니다 — Config > MODEL & OUTPUT에서 Opus 4.8 자동 전환 여부를 고르세요(끄면 대화가 멈춤).',
+    c3: 'Cyber Verification Program 대상인지 확인하지 않았습니다 — 취약점 분류·검증·악성코드 분석·사고 대응은 Defense Access 대상입니다.',
+    c4: 'Defense Access 신청 준비가 안 됐습니다 — 신원 확인(신분증·얼굴 스캔), 보안 업무 설명, 자격(Pro·Max·Ultra·Team·Enterprise·API)을 준비하세요.',
+    c5: '승인돼도 100% 무중단은 아닙니다 — Anthropic 자체 테스트에서도 Defense Access로 50건 중 46건이 어느 시점 차단됐습니다(방어적 결과 정리 경로도 준비).',
+    c6: '대안 모델·도구가 없습니다 — Gemini·GPT 등 다른 모델이나 로컬 코드 검토 도구를 준비하세요.'
+  };
+  function calcChecklist() {
+    const items = document.querySelectorAll('#ck_list .check-item');
+    let done = 0; const left = [];
+    items.forEach(it => {
+      if (it.classList.contains('checked')) done++; else left.push(it.dataset.id);
+    });
+    document.getElementById('ck_score').textContent = done + ' / 6';
+    const bar = document.getElementById('ck_bar');
+    bar.className = 'bar' + (done >= 6 ? '' : done >= 3 ? ' mid' : ' bad');
+    bar.querySelector('i').style.width = Math.round(done / 6 * 100) + '%';
+    const say = document.getElementById('ck_say');
+    if (done === 6) {
+      say.className = 'say good';
+      say.textContent = '6/6 완료 — 방어적 요청 → CVP 확인 → 신청 준비 → 대안까지 갖췄습니다. 신청은 Anthropic Console의 Verification → Programs → Cyber Verification Program에서.';
+    } else if (done >= 3) {
+      say.className = 'say warn';
+      say.textContent = done + '/6 단계를 확인했습니다. 남은 ' + left.length + '개를 마저 확인해 보세요.';
+    } else if (done === 0) {
+      say.className = 'say';
+      say.textContent = '아직 아무것도 확인하지 않았습니다. 1번부터 하나씩 눌러 보세요.';
+    } else {
+      say.className = 'say';
+      say.textContent = done + '/6 — 막힌 작업을 이어가려면 남은 단계를 더 확인해 보세요.';
+    }
+    const flags = document.getElementById('ck_flags');
+    flags.style.display = left.length ? '' : 'none';
+    flags.innerHTML = left.length
+      ? left.map(id => '<li class="warn"><b><span>' + id.slice(1) + '단계 미확인</span><em>남음</em></b><small>' + CK_LEFT[id] + '</small></li>').join('')
+      : '';
+  }
+  document.querySelectorAll('#ck_list .check-item').forEach(it => {
+    it.addEventListener('click', () => { it.classList.toggle('checked'); calcChecklist(); });
+  });
+
+  calcZdr();
+  calcKimi();
+  calcChecklist();
+</script>
+</body>
+</html>
