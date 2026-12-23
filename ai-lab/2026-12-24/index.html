@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Claude 5.6 구조화 출력 실패 비용 계산기 · 마이그레이션 체크 · 응답 판별 — AI 실험실 2026-12-24</title>
+<meta name="description" content="Claude 5.6부터 구조화 출력(JSON 스키마) 보장이 사라지고 실패한 응답·숨은 토큰에도 요금이 나옵니다. 월 실패 비용 계산기, 마이그레이션 8단계 체크리스트, 응답 판별 퀴즈 — 2026-12-24 AI 브리핑 실험실." />
+<style>
+  :root{
+    --bg:#0f1117; --card:#181b24; --card2:#1f2330; --border:#272b38;
+    --text:#f3f4f6; --muted:#9ca3af; --accent:#60a5fa; --green:#34d399;
+    --amber:#fbbf24; --red:#f87171; --violet:#a78bfa; --pink:#f472b6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.55;
+    padding:20px 14px calc(28px + env(safe-area-inset-bottom));word-break:keep-all;
+  }
+  .container{max-width:560px;margin:0 auto}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(96,165,250,.15);color:var(--accent);margin-bottom:8px}
+  h1{font-size:21px;margin:0 0 6px;letter-spacing:-.02em;line-height:1.3}
+  .subtitle{color:var(--muted);font-size:13.5px;margin:0}
+  nav.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin:16px 0;position:sticky;top:6px;z-index:5}
+  nav.tabs button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:9px 3px;border-radius:9px;cursor:pointer;font-family:inherit;line-height:1.3}
+  nav.tabs button[aria-selected="true"]{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+  section.panel{display:none}
+  section.panel.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:14.5px;margin:0 0 4px;letter-spacing:-.01em}
+  .card p.lead{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  .btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .btn{appearance:none;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:11.5px;font-weight:600;padding:7px 10px;border-radius:9px;cursor:pointer;font-family:inherit}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.45);color:#dbeafe}
+  .out{background:#12151d;border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .out-head span{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+  .score-big{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+  .bar{height:10px;border-radius:999px;background:#1b1f2b;border:1px solid var(--border);overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;width:0%;background:var(--green);transition:width .2s ease,background .2s ease}
+  .bar.mid>i{background:var(--amber)}
+  .bar.bad>i{background:var(--red)}
+  .say{font-size:13px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(96,165,250,.10);border:1px solid rgba(96,165,250,.3);color:#dbeafe}
+  .say.good{background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.3);color:#d1fae5}
+  .say.bad{background:rgba(248,113,113,.10);border-color:rgba(248,113,113,.3);color:#fee2e2}
+  .say.warn{background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.3);color:#fef3c7}
+  .flag-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .flag-list li{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px}
+  .flag-list li b{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+  .flag-list li b em{font-style:normal;font-size:11px;font-weight:700;white-space:nowrap}
+  .flag-list li small{display:block;color:var(--muted);font-size:11.2px;margin-top:2px;line-height:1.45}
+  .flag-list li.warn{border-color:rgba(251,191,36,.35)}
+  .flag-list li.warn em{color:var(--amber)}
+  .flag-list li.bad{border-color:rgba(248,113,113,.35)}
+  .flag-list li.bad em{color:var(--red)}
+  .flag-list li.ok{border-color:rgba(52,211,153,.3)}
+  .flag-list li.ok em{color:var(--green)}
+  .check-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .check-item{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:10px 11px;cursor:pointer}
+  .check-item .box{width:20px;height:20px;flex:0 0 20px;border-radius:6px;border:1.5px solid #3b4253;background:#151925;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;margin-top:1px}
+  .check-item.checked{border-color:rgba(52,211,153,.45)}
+  .check-item.checked .box{background:rgba(52,211,153,.25);border-color:var(--green);color:#a7f3d0}
+  .check-item p{margin:0;font-size:12.5px}
+  .check-item p small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  .metrics{display:flex;gap:8px;margin-top:2px;flex-wrap:wrap}
+  .metric{flex:1 1 28%;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px;text-align:center}
+  .metric b{display:block;font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}
+  .metric small{font-size:10.5px;color:var(--muted);line-height:1.35;display:block;margin-top:2px}
+  .metric.good b{color:var(--green)} .metric.bad b{color:var(--red)} .metric.warn b{color:var(--amber)}
+  ul.notes{margin:10px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted)}
+  ul.notes li{margin-bottom:5px}
+  ul.notes b{color:var(--text);font-weight:600}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chip{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+  .chip.bad{color:var(--red);border-color:rgba(248,113,113,.4)}
+  .chip.warn{color:var(--amber);border-color:rgba(251,191,36,.4)}
+  .chip.good{color:var(--green);border-color:rgba(52,211,153,.4)}
+  /* calculator */
+  .field-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+  .field-row label{font-size:12px;color:var(--muted);font-weight:600;flex:1 1 auto}
+  .field-row label small{display:block;font-weight:400;font-size:10.5px;margin-top:1px}
+  .field-row input[type=number]{
+    width:112px;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:9px;
+    padding:8px 9px;font-size:13px;font-family:inherit;text-align:right;font-variant-numeric:tabular-nums;
+  }
+  .field-row input[type=number]:focus{outline:none;border-color:var(--accent)}
+  .seg{display:flex;gap:4px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:3px}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:600;padding:6px 9px;border-radius:8px;cursor:pointer;font-family:inherit}
+  .seg button[aria-pressed="true"]{background:rgba(96,165,250,.2);color:#dbeafe;box-shadow:inset 0 0 0 1px rgba(96,165,250,.45)}
+  .breakdown{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .bd-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:7px 10px;font-size:11.8px}
+  .bd-row span{color:var(--muted)}
+  .bd-row b{font-variant-numeric:tabular-nums}
+  .bd-row.bad{border-color:rgba(248,113,113,.35)}
+  .bd-row.bad b{color:var(--red)}
+  .bd-row.total{border-color:rgba(96,165,250,.4)}
+  .bd-row.total b{color:var(--accent);font-size:14px}
+  .savings{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.3);font-size:12.5px;color:#d1fae5}
+  .savings b{font-variant-numeric:tabular-nums}
+  /* quiz */
+  .quiz-resp{background:#12151d;border:1px solid var(--border);border-radius:11px;padding:11px 12px;margin-top:10px;font-size:12px}
+  .quiz-resp .kv{display:flex;gap:8px;margin-bottom:4px}
+  .quiz-resp .k{color:var(--muted);min-width:96px;font-size:11px;font-weight:700}
+  .quiz-resp .v{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text);word-break:break-all}
+  .quiz-resp code{background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:1px 5px;font-size:11px}
+  .quiz-actions{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .quiz-actions .btn{text-align:left;padding:9px 11px;font-size:12px}
+  .quiz-actions .btn.correct{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.12)}
+  .quiz-actions .btn.wrong{border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.12)}
+  .quiz-progress{display:flex;gap:5px;margin-top:8px}
+  .quiz-progress i{flex:1;height:5px;border-radius:999px;background:#1b1f2b;border:1px solid var(--border)}
+  .quiz-progress i.ok{background:var(--green);border-color:var(--green)}
+  .quiz-progress i.ng{background:var(--red);border-color:var(--red)}
+  footer{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.7}
+  footer a{color:var(--accent);text-decoration:none;word-break:break-all}
+  .tagline{font-size:11.5px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">AI 실험실 · 2026-12-24 (목)</span>
+    <h1>Claude 5.6 JSON 스키마 보장이 사라졌다 — 실패 비용 계산·대응 체크</h1>
+    <p class="subtitle">Claude 5.6(Opus·Sonnet)부터 구조화 출력이 스키마 준수를 보장하지 않고, 실패한 응답과 반환되지 않은 토큰에도 요금이 청구됩니다. 오늘 소식으로 만든 3개 탭입니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-panel="p1">① 실패 비용 계산</button>
+    <button role="tab" aria-selected="false" data-panel="p2">② 대응 체크 8단계</button>
+    <button role="tab" aria-selected="false" data-panel="p3">③ 응답 판별 퀴즈</button>
+  </nav>
+
+  <!-- ========== TAB 1 ========== -->
+  <section class="panel active" id="p1" role="tabpanel">
+    <div class="card">
+      <h2>Claude 5.6, 스키마를 못 맞추면 돈은 그대로 나간다</h2>
+      <p class="lead">5.5 이전에는 JSON 스키마를 지키지 못하면 실패로 알려졌지만, <b style="color:var(--text)">Opus 5.6·Sonnet 5.6</b>은 HTTP 200 + <code style="font-size:11px">stop_reason: "schema_enforcement_failed"</code>로 응답하고 <b style="color:var(--text)">실패한 응답도 청구</b>됩니다. 생각(thinking)이나 JSON 앞의 미반환 텍스트도 한도·요금에 포함됩니다. 실패율은 공개되지 않았으니, 내 월 요청 수와 가정으로 손실을 계산해 보세요.</p>
+
+      <div class="btn-row" style="margin-bottom:8px">
+        <button class="btn" type="button" data-preset="small">소규모 봇 · 월 1,000건</button>
+        <button class="btn" type="button" data-preset="startup">스타트업 · 월 5만 건</button>
+        <button class="btn" type="button" data-preset="bulk">문서 추출 · 월 50만 건</button>
+      </div>
+
+      <div class="field-row">
+        <label>모델 (출력 단가)<small>Claude 5.6 기준 · 100만 토큰당 출력 요금</small></label>
+        <div class="seg" id="c_model">
+          <button type="button" data-price="10" aria-pressed="true">Sonnet 5.6 $10</button>
+          <button type="button" data-price="20" aria-pressed="false">Opus 5.6 $20</button>
+        </div>
+      </div>
+      <div class="field-row">
+        <label for="c_req">월 요청 수<small>한 달에 보내는 구조화 출력 요청 건수</small></label>
+        <input type="number" id="c_req" min="0" step="100" value="10000" inputmode="numeric" />
+      </div>
+      <div class="field-row">
+        <label for="c_out">요청당 반환 출력 토큰<small>앱이 실제로 받는 JSON·요약의 길이</small></label>
+        <input type="number" id="c_out" min="0" step="50" value="500" inputmode="numeric" />
+      </div>
+      <div class="field-row">
+        <label for="c_hidden">숨은 토큰 비율 (%)<small>생각·JSON 앞 미반환 텍스트 등 — 요금과 max_tokens에 포함</small></label>
+        <input type="number" id="c_hidden" min="0" max="300" step="10" value="30" inputmode="numeric" />
+      </div>
+      <div class="field-row">
+        <label for="c_fail">스키마 실패율 (%)<small>“드문 경우”라고만 안내 — 실패율은 비공개, 가정값</small></label>
+        <input type="number" id="c_fail" min="0" max="100" step="0.5" value="2" inputmode="numeric" />
+      </div>
+      <div class="field-row">
+        <label for="c_retry">실패 시 재시도 횟수<small>SDK는 자동 재시도하지 않음 — 직접 코드로 다시 보낸 횟수</small></label>
+        <input type="number" id="c_retry" min="0" max="10" step="1" value="1" inputmode="numeric" />
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>월 예상 출력 비용 (환율 1,450원 가정)</span>
+          <span class="score-big" id="c_total">$0</span>
+        </div>
+        <div class="breakdown">
+          <div class="bd-row"><span>정상 응답 기준 비용</span><b id="c_base">$0</b></div>
+          <div class="bd-row"><span>+ 숨은 토큰(생각·미반환 텍스트)</span><b id="c_hid">$0</b></div>
+          <div class="bd-row bad"><span>+ 실패 응답 (쓰지도 못하고 청구)</span><b id="c_waste">$0</b></div>
+          <div class="bd-row bad"><span>+ 재시도 비용</span><b id="c_retrycost">$0</b></div>
+          <div class="bd-row total"><span>합계</span><b id="c_sum">$0</b></div>
+        </div>
+        <div class="metrics" style="margin-top:10px">
+          <div class="metric bad"><b id="c_failcnt">0건</b><small>월 스키마 실패 건수</small></div>
+          <div class="metric warn"><b id="c_perfail">$0</b><small>실패 1건당 낭비</small></div>
+          <div class="metric"><b id="c_maxtok">0</b><small>권장 max_tokens (×2)</small></div>
+        </div>
+        <div class="savings" id="c_advice">값을 넣으면 이번 달 낭비와 대응 방법을 보여 줍니다.</div>
+      </div>
+
+      <ul class="notes">
+        <li><b>단가:</b> Claude Opus 5.6 입력 $4·출력 $20 / Sonnet 5.6 입력 $2·출력 $10 (100만 토큰당, Anthropic 가격표). 배치는 50% 할인. 화면은 출력 토큰 비용만 계산합니다(입력 토큰·캐시·스키마 컴파일 비용은 별도).</li>
+        <li><b>공식 안내:</b> 스키마 실패 시 “You’re billed for the response” · 응답에 반환되지 않는 출력도 한도에 포함 → 예상 출력의 <b>약 2배</b> max_tokens 권장 · 실패 응답은 버리고 제한 횟수만 재시도.</li>
+        <li><b>주의:</b> 실패율·숨은 토큰 비율은 공개되지 않아 사용자가 넣는 가정입니다. 실제 손실은 응답 <code style="font-size:11px">stop_reason</code>을 세어 확인하세요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 2 ========== -->
+  <section class="panel" id="p2" role="tabpanel">
+    <div class="card">
+      <h2>Claude 5.6으로 옮길 때 — 공식 마이그레이션 8단계</h2>
+      <p class="lead">Anthropic의 Claude Sonnet 5.6 마이그레이션 가이드·구조화 출력 문제 해결 문서를 기준으로, 앱이 깨지지 않게 바꿔야 할 항목만 추렸습니다. 하나씩 확인해 체크하세요.</p>
+
+      <div class="check-list" id="ck_list">
+        <div class="check-item" data-id="c1"><span class="box">✓</span><p>1. 파싱 전에 stop_reason부터 확인한다<small>JSON은 <code>end_turn</code>, 엄격한 도구(strict tool)는 <code>tool_use</code>일 때만 파싱·실행</small></p></div>
+        <div class="check-item" data-id="c2"><span class="box">✓</span><p>2. schema_enforcement_failed는 버리고 제한 횟수만 재시도한다<small>대화 기록·도구 실행에서 제외 · 이미 실행된 서버 도구는 다시 실행될 수 있음</small></p></div>
+        <div class="check-item" data-id="c3"><span class="box">✓</span><p>3. max_tokens에 약 2배 여유를 둔다<small>생각(thinking)과 반환되지 않은 출력도 한도에 포함 · 잘리면 <code>stop_reason: max_tokens</code></small></p></div>
+        <div class="check-item" data-id="c4"><span class="box">✓</span><p>4. 빠질 수 있는 필수 값은 null을 허용한다<small>스키마에 있는데 원문에 없는 값을 모델이 지어내거나 실패 · anyOf null 분기 필요</small></p></div>
+        <div class="check-item" data-id="c5"><span class="box">✓</span><p>5. JSON은 마지막 text 블록에서, 키 이름으로 읽는다<small>앞 블록에 미완성 JSON이 있을 수 있고 필드 순서도 스키마와 다를 수 있음</small></p></div>
+        <div class="check-item" data-id="c6"><span class="box">✓</span><p>6. parse()·tool runner 예외를 잡는다<small>Python·TS SDK는 자동 재시도 안 함 · 예외 메시지에 stop reason 이름이 없음</small></p></div>
+        <div class="check-item" data-id="c7"><span class="box">✓</span><p>7. 스트리밍 대비: idle timeout을 늘리고 미완료 도구 호출은 버린다<small>출력이 큰 덩어리로 와 이벤트 간 최대 30초 공백 · content_block_stop 없는 호출은 실행·전송 금지</small></p></div>
+        <div class="check-item" data-id="c8"><span class="box">✓</span><p>8. 플랫폼·오류 차이를 처리한다<small>Bedrock=400 오류 · Batch 결과 ‘succeeded’ · OpenAI SDK 호환 finish_reason ‘length’ · 스키마 컴파일 중 429·529 재시도</small></p></div>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>대응 준비</span>
+          <span class="score-big" id="ck_score">0 / 8</span>
+        </div>
+        <div class="bar" id="ck_bar"><i></i></div>
+        <div class="say" id="ck_say">아직 아무것도 확인하지 않았습니다. 1번부터 하나씩 눌러 보세요.</div>
+        <ul class="flag-list" id="ck_flags"></ul>
+      </div>
+
+      <ul class="notes">
+        <li><b>좋아진 점도 있습니다:</b> 요청당 strict 도구 수가 20 → 256개로 늘고, 모델 별칭·기본 폴백이 Claude 5.5 스키마 요청을 5.6으로 몰래 보내지 않습니다.</li>
+        <li><b>같이 바뀌는 것:</b> 웹 검색과 구조화 출력을 함께 쓰면 인용이 사라짐 · 스키마를 너무 많이 보내면 컴파일 대기로 429·529 가능 · 빠진 필드를 지어내거나 목록을 1개만 반환할 수 있음.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 3 ========== -->
+  <section class="panel" id="p3" role="tabpanel">
+    <div class="card">
+      <h2>이 응답, 어떻게 처리할까? — 5문제</h2>
+      <p class="lead">Claude 5.6 응답을 받았을 때 앱이 맞게 처리하는지 골라 보세요. 정답을 고르면 왜 그런지 공식 문서 기준으로 설명합니다.</p>
+
+      <div class="quiz-resp" id="q_resp"></div>
+      <div class="quiz-actions" id="q_actions"></div>
+      <div class="say" id="q_say" style="display:none"></div>
+      <div class="out-head" style="margin-top:12px">
+        <span>정답</span>
+        <span class="score-big" id="q_score" style="font-size:16px">0 / 5</span>
+      </div>
+      <div class="quiz-progress" id="q_progress"></div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn primary" type="button" id="q_next">다음 문제 →</button>
+        <button class="btn" type="button" id="q_reset">처음부터</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div><b style="color:var(--text)">오늘의 출처</b></div>
+    <div>· <a href="https://claude.com/changelog/structured-outputs-v2" target="_blank" rel="noopener">Structured outputs change on Claude Opus 5.6 and Claude Sonnet 5.6 — Anthropic changelog (12-21)</a></div>
+    <div>· <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting" target="_blank" rel="noopener">Troubleshooting structured outputs — Claude Platform Docs</a></div>
+    <div>· <a href="https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide" target="_blank" rel="noopener">Claude Sonnet 5.6 migration guide — Claude Platform Docs</a></div>
+    <div>· <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Pricing — Claude Platform Docs</a></div>
+    <div>· <a href="https://news.ycombinator.com/item?id=51022703" target="_blank" rel="noopener">Claude 5.6 kills guaranteed JSON outputs and bills you when it fails — HN (564점)</a></div>
+    <div>· <a href="https://news.hada.io/topic?id=39572" target="_blank" rel="noopener">Anthropic, Claude 5.6부터 JSON 스키마 준수를 보장하지 않고 실패한 응답에도 과금 — GeekNews 39572</a></div>
+    <div class="tagline">AI 실험실 · 2026-12-24 (목) · 체험용 계산기·체크리스트이며 실제 가격·보안 안내가 아닙니다. 도입 전 Claude Platform 공식 문서로 확인하세요.</div>
+  </footer>
+</div>
+
+<script>
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+      document.querySelectorAll('section.panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.panel));
+      window.scrollTo({top:0, behavior:'instant'});
+    });
+  });
+
+  /* ---------- tab 1: cost calculator ---------- */
+  const USD_KRW = 1450;
+  let outPrice = 10; // $ per 1M output tokens
+  function fmtUsd(v) {
+    if (v >= 100) return '$' + v.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    if (v >= 10) return '$' + v.toFixed(1);
+    if (v >= 0.01) return '$' + v.toFixed(2);
+    if (v > 0) return '$' + v.toFixed(4);
+    return '$0.00';
+  }
+  function fmtKrw(usd) {
+    const won = Math.round(usd * USD_KRW);
+    return '≈' + won.toLocaleString('ko-KR') + '원';
+  }
+  function calcCost() {
+    const req = Math.max(0, Number(document.getElementById('c_req').value) || 0);
+    const outTok = Math.max(0, Number(document.getElementById('c_out').value) || 0);
+    const hidPct = Math.min(300, Math.max(0, Number(document.getElementById('c_hidden').value) || 0));
+    const failPct = Math.min(100, Math.max(0, Number(document.getElementById('c_fail').value) || 0));
+    const retry = Math.max(0, Math.round(Number(document.getElementById('c_retry').value) || 0));
+
+    const hidTok = outTok * hidPct / 100;
+    const perReqTokens = outTok + hidTok;
+    const perReqCost = perReqTokens / 1e6 * outPrice;
+    const base = req * outTok / 1e6 * outPrice;
+    const hid = req * hidTok / 1e6 * outPrice;
+    const failCnt = req * failPct / 100;
+    const waste = failCnt * perReqCost;
+    const retryCost = failCnt * retry * perReqCost;
+    const total = base + hid + waste + retryCost;
+
+    document.getElementById('c_base').textContent = fmtUsd(base) + ' · ' + fmtKrw(base);
+    document.getElementById('c_hid').textContent = fmtUsd(hid) + ' · ' + fmtKrw(hid);
+    document.getElementById('c_waste').textContent = fmtUsd(waste) + ' · ' + fmtKrw(waste);
+    document.getElementById('c_retrycost').textContent = fmtUsd(retryCost) + ' · ' + fmtKrw(retryCost);
+    document.getElementById('c_sum').textContent = fmtUsd(total) + ' · ' + fmtKrw(total);
+    document.getElementById('c_total').textContent = fmtUsd(total);
+
+    document.getElementById('c_failcnt').textContent = Math.round(failCnt).toLocaleString('ko-KR') + '건';
+    document.getElementById('c_perfail').textContent = fmtUsd(perReqCost);
+    document.getElementById('c_maxtok').textContent = Math.ceil(perReqTokens * 2).toLocaleString('ko-KR');
+
+    const advice = document.getElementById('c_advice');
+    if (req === 0) {
+      advice.textContent = '요청 수를 넣으면 이번 달 낭비와 대응 방법을 보여 줍니다.';
+    } else if (failCnt < 1) {
+      advice.className = 'savings';
+      advice.textContent = '이 설정에선 월 실패가 1건도 안 됩니다. 하지만 실패율은 비공개 가정이니, 실제 응답의 stop_reason을 세어 확인하세요.';
+    } else {
+      const wasteTotal = waste + retryCost;
+      const share = total > 0 ? Math.round(wasteTotal / total * 100) : 0;
+      advice.className = 'savings';
+      advice.style.background = share >= 25 ? 'rgba(248,113,113,.08)' : '';
+      advice.style.borderColor = share >= 25 ? 'rgba(248,113,113,.3)' : '';
+      advice.style.color = share >= 25 ? '#fee2e2' : '';
+      advice.innerHTML = '월 실패 <b>' + Math.round(failCnt).toLocaleString('ko-KR') + '건</b> · 낭비 <b>' + fmtUsd(wasteTotal) + ' (' + fmtKrw(wasteTotal) + ', 청구액의 ' + share + '%)</b><br>' +
+        '→ 실패 응답을 버리고 재시도 횟수를 제한하면 추가 낭비를 막을 수 있고, max_tokens를 <b>' + Math.ceil(perReqTokens * 2).toLocaleString('ko-KR') + '</b>로 올리면 잘림·실패를 줄일 수 있습니다.';
+    }
+  }
+  ['c_req','c_out','c_hidden','c_fail','c_retry'].forEach(id => {
+    document.getElementById(id).addEventListener('input', calcCost);
+  });
+  document.querySelectorAll('#c_model button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      outPrice = Number(btn.dataset.price);
+      document.querySelectorAll('#c_model button').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      calcCost();
+    });
+  });
+  const COST_PRESETS = {
+    small:   {req:1000,  out:400,  hid:30, fail:2,   retry:1, price:10},
+    startup: {req:50000, out:600,  hid:40, fail:1.5, retry:1, price:10},
+    bulk:    {req:500000,out:250,  hid:50, fail:3,   retry:1, price:20}
+  };
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = COST_PRESETS[btn.dataset.preset];
+      document.getElementById('c_req').value = p.req;
+      document.getElementById('c_out').value = p.out;
+      document.getElementById('c_hidden').value = p.hid;
+      document.getElementById('c_fail').value = p.fail;
+      document.getElementById('c_retry').value = p.retry;
+      outPrice = p.price;
+      document.querySelectorAll('#c_model button').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.price) === p.price ? 'true' : 'false'));
+      calcCost();
+    });
+  });
+
+  /* ---------- tab 2: checklist ---------- */
+  const CK_LEFT = {
+    c1: 'stop_reason 확인이 없습니다 — JSON은 end_turn, 엄격한 도구는 tool_use일 때만 파싱·실행해야 합니다.',
+    c2: 'schema_enforcement_failed 처리가 없습니다 — 응답을 버리고 대화 기록에서 빼며, 제한 횟수만 다시 보내세요.',
+    c3: 'max_tokens 여유가 부족합니다 — 생각·미반환 출력이 한도에 포함되니 예상 출력의 약 2배로 잡으세요.',
+    c4: '빠진 값을 null로 받을 준비가 없습니다 — 필수 값이 원문에 없으면 지어내거나 스키마 실패로 이어집니다.',
+    c5: 'JSON 읽기 위치·방식을 확인하지 않았습니다 — 마지막 text 블록에서, 키 이름으로 읽으세요.',
+    c6: 'SDK 예외 처리가 없습니다 — parse()는 ValidationError/AnthropicError를 내고, 자동 재시도하지 않습니다.',
+    c7: '스트리밍 대비가 없습니다 — 이벤트 간 최대 30초 공백, 미완료 도구 호출은 실행하면 안 됩니다.',
+    c8: '플랫폼 차이를 처리하지 않았습니다 — Bedrock 400 · Batch succeeded · OpenAI SDK length · 429/529 재시도.'
+  };
+  function calcChecklist() {
+    const items = document.querySelectorAll('#ck_list .check-item');
+    let done = 0; const left = [];
+    items.forEach(it => {
+      if (it.classList.contains('checked')) done++; else left.push(it.dataset.id);
+    });
+    document.getElementById('ck_score').textContent = done + ' / 8';
+    const bar = document.getElementById('ck_bar');
+    bar.className = 'bar' + (done >= 8 ? '' : done >= 4 ? ' mid' : ' bad');
+    bar.querySelector('i').style.width = Math.round(done / 8 * 100) + '%';
+    const say = document.getElementById('ck_say');
+    if (done === 8) {
+      say.className = 'say good';
+      say.textContent = '8/8 완료 — Claude 5.6 구조화 출력을 안전하게 받을 준비가 됐습니다. 실제 응답의 stop_reason을 로그로 세어 실패율을 확인하세요.';
+    } else if (done >= 4) {
+      say.className = 'say warn';
+      say.textContent = done + '/8 단계를 확인했습니다. 남은 ' + left.length + '개를 마저 확인해 보세요.';
+    } else if (done === 0) {
+      say.className = 'say';
+      say.textContent = '아직 아무것도 확인하지 않았습니다. 1번부터 하나씩 눌러 보세요.';
+    } else {
+      say.className = 'say';
+      say.textContent = done + '/8 — 앱이 깨지지 않게 남은 단계를 더 확인해 보세요.';
+    }
+    const flags = document.getElementById('ck_flags');
+    flags.style.display = left.length ? '' : 'none';
+    flags.innerHTML = left.length
+      ? left.map(id => '<li class="warn"><b><span>' + id.slice(1) + '단계 미확인</span><em>남음</em></b><small>' + CK_LEFT[id] + '</small></li>').join('')
+      : '';
+  }
+  document.querySelectorAll('#ck_list .check-item').forEach(it => {
+    it.addEventListener('click', () => { it.classList.toggle('checked'); calcChecklist(); });
+  });
+
+  /* ---------- tab 3: response quiz ---------- */
+  const QUIZ = [
+    {
+      k: 'HTTP 200 · 성공',
+      v: 'stop_reason: end_turn',
+      c: '{"name":"김준호","email":"juno@example.com"}',
+      opts: [
+        {t:'JSON을 파싱해 다음 단계로 넘긴다', ok:true, why:'정답 — end_turn + 완전한 JSON이면 스키마대로 파싱해도 됩니다.'},
+        {t:'버리고 다시 요청한다', ok:false, why:'아깝습니다 — 정상 응답(청구됨)을 버리면 요금만 두 번 냅니다.'},
+        {t:'사람에게 넘긴다', ok:false, why:'정상 응답이므로 넘길 필요가 없습니다.'}
+      ]
+    },
+    {
+      k: 'HTTP 200 · 실패 표시',
+      v: 'stop_reason: schema_enforcement_failed',
+      c: 'content: []  ·  청구됨 (빈 응답)',
+      opts: [
+        {t:'그대로 파싱해 도구를 실행한다', ok:false, why:'위험 — 스키마와 다를 수 있고, 이 도구 호출과 뒤따르는 호출도 빼야 합니다. 실행하면 금전·데이터 사고로 번집니다.'},
+        {t:'응답을 버리고, 제한 횟수만 다시 요청한다', ok:true, why:'정답 — 버리고 대화 기록·도구 실행에서 제외한 뒤 새 요청으로 재시도. 반복 실패하면 프롬프트·스키마를 점검하거나 사람에게 넘기세요.'},
+        {t:'max_tokens를 낮춰 다시 보낸다', ok:false, why:'반대입니다 — 잘림을 막으려면 max_tokens를 약 2배로 늘려야 합니다.'}
+      ]
+    },
+    {
+      k: 'HTTP 200 · 한도에 걸림',
+      v: 'stop_reason: max_tokens',
+      c: '{"name":"김준호","email":"juno@exa…  (JSON 잘림)',
+      opts: [
+        {t:'잘린 JSON을 그대로 파싱한다', ok:false, why:'파싱 오류이거나 잘못된 값이 됩니다 — max_tokens는 생각·미반환 출력까지 포함하므로 여유를 2배로.'},
+        {t:'max_tokens를 늘려 다시 요청한다', ok:true, why:'정답 — 예상 출력의 약 2배(생각 포함)로 올리고 다시 요청하세요.'},
+        {t:'요금 환불을 요청한다', ok:false, why:'공식 문서상 생성된 토큰은 청구됩니다 — 한도 부족은 내 설정 문제로, 늘려서 다시 보내야 합니다.'}
+      ]
+    },
+    {
+      k: 'HTTP 200 · 거절',
+      v: 'stop_reason: refusal',
+      c: '요청 내용을 처리할 수 없습니다.  ·  청구됨',
+      opts: [
+        {t:'파싱해서 빈 값으로 처리한다', ok:false, why:'거절 메시지가 스키마보다 우선해 스키마와 다를 수 있습니다. 빈 값으로 덮으면 잘못된 데이터가 남습니다.'},
+        {t:'기록하고 사람에게 넘긴다', ok:true, why:'정답 — 거절은 스키마 밖의 응답이므로 로그에 남기고 사람·폴백 경로로 넘기세요.'},
+        {t:'같은 요청을 무한히 반복한다', ok:false, why:'거절은 재시도로 풀리지 않습니다 — 요청을 바꾸거나 사람에게 넘기세요.'}
+      ]
+    },
+    {
+      k: 'Batch 결과 · 겉은 성공',
+      v: 'result type: succeeded  /  stop_reason: schema_enforcement_failed',
+      c: '{"partial": "…"  ·  배치 상태는 succeeded',
+      opts: [
+        {t:'succeeded이므로 결과를 그대로 쓴다', ok:false, why:'Batch API는 스키마 실패도 succeeded로 표시합니다. 안의 stop_reason을 확인해야 합니다.'},
+        {t:'버리고 재시도하거나 사람에게 넘긴다', ok:true, why:'정답 — 배치 결과도 stop_reason: schema_enforcement_failed면 실패입니다. 버리고 재요청·수동 처리하세요.'},
+        {t:'Bedrock 400 오류인지 확인한다', ok:false, why:'Bedrock은 400 오류를 주지만 Batch는 succeeded로 보입니다 — 플랫폼마다 다르게 보이는 대표 사례입니다.'}
+      ]
+    }
+  ];
+  let qIdx = 0, qScore = 0, qDone = false;
+  const qResults = new Array(QUIZ.length).fill(null);
+  function renderQuiz() {
+    const q = QUIZ[qIdx];
+    qDone = qResults[qIdx] !== null;
+    document.getElementById('q_resp').innerHTML =
+      '<div class="kv"><span class="k">응답</span><span class="v">' + q.k + '</span></div>' +
+      '<div class="kv"><span class="k">stop_reason</span><span class="v">' + q.v + '</span></div>' +
+      '<div class="kv"><span class="k">내용</span><span class="v">' + q.c + '</span></div>';
+    const acts = document.getElementById('q_actions');
+    acts.innerHTML = '';
+    q.opts.forEach((o, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn';
+      b.textContent = (i + 1) + '. ' + o.t;
+      if (qDone) {
+        b.classList.add(o.ok ? 'correct' : 'wrong');
+        b.disabled = true;
+      } else {
+        b.addEventListener('click', () => {
+          const right = o.ok;
+          qResults[qIdx] = right;
+          if (right) qScore++;
+          const say = document.getElementById('q_say');
+          say.style.display = '';
+          say.className = 'say ' + (right ? 'good' : 'bad');
+          say.textContent = (right ? '✓ ' : '✗ ') + o.why;
+          renderQuiz();
+          updateQuizScore();
+        });
+      }
+      acts.appendChild(b);
+    });
+    bootQuizSay();
+    updateQuizScore();
+    const next = document.getElementById('q_next');
+    next.textContent = qIdx === QUIZ.length - 1 ? '결과 보기' : '다음 문제 →';
+  }
+  function bootQuizSay() {
+    const say = document.getElementById('q_say');
+    if (!qDone) { say.style.display = 'none'; }
+  }
+  function updateQuizScore() {
+    document.getElementById('q_score').textContent = qScore + ' / ' + QUIZ.length;
+    const p = document.getElementById('q_progress');
+    p.innerHTML = QUIZ.map((_, i) => {
+      const r = qResults[i];
+      return '<i class="' + (r === null ? '' : (r ? 'ok' : 'ng')) + '"></i>';
+    }).join('');
+  }
+  document.getElementById('q_next').addEventListener('click', () => {
+    if (!qDone) {
+      const say = document.getElementById('q_say');
+      say.style.display = '';
+      say.className = 'say warn';
+      say.textContent = '먼저 답을 하나 골라 주세요.';
+      return;
+    }
+    if (qIdx < QUIZ.length - 1) {
+      qIdx++;
+      document.getElementById('q_say').style.display = 'none';
+      renderQuiz();
+    } else {
+      const say = document.getElementById('q_say');
+      say.style.display = '';
+      say.className = qScore === QUIZ.length ? 'say good' : (qScore >= 3 ? 'say warn' : 'say bad');
+      say.textContent = '결과: ' + qScore + ' / ' + QUIZ.length + (qScore === QUIZ.length ? ' — 완벽합니다. stop_reason 확인·실패 처리·max_tokens 2배까지 준비됐습니다.' : ' — 틀린 문제의 해설을 다시 보고, ② 대응 체크리스트도 함께 확인하세요.');
+    }
+  });
+  document.getElementById('q_reset').addEventListener('click', () => {
+    qIdx = 0; qScore = 0; qResults.fill(null);
+    document.getElementById('q_say').style.display = 'none';
+    renderQuiz();
+  });
+
+  calcCost();
+  calcChecklist();
+  renderQuiz();
+</script>
+</body>
+</html>
