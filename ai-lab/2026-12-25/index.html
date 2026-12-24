@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>로컬 AI 적합도 계산기 · 작업 잠금 체크 8단계 · 오늘의 OX 퀴즈 — AI 실험실 2026-12-25</title>
+<meta name="description" content="Neutrino-2(26B 추론 모델, 4.8GB)와 OpenAI Sound·Codex MIDI 거절 소식으로 만든 2026-12-25 AI 브리핑 실험실. 내 맥에서 돌아가나 계산기, AI 작업 잠금 대비 체크리스트, 오늘의 소식 OX 퀴즈." />
+<style>
+  :root{
+    --bg:#0f1117; --card:#181b24; --card2:#1f2330; --border:#272b38;
+    --text:#f3f4f6; --muted:#9ca3af; --accent:#60a5fa; --green:#34d399;
+    --amber:#fbbf24; --red:#f87171; --violet:#a78bfa; --pink:#f472b6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.55;
+    padding:20px 14px calc(28px + env(safe-area-inset-bottom));word-break:keep-all;
+  }
+  .container{max-width:560px;margin:0 auto}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(96,165,250,.15);color:var(--accent);margin-bottom:8px}
+  h1{font-size:21px;margin:0 0 6px;letter-spacing:-.02em;line-height:1.3}
+  .subtitle{color:var(--muted);font-size:13.5px;margin:0}
+  nav.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin:16px 0;position:sticky;top:6px;z-index:5}
+  nav.tabs button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:9px 3px;border-radius:9px;cursor:pointer;font-family:inherit;line-height:1.3}
+  nav.tabs button[aria-selected="true"]{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+  section.panel{display:none}
+  section.panel.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:14.5px;margin:0 0 4px;letter-spacing:-.01em}
+  .card p.lead{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  .btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .btn{appearance:none;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:11.5px;font-weight:600;padding:7px 10px;border-radius:9px;cursor:pointer;font-family:inherit}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.45);color:#dbeafe}
+  .out{background:#12151d;border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .out-head span{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+  .score-big{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+  .bar{height:10px;border-radius:999px;background:#1b1f2b;border:1px solid var(--border);overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;width:0%;background:var(--green);transition:width .2s ease,background .2s ease}
+  .bar.mid>i{background:var(--amber)}
+  .bar.bad>i{background:var(--red)}
+  .say{font-size:13px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(96,165,250,.10);border:1px solid rgba(96,165,250,.3);color:#dbeafe}
+  .say.good{background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.3);color:#d1fae5}
+  .say.bad{background:rgba(248,113,113,.10);border-color:rgba(248,113,113,.3);color:#fee2e2}
+  .say.warn{background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.3);color:#fef3c7}
+  .flag-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .flag-list li{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px}
+  .flag-list li b{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+  .flag-list li b em{font-style:normal;font-size:11px;font-weight:700;white-space:nowrap}
+  .flag-list li small{display:block;color:var(--muted);font-size:11.2px;margin-top:2px;line-height:1.45}
+  .flag-list li.warn{border-color:rgba(251,191,36,.35)}
+  .flag-list li.warn em{color:var(--amber)}
+  .flag-list li.bad{border-color:rgba(248,113,113,.35)}
+  .flag-list li.bad em{color:var(--red)}
+  .flag-list li.ok{border-color:rgba(52,211,153,.3)}
+  .flag-list li.ok em{color:var(--green)}
+  .check-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .check-item{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:10px 11px;cursor:pointer}
+  .check-item .box{width:20px;height:20px;flex:0 0 20px;border-radius:6px;border:1.5px solid #3b4253;background:#151925;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;margin-top:1px}
+  .check-item.checked{border-color:rgba(52,211,153,.45)}
+  .check-item.checked .box{background:rgba(52,211,153,.25);border-color:var(--green);color:#a7f3d0}
+  .check-item p{margin:0;font-size:12.5px}
+  .check-item p small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  .metrics{display:flex;gap:8px;margin-top:2px;flex-wrap:wrap}
+  .metric{flex:1 1 28%;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px;text-align:center}
+  .metric b{display:block;font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}
+  .metric small{font-size:10.5px;color:var(--muted);line-height:1.35;display:block;margin-top:2px}
+  .metric.good b{color:var(--green)} .metric.bad b{color:var(--red)} .metric.warn b{color:var(--amber)}
+  ul.notes{margin:10px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted)}
+  ul.notes li{margin-bottom:5px}
+  ul.notes b{color:var(--text);font-weight:600}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chip{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+  .chip.bad{color:var(--red);border-color:rgba(248,113,113,.4)}
+  .chip.warn{color:var(--amber);border-color:rgba(251,191,36,.4)}
+  .chip.good{color:var(--green);border-color:rgba(52,211,153,.4)}
+  /* calculator */
+  .field-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+  .field-row label{font-size:12px;color:var(--muted);font-weight:600;flex:1 1 auto}
+  .field-row label small{display:block;font-weight:400;font-size:10.5px;margin-top:1px}
+  .field-row input[type=number]{
+    width:112px;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:9px;
+    padding:8px 9px;font-size:13px;font-family:inherit;text-align:right;font-variant-numeric:tabular-nums;
+  }
+  .field-row input[type=number]:focus{outline:none;border-color:var(--accent)}
+  .seg{display:flex;gap:4px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:3px;flex-wrap:wrap}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:600;padding:6px 9px;border-radius:8px;cursor:pointer;font-family:inherit}
+  .seg button[aria-pressed="true"]{background:rgba(96,165,250,.2);color:#dbeafe;box-shadow:inset 0 0 0 1px rgba(96,165,250,.45)}
+  .breakdown{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .bd-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:7px 10px;font-size:11.8px}
+  .bd-row span{color:var(--muted)}
+  .bd-row b{font-variant-numeric:tabular-nums}
+  .bd-row.bad{border-color:rgba(248,113,113,.35)}
+  .bd-row.bad b{color:var(--red)}
+  .bd-row.total{border-color:rgba(96,165,250,.4)}
+  .bd-row.total b{color:var(--accent);font-size:14px}
+  .savings{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.3);font-size:12.5px;color:#d1fae5}
+  .savings b{font-variant-numeric:tabular-nums}
+  .savings.warn{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.3);color:#fef3c7}
+  .savings.bad{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.3);color:#fee2e2}
+  /* quiz */
+  .quiz-resp{background:#12151d;border:1px solid var(--border);border-radius:11px;padding:11px 12px;margin-top:10px;font-size:12px}
+  .quiz-resp .kv{display:flex;gap:8px;margin-bottom:4px}
+  .quiz-resp .k{color:var(--muted);min-width:76px;font-size:11px;font-weight:700}
+  .quiz-resp .v{font-size:12px;color:var(--text);word-break:keep-all;line-height:1.5}
+  .quiz-resp code{background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:1px 5px;font-size:11px}
+  .quiz-actions{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .quiz-actions .btn{text-align:left;padding:9px 11px;font-size:12px}
+  .quiz-actions .btn.correct{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.12)}
+  .quiz-actions .btn.wrong{border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.12)}
+  .quiz-progress{display:flex;gap:5px;margin-top:8px}
+  .quiz-progress i{flex:1;height:5px;border-radius:999px;background:#1b1f2b;border:1px solid var(--border)}
+  .quiz-progress i.ok{background:var(--green);border-color:var(--green)}
+  .quiz-progress i.ng{background:var(--red);border-color:var(--red)}
+  footer{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.7}
+  footer a{color:var(--accent);text-decoration:none;word-break:break-all}
+  .tagline{font-size:11.5px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">AI 실험실 · 2026-12-25 (금)</span>
+    <h1>로컬 AI는 내 맥에서 돌아갈까 — 적합도 계산·잠금 체크·오늘의 OX</h1>
+    <p class="subtitle">26B 추론 모델을 4.8GB로 줄인 Neutrino-2, 그리고 Sound 출시 다음 날 Codex가 MIDI 작곡을 거절한 일. 오늘 소식으로 만든 3개 탭입니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-panel="p1">① 로컬 AI 적합도</button>
+    <button role="tab" aria-selected="false" data-panel="p2">② 작업 잠금 체크 8단계</button>
+    <button role="tab" aria-selected="false" data-panel="p3">③ 오늘의 OX 퀴즈</button>
+  </nav>
+
+  <!-- ========== TAB 1 ========== -->
+  <section class="panel active" id="p1" role="tabpanel">
+    <div class="card">
+      <h2>내 기기에서 이 모델이 돌아갈까?</h2>
+      <p class="lead">Fermion Research가 공개한 <b style="color:var(--text)">Neutrino-2</b>는 26.4B 추론 모델을 <b style="color:var(--text)">4.8GB</b>로 압축해 팬 없는 16GB M5 맥북에어에서 초당 100토큰을 냅니다. 내 기기 RAM과 모델 크기·문맥 길이를 넣어 대략 계산해 보세요.</p>
+
+      <div class="btn-row" style="margin-bottom:8px">
+        <button class="btn" type="button" data-mpreset="air">16GB 맥북에어 + Neutrino-2</button>
+        <button class="btn" type="button" data-mpreset="old">8GB 노트북 + Neutrino-2</button>
+        <button class="btn" type="button" data-mpreset="mini">36GB 맥미니 + 공식 19.5GB</button>
+        <button class="btn" type="button" data-mpreset="studio">128GB + Qwen4 16비트</button>
+      </div>
+
+      <div class="field-row">
+        <label for="m_ram">내 기기 RAM (GB)<small>맥북에어 16 · 맥미니 24/36 · 맥스튜디오 64~512</small></label>
+        <input type="number" id="m_ram" min="1" step="1" value="16" inputmode="numeric" />
+      </div>
+      <div class="field-row">
+        <label for="m_size">모델 파일 크기 (GB)<small>압축된 가중치 파일 크기 그대로</small></label>
+        <input type="number" id="m_size" min="0.1" step="0.1" value="4.8" inputmode="numeric" />
+      </div>
+      <div class="field-row">
+        <label for="m_ctx">문맥 길이 (K 토큰)<small>긴 질문·문서를 한 번에 넣을 길이 · 32 = 약 2만 4천 단어</small></label>
+        <input type="number" id="m_ctx" min="0" step="1" value="131" inputmode="numeric" />
+      </div>
+      <div class="chips">
+        <span class="chip">모델 예시: Neutrino-2 4.8</span>
+        <span class="chip">Gemma 4 12B 7.0</span>
+        <span class="chip">Inkling-2-Mini 공식 19.5</span>
+        <span class="chip">Qwen4-35B-A3B 16비트 113.6</span>
+        <span class="chip">Mistral-Large-3 675B 681.5</span>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>필요 RAM (가중치 + 문맥 + OS 여유 4GB)</span>
+          <span class="score-big" id="m_need">0GB</span>
+        </div>
+        <div class="bar" id="m_bar"><i></i></div>
+        <div class="breakdown">
+          <div class="bd-row"><span>모델 가중치</span><b id="m_w">0GB</b></div>
+          <div class="bd-row"><span>+ 문맥 메모리 (K토큰 × 0.012GB)</span><b id="m_kv">0GB</b></div>
+          <div class="bd-row"><span>+ OS·앱 여유분</span><b id="m_os">4GB</b></div>
+          <div class="bd-row total"><span>합계 / 내 RAM</span><b id="m_sum">0GB / 16GB</b></div>
+        </div>
+        <div class="metrics" style="margin-top:10px">
+          <div class="metric" id="m_left_box"><b id="m_left">0GB</b><small>남는 RAM</small></div>
+          <div class="metric"><b id="m_maxctx">0K</b><small>95% 선까지 최대 문맥</small></div>
+          <div class="metric"><b id="m_use">0%</b><small>RAM 사용률</small></div>
+        </div>
+        <div class="savings" id="m_advice">값을 넣으면 돌아가는지 알려 줍니다.</div>
+      </div>
+
+      <ul class="notes">
+        <li><b>공식 실측(Neutrino-2, 16GB M5 맥북에어):</b> 드래프트 없이 44.4 tok/s · 131MB 드래프트 헤드로 102.1 tok/s · CPU만 17.3 tok/s · 131K 문맥 포함 6.3GB RAM · H100 1대 2,073 tok/s.</li>
+        <li><b>정확도:</b> 9개 벤치마크 평균 86.97% vs 공식판(19.5GB) 88.01% → <b>98.8% 유지</b> (개발사 자체 측정). MMLU-Pro 82.2% · GPQA-Diamond 78.8%.</li>
+        <li><b>계산 가정:</b> 문맥 메모리는 Neutrino-2의 131K=약 1.5GB에서 역산한 K토큰당 0.012GB입니다. 모델·런타임(양자화·KV 압축)에 따라 달라지는 <b>대략치</b>입니다.</li>
+      </ul>
+
+      <h2 style="margin-top:16px">라이선스 자가 점검 — 우리 회사는 무료로 써도 되나?</h2>
+      <p class="lead">Fermion Community License 1.1: 연구·교육·개인은 무료, <b style="color:var(--text)">연매출 100만 달러 미만이면서 투자 유치 100만 달러 미만</b>인 기업도 1회 등록하면 무료입니다.</p>
+      <div class="field-row">
+        <label for="l_rev">회사 연매출 (만 달러)<small>100 = 100만 달러</small></label>
+        <input type="number" id="l_rev" min="0" step="10" value="0" inputmode="numeric" />
+      </div>
+      <div class="field-row">
+        <label for="l_fund">누적 투자 유치 (만 달러)<small>100 = 100만 달러</small></label>
+        <input type="number" id="l_fund" min="0" step="10" value="0" inputmode="numeric" />
+      </div>
+      <div class="out">
+        <div class="out-head">
+          <span>결과</span>
+          <span class="score-big" id="l_result" style="font-size:17px">무료 (1회 등록)</span>
+        </div>
+        <div class="say" id="l_say">개인·연구·교육 용도라면 조건과 관계없이 무료입니다.</div>
+      </div>
+      <ul class="notes">
+        <li><b>주의:</b> 이 계산기는 체험용입니다. 실제 사용 전 <a href="https://huggingface.co/FermionResearch/Neutrino-2" target="_blank" rel="noopener" style="color:var(--accent)">모델 카드의 LICENSE.md</a>와 배포처 안내를 확인하세요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 2 ========== -->
+  <section class="panel" id="p2" role="tabpanel">
+    <div class="card">
+      <h2>AI가 ‘완성 파일’만 준다면 — 요청 전 8단계 체크</h2>
+      <p class="lead">OpenAI는 12-23 Sound를 내놓으면서 효과음·음악·음성을 고음질 파일로 만들어 줬지만, 다음 날 Codex는 <b style="color:var(--text)">원본 MIDI·악보·코드로 작곡하는 요청</b>을 거절하기 시작했습니다. 같은 일이 내 작업에 생기지 않게 미리 점검하세요. 하나씩 눌러 체크할 수 있습니다.</p>
+
+      <div class="check-list" id="ck_list">
+        <div class="check-item" data-id="c1"><span class="box">✓</span><p>1. 원하는 산출물 형식을 요청 첫 줄에 적는다<small>‘편집 가능한 MIDI·SVG·소스코드’인지 ‘완성된 WAV·PNG·영상’인지 먼저 못 박기</small></p></div>
+        <div class="check-item" data-id="c2"><span class="box">✓</span><p>2. ‘완성 파일’은 이어서 고칠 수 없다는 차이를 적는다<small>MIDI는 노트·악기·타이밍을 한 줄씩 수정 · WAV는 한 덩어리 음원</small></p></div>
+        <div class="check-item" data-id="c3"><span class="box">✓</span><p>3. 새 플러그인·기능이 켜진 날 기존 작업 1건을 먼저 테스트한다<small>Sound처럼 새 기능이 들어오면 기존 요청이 거절될 수 있음 · 어제 되던 일이 오늘 안 될 수 있음</small></p></div>
+        <div class="check-item" data-id="c4"><span class="box">✓</span><p>4. 거절되면 플러그인을 끄고 다시 시도한다<small>데스크톱: Plugins → Installed → Sound 토글 · Codex CLI: <code>/plugins</code> → Sound → Space</small></p></div>
+        <div class="check-item" data-id="c5"><span class="box">✓</span><p>5. 같은 요청을 API·다른 모델·다른 창에서 한 번 더 테스트한다<small>제품 설정에 막힌 것인지 모델 자체 제한인지 가르는 가장 빠른 방법</small></p></div>
+        <div class="check-item" data-id="c6"><span class="box">✓</span><p>6. 핵심 산출물은 백업 모델·로컬 모델로 같은 결과를 낼 수 있게 해 둔다<small>예: 4.8GB 로컬 모델에 같은 요청을 돌려 두는 예비 경로</small></p></div>
+        <div class="check-item" data-id="c7"><span class="box">✓</span><p>7. 저작권·초상권 기준을 요청에 적는다<small>원곡·특정 아티스트 스타일·실존 인물 목소리는 피하고 ‘완전 창작’임을 명시</small></p></div>
+        <div class="check-item" data-id="c8"><span class="box">✓</span><p>8. 납품·계약서에 ‘원본 포맷’을 명시하고 반려 기준을 정한다<small>예: ‘납품물은 편집 가능한 프로젝트 파일 포함, 미포함 시 수정 1회 무상’</small></p></div>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>대비 준비</span>
+          <span class="score-big" id="ck_score">0 / 8</span>
+        </div>
+        <div class="bar" id="ck_bar"><i></i></div>
+        <div class="say" id="ck_say">아직 아무것도 확인하지 않았습니다. 1번부터 하나씩 눌러 보세요.</div>
+        <ul class="flag-list" id="ck_flags"></ul>
+      </div>
+
+      <ul class="notes">
+        <li><b>무슨 일이 있었나:</b> 12-24 GitHub openai/codex #70477에 “Sound 통합 이후 MIDI·악보·코드 작곡을 거절한다”는 보고. 오케스트라 편곡 템플릿에 악기 44개·효과 5개를 세팅했는데 <b>음표는 0개</b>가 됐다는 사례도 올라왔습니다.</li>
+        <li><b>확인 상태:</b> Sound 스킬·시스템 지시문에 “직접 음악을 작곡하지 말 것” 문구가 있다는 보고, OpenAI 직원이 ‘의도된 제한’이라 했다는 X 전언이 있지만 <b>공식 확인은 아직 없습니다</b>. API·Playground에서는 여전히 MIDI가 나온다는 사용자 테스트도 있습니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 3 ========== -->
+  <section class="panel" id="p3" role="tabpanel">
+    <div class="card">
+      <h2>오늘 소식, 맞는 말일까? — OX 5문제</h2>
+      <p class="lead">12-24~25 AI 브리핑 6건에서 뽑은 문장입니다. O(맞다) 또는 X(아니다)를 골라 보세요.</p>
+
+      <div class="quiz-resp" id="q_resp"></div>
+      <div class="quiz-actions" id="q_actions"></div>
+      <div class="say" id="q_say" style="display:none"></div>
+      <div class="out-head" style="margin-top:12px">
+        <span>정답</span>
+        <span class="score-big" id="q_score" style="font-size:16px">0 / 5</span>
+      </div>
+      <div class="quiz-progress" id="q_progress"></div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn primary" type="button" id="q_next">다음 문제 →</button>
+        <button class="btn" type="button" id="q_reset">처음부터</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div><b style="color:var(--text)">오늘의 출처</b></div>
+    <div>· <a href="https://www.fermionresearch.com/research/neutrino-2/" target="_blank" rel="noopener">Neutrino-2: Frontier 26B Reasoning in 4.8 GB — Fermion Research (12-24)</a></div>
+    <div>· <a href="https://huggingface.co/FermionResearch/Neutrino-2" target="_blank" rel="noopener">FermionResearch/Neutrino-2 — Hugging Face (Fermion Community License 1.1)</a></div>
+    <div>· <a href="https://deploymentsafety.openai.com/sound" target="_blank" rel="noopener">Sound System Card — OpenAI Deployment Safety Hub (12-23)</a></div>
+    <div>· <a href="https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex" target="_blank" rel="noopener">Generating sound in ChatGPT and Codex — OpenAI Help Center (12-24)</a></div>
+    <div>· <a href="https://github.com/openai/codex/issues/70477" target="_blank" rel="noopener">openai/codex #70477 — Models generate MIDI, music notation, or compose music at all… (12-24)</a></div>
+    <div>· <a href="https://community.openai.com/t/sound-generation-in-chatgpt-and-codex/1447015" target="_blank" rel="noopener">Sound generation in ChatGPT and Codex — OpenAI Developer Community</a></div>
+    <div>· <a href="https://www.bbc.com/news/articles/cqdrrd642v36o" target="_blank" rel="noopener">Sale of Meta smart glasses banned in Netherlands — BBC (12-24)</a></div>
+    <div class="tagline">AI 실험실 · 2026-12-25 (금) · 체험용 계산기·체크리스트·퀴즈이며 실제 라이선스·성능 안내가 아닙니다. 도입 전 원문과 공식 문서로 확인하세요.</div>
+  </footer>
+</div>
+
+<script>
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+      document.querySelectorAll('section.panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.panel));
+      window.scrollTo({top:0, behavior:'instant'});
+    });
+  });
+
+  /* ---------- tab 1: local AI fit calculator ---------- */
+  const KV_PER_K = 0.012; // GB per 1K tokens (assumption)
+  const OS_BUDGET = 4;    // GB
+  function fmtGb(v) { return (Math.round(v * 10) / 10).toFixed(1) + 'GB'; }
+  function calcModel() {
+    const ram = Math.max(1, Number(document.getElementById('m_ram').value) || 0);
+    const size = Math.max(0, Number(document.getElementById('m_size').value) || 0);
+    const ctx = Math.max(0, Number(document.getElementById('m_ctx').value) || 0);
+    const kv = ctx * KV_PER_K;
+    const need = size + kv + OS_BUDGET;
+    const left = ram - need;
+    const usePct = Math.round(need / ram * 100);
+
+    document.getElementById('m_need').textContent = fmtGb(need);
+    document.getElementById('m_w').textContent = fmtGb(size);
+    document.getElementById('m_kv').textContent = fmtGb(kv);
+    document.getElementById('m_os').textContent = OS_BUDGET + 'GB';
+    document.getElementById('m_sum').textContent = fmtGb(need) + ' / ' + Math.round(ram) + 'GB';
+    document.getElementById('m_left').textContent = (left >= 0 ? '' : '−') + fmtGb(Math.abs(left));
+    document.getElementById('m_use').textContent = usePct + '%';
+
+    const maxCtx = Math.max(0, (ram * 0.95 - size - OS_BUDGET) / KV_PER_K);
+    document.getElementById('m_maxctx').textContent = maxCtx >= 1 ? Math.round(maxCtx).toLocaleString('ko-KR') + 'K' : '0K';
+
+    const bar = document.getElementById('m_bar');
+    const fill = Math.min(100, usePct);
+    bar.querySelector('i').style.width = fill + '%';
+    const say = document.getElementById('m_advice');
+    const leftBox = document.getElementById('m_left_box');
+    if (size + OS_BUDGET > ram) {
+      bar.className = 'bar bad';
+      leftBox.className = 'metric bad';
+      say.className = 'savings bad';
+      say.innerHTML = '가중치(' + fmtGb(size) + ') + OS 여유분(' + OS_BUDGET + 'GB)만으로도 내 RAM(' + Math.round(ram) + 'GB)을 넘습니다. 이 기기에서는 이 크기 모델을 돌리기 어렵습니다. 16GB 맥북에어에서 4.8GB 모델처럼 더 작은 압축 모델을 찾아보세요.';
+    } else if (usePct <= 80) {
+      bar.className = 'bar';
+      leftBox.className = 'metric good';
+      say.className = 'savings';
+      say.innerHTML = '돌아갑니다 — 남는 RAM <b>' + fmtGb(left) + '</b> (사용률 ' + usePct + '%). 95% 선까지 문맥을 최대 <b>' + (maxCtx >= 1 ? Math.round(maxCtx).toLocaleString('ko-KR') + 'K 토큰' : '거의 없음') + '</b>까지 늘릴 수 있습니다.';
+    } else if (usePct <= 95) {
+      bar.className = 'bar mid';
+      leftBox.className = 'metric warn';
+      say.className = 'savings warn';
+      say.innerHTML = '빠듯합니다 — 남는 RAM <b>' + fmtGb(left) + '</b> (사용률 ' + usePct + '%). 브라우저·코딩 도구를 닫거나 문맥을 <b>' + (maxCtx >= 1 ? Math.round(maxCtx).toLocaleString('ko-KR') + 'K 토큰' : '0') + '</b> 이하로 줄여 보세요.';
+    } else {
+      bar.className = 'bar bad';
+      leftBox.className = 'metric bad';
+      say.className = 'savings bad';
+      say.innerHTML = 'RAM이 부족합니다 — 필요 <b>' + fmtGb(need) + '</b> vs 내 RAM ' + Math.round(ram) + 'GB. 문맥을 줄이거나 더 작은 모델을 쓰세요. (95% 선까지 문맥은 ' + (maxCtx >= 1 ? Math.round(maxCtx).toLocaleString('ko-KR') + 'K' : '0') + ')';
+    }
+  }
+  ['m_ram','m_size','m_ctx'].forEach(id => {
+    document.getElementById(id).addEventListener('input', calcModel);
+  });
+  const MODEL_PRESETS = {
+    air:    {ram:16,  size:4.8,   ctx:131},
+    old:    {ram:8,   size:4.8,   ctx:32},
+    mini:   {ram:36,  size:19.53, ctx:32},
+    studio: {ram:128, size:113.6, ctx:32}
+  };
+  document.querySelectorAll('[data-mpreset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = MODEL_PRESETS[btn.dataset.mpreset];
+      document.getElementById('m_ram').value = p.ram;
+      document.getElementById('m_size').value = p.size;
+      document.getElementById('m_ctx').value = p.ctx;
+      calcModel();
+    });
+  });
+
+  function calcLicense() {
+    const rev = Math.max(0, Number(document.getElementById('l_rev').value) || 0);
+    const fund = Math.max(0, Number(document.getElementById('l_fund').value) || 0);
+    const res = document.getElementById('l_result');
+    const say = document.getElementById('l_say');
+    if (rev < 100 && fund < 100) {
+      res.textContent = '무료 (1회 등록)';
+      res.style.color = 'var(--green)';
+      say.className = 'say good';
+      say.textContent = '연매출·투자 모두 100만 달러 미만 — 조건을 충족해 1회 등록 후 무료로 쓸 수 있습니다(개인·연구·교육은 조건 없이 무료).';
+    } else {
+      res.textContent = '별도 상업 라이선스';
+      res.style.color = 'var(--red)';
+      say.className = 'say bad';
+      say.textContent = '연매출 또는 투자 유치가 100만 달러 이상 — Fermion Research의 상업 라이선스(fermionresearch.com/deploy)가 필요합니다. 개인·연구·교육 용도는 조건과 별개로 무료입니다.';
+    }
+  }
+  ['l_rev','l_fund'].forEach(id => document.getElementById(id).addEventListener('input', calcLicense));
+
+  /* ---------- tab 2: checklist ---------- */
+  const CK_LEFT = {
+    c1: '요청 첫 줄에 산출물 형식을 적지 않았습니다 — ‘편집 가능한 MIDI·SVG·코드’인지 ‘완성 WAV·PNG’인지 먼저 못 박으세요.',
+    c2: '완성 파일은 이어서 고칠 수 없다는 차이를 적지 않았습니다 — MIDI는 노트 한 줄씩 수정, WAV는 한 덩어리 음원입니다.',
+    c3: '새 플러그인이 켜진 날 기존 작업 1건을 먼저 테스트하지 않았습니다 — Sound처럼 기존 요청이 거절될 수 있습니다.',
+    c4: '거절되면 플러그인을 끄는 경로를 확인하지 않았습니다 — Plugins → Installed → Sound 토글, Codex CLI는 /plugins → Sound → Space.',
+    c5: 'API·다른 모델·다른 창에서 같은 요청을 한 번 더 테스트하지 않았습니다 — 제품 설정인지 모델 제한인지 가릅니다.',
+    c6: '백업 모델·로컬 모델로 같은 결과를 낼 수 있게 해 두지 않았습니다 — 예비 경로(4.8GB 로컬 모델 등)를 준비하세요.',
+    c7: '저작권·초상권 기준을 요청에 적지 않았습니다 — 원곡·특정 아티스트 스타일·실존 인물 목소리는 피하고 ‘완전 창작’임을 명시하세요.',
+    c8: '납품·계약서에 ‘원본 포맷’과 반려 기준을 정하지 않았습니다 — 예: 편집 가능한 프로젝트 파일 미포함 시 수정 1회 무상.'
+  };
+  function calcChecklist() {
+    const items = document.querySelectorAll('#ck_list .check-item');
+    let done = 0; const left = [];
+    items.forEach(it => {
+      if (it.classList.contains('checked')) done++; else left.push(it.dataset.id);
+    });
+    document.getElementById('ck_score').textContent = done + ' / 8';
+    const bar = document.getElementById('ck_bar');
+    bar.className = 'bar' + (done >= 8 ? '' : done >= 4 ? ' mid' : ' bad');
+    bar.querySelector('i').style.width = Math.round(done / 8 * 100) + '%';
+    const say = document.getElementById('ck_say');
+    if (done === 8) {
+      say.className = 'say good';
+      say.textContent = '8/8 완료 — 한 플러그인 때문에 작업이 막혀도 같은 결과를 낼 예비 경로가 준비됐습니다. 새 기능이 켜질 때마다 3번 한 가지만 다시 해 보세요.';
+    } else if (done >= 4) {
+      say.className = 'say warn';
+      say.textContent = done + '/8 단계를 확인했습니다. 남은 ' + left.length + '개를 마저 확인해 보세요.';
+    } else if (done === 0) {
+      say.className = 'say';
+      say.textContent = '아직 아무것도 확인하지 않았습니다. 1번부터 하나씩 눌러 보세요.';
+    } else {
+      say.className = 'say';
+      say.textContent = done + '/8 — 핵심 산출물이 한 플러그인·한 모델에 묶이지 않게 남은 단계를 더 확인해 보세요.';
+    }
+    const flags = document.getElementById('ck_flags');
+    flags.style.display = left.length ? '' : 'none';
+    flags.innerHTML = left.length
+      ? left.map(id => '<li class="warn"><b><span>' + id.slice(1) + '단계 미확인</span><em>남음</em></b><small>' + CK_LEFT[id] + '</small></li>').join('')
+      : '';
+  }
+  document.querySelectorAll('#ck_list .check-item').forEach(it => {
+    it.addEventListener('click', () => { it.classList.toggle('checked'); calcChecklist(); });
+  });
+
+  /* ---------- tab 3: OX quiz ---------- */
+  const QUIZ = [
+    {
+      k: 'OpenAI Sound · 12-23',
+      v: '“Sound는 기존 오디오를 편집하거나 목소리를 복제할 수 있고, API로도 쓸 수 있다.”',
+      c: '유료 ChatGPT 플랜(Go 이상) 웹·데스크톱에서 텍스트로 새 소리를 만든다',
+      opts: [
+        {t:'O — 맞다', ok:false, why:'아니요 — Sound는 텍스트로 새 오디오만 만듭니다. 업로드한 오디오 편집·목소리 복제·노래(가사·가창)는 지원하지 않고, API에서도 아직 제공하지 않습니다.'},
+        {t:'X — 아니다', ok:true, why:'정답 — 새 소리 생성 전용입니다. 수정은 ‘비를 더 작게, 천둥을 2초 늦춰’처럼 결과를 다시 묘사하는 방식이고, 유료 플랜 웹·데스크톱에서만 씁니다.'}
+      ]
+    },
+    {
+      k: 'Codex MIDI · 12-24',
+      v: '“Codex는 Sound 플러그인을 꺼도 원본 MIDI 작곡 요청을 거절했다는 보고가 여러 건 올라왔다.”',
+      c: 'GitHub openai/codex #70477 · Hacker News 342점',
+      opts: [
+        {t:'O — 맞다', ok:true, why:'정답 — 플러그인·설정에서 Sound를 꺼도 거절했고, 꺼 둔 플러그인을 다시 설치하라고 안내했다는 보고가 여러 건 올라왔습니다. 같은 대화에서 어제까지 되던 일이라는 증언도 있습니다.'},
+        {t:'X — 아니다', ok:false, why:'아니요 — GitHub #70477과 OpenAI 커뮤니티에 ‘플러그인을 꺼도 계속 거절한다’는 보고가 여러 건 있습니다.'}
+      ]
+    },
+    {
+      k: 'Neutrino-2 · 12-24',
+      v: '“26B 모델을 4.8GB로 줄이고도 공식판(19.5GB) 정확도의 98.8%를 유지했다 — 개발사 자체 측정 기준.”',
+      c: 'Fermion Research · 9개 벤치마크 · 11,689개 프롬프트',
+      opts: [
+        {t:'O — 맞다', ok:true, why:'정답 — 9개 벤치마크 평균 86.97% vs 88.01%로 98.8%를 유지했습니다(개발사 자체 측정). 다만 GPQA-Diamond는 85.6→78.8%로 하락이 컸습니다.'},
+        {t:'X — 아니다', ok:false, why:'아니요 — 개발사 자체 측정으로 9개 벤치마크 평균의 98.8%를 유지했습니다. 독립 검증은 아직 없습니다.'}
+      ]
+    },
+    {
+      k: 'OpenAI 프리빌트 에이전트 · 12-23',
+      v: '“코드리뷰 에이전트는 읽기 전용 GitHub 권한으로 보고서만 내고, 정확도·오탐률 수치는 공개되지 않았다.”',
+      c: 'Agents API 베타 · openai-code-review-v1 · openai-ci-v1 · openai-security-v1',
+      opts: [
+        {t:'O — 맞다', ok:true, why:'정답 — 세 에이전트 모두 머지·승인·수정 권한이 없고, 읽기 전용 토큰을 Vault에 보관해 보고서만 냅니다. 정확도·오탐률·벤치마크는 공개되지 않았습니다.'},
+        {t:'X — 아니다', ok:false, why:'아니요 — 권한은 읽기 전용이고 정확도·오탐률 수치는 공개되지 않았습니다.'}
+      ]
+    },
+    {
+      k: '네덜란드 법원 · 12-24',
+      v: '“법원은 Meta 스마트 글래스의 판매뿐 아니라, 이미 산 사람이 쓰는 것도 금지했다.”',
+      c: '암스테르담 지방법원 · GDPR · 판매 금지 + 처리 제한',
+      opts: [
+        {t:'O — 맞다', ok:false, why:'아니요 — 판매 금지와 개인정보 처리·AI 학습 제한입니다. 이미 구매한 안경을 쓰는 것 자체는 금지하지 않았습니다.'},
+        {t:'X — 아니다', ok:true, why:'정답 — 판매(직접·제3자)와 유효한 근거 없는 촬영·음성 처리·AI 학습이 제한 대상이고, 기존 구매분 사용은 불법으로 보지 않았습니다. Meta는 항소 예정입니다.'}
+      ]
+    }
+  ];
+  let qIdx = 0, qScore = 0, qDone = false;
+  const qResults = new Array(QUIZ.length).fill(null);
+  function renderQuiz() {
+    const q = QUIZ[qIdx];
+    qDone = qResults[qIdx] !== null;
+    document.getElementById('q_resp').innerHTML =
+      '<div class="kv"><span class="k">소식</span><span class="v"><b>' + q.k + '</b></span></div>' +
+      '<div class="kv"><span class="k">문장</span><span class="v">' + q.v + '</span></div>' +
+      '<div class="kv"><span class="k">참고</span><span class="v" style="color:var(--muted)">' + q.c + '</span></div>';
+    const acts = document.getElementById('q_actions');
+    acts.innerHTML = '';
+    q.opts.forEach((o) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn';
+      b.textContent = o.t;
+      if (qDone) {
+        b.classList.add(o.ok ? 'correct' : 'wrong');
+        b.disabled = true;
+      } else {
+        b.addEventListener('click', () => {
+          const right = o.ok;
+          qResults[qIdx] = right;
+          if (right) qScore++;
+          const say = document.getElementById('q_say');
+          say.style.display = '';
+          say.className = 'say ' + (right ? 'good' : 'bad');
+          say.textContent = (right ? '✓ ' : '✗ ') + o.why;
+          renderQuiz();
+          updateQuizScore();
+        });
+      }
+      acts.appendChild(b);
+    });
+    bootQuizSay();
+    updateQuizScore();
+    const next = document.getElementById('q_next');
+    next.textContent = qIdx === QUIZ.length - 1 ? '결과 보기' : '다음 문제 →';
+  }
+  function bootQuizSay() {
+    const say = document.getElementById('q_say');
+    if (!qDone) { say.style.display = 'none'; }
+  }
+  function updateQuizScore() {
+    document.getElementById('q_score').textContent = qScore + ' / ' + QUIZ.length;
+    const p = document.getElementById('q_progress');
+    p.innerHTML = QUIZ.map((_, i) => {
+      const r = qResults[i];
+      return '<i class="' + (r === null ? '' : (r ? 'ok' : 'ng')) + '"></i>';
+    }).join('');
+  }
+  document.getElementById('q_next').addEventListener('click', () => {
+    if (!qDone) {
+      const say = document.getElementById('q_say');
+      say.style.display = '';
+      say.className = 'say warn';
+      say.textContent = '먼저 O 또는 X를 골라 주세요.';
+      return;
+    }
+    if (qIdx < QUIZ.length - 1) {
+      qIdx++;
+      document.getElementById('q_say').style.display = 'none';
+      renderQuiz();
+    } else {
+      const say = document.getElementById('q_say');
+      say.style.display = '';
+      say.className = qScore === QUIZ.length ? 'say good' : (qScore >= 3 ? 'say warn' : 'say bad');
+      say.textContent = '결과: ' + qScore + ' / ' + QUIZ.length + (qScore === QUIZ.length ? ' — 완벽합니다. 오늘 소식의 핵심을 다 잡았어요.' : ' — 틀린 문제의 해설을 다시 보고, ① 로컬 AI 계산기와 ② 체크리스트도 함께 확인하세요.');
+    }
+  });
+  document.getElementById('q_reset').addEventListener('click', () => {
+    qIdx = 0; qScore = 0; qResults.fill(null);
+    document.getElementById('q_say').style.display = 'none';
+    renderQuiz();
+  });
+
+  calcModel();
+  calcLicense();
+  calcChecklist();
+  renderQuiz();
+</script>
+</body>
+</html>
