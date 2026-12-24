@@ -181,7 +181,7 @@
         </div>
         <div class="metrics" style="margin-top:10px">
           <div class="metric" id="m_left_box"><b id="m_left">0GB</b><small>남는 RAM</small></div>
-          <div class="metric"><b id="m_maxctx">0K</b><small>95% 선까지 최대 문맥</small></div>
+          <div class="metric"><b id="m_maxctx">0K</b><small>RAM 한도 내 최대 문맥<br>(모델 자체 한도 별도)</small></div>
           <div class="metric"><b id="m_use">0%</b><small>RAM 사용률</small></div>
         </div>
         <div class="savings" id="m_advice">값을 넣으면 돌아가는지 알려 줍니다.</div>
@@ -190,7 +190,7 @@
       <ul class="notes">
         <li><b>공식 실측(Neutrino-2, 16GB M5 맥북에어):</b> 드래프트 없이 44.4 tok/s · 131MB 드래프트 헤드로 102.1 tok/s · CPU만 17.3 tok/s · 131K 문맥 포함 6.3GB RAM · H100 1대 2,073 tok/s.</li>
         <li><b>정확도:</b> 9개 벤치마크 평균 86.97% vs 공식판(19.5GB) 88.01% → <b>98.8% 유지</b> (개발사 자체 측정). MMLU-Pro 82.2% · GPQA-Diamond 78.8%.</li>
-        <li><b>계산 가정:</b> 문맥 메모리는 Neutrino-2의 131K=약 1.5GB에서 역산한 K토큰당 0.012GB입니다. 모델·런타임(양자화·KV 압축)에 따라 달라지는 <b>대략치</b>입니다.</li>
+        <li><b>계산 가정:</b> 문맥 메모리는 Neutrino-2의 131K=약 1.5GB에서 역산한 K토큰당 0.012GB입니다. 모델·런타임(양자화·KV 압축)에 따라 달라지는 <b>대략치</b>입니다. 화면의 최대 문맥은 메모리 기준이며, 모델 자체 지원 한도(Neutrino-2 131K)가 더 낮으면 그게 상한입니다.</li>
       </ul>
 
       <h2 style="margin-top:16px">라이선스 자가 점검 — 우리 회사는 무료로 써도 되나?</h2>
@@ -332,7 +332,7 @@
       bar.className = 'bar';
       leftBox.className = 'metric good';
       say.className = 'savings';
-      say.innerHTML = '돌아갑니다 — 남는 RAM <b>' + fmtGb(left) + '</b> (사용률 ' + usePct + '%). 95% 선까지 문맥을 최대 <b>' + (maxCtx >= 1 ? Math.round(maxCtx).toLocaleString('ko-KR') + 'K 토큰' : '거의 없음') + '</b>까지 늘릴 수 있습니다.';
+      say.innerHTML = '돌아갑니다 — 남는 RAM <b>' + fmtGb(left) + '</b> (사용률 ' + usePct + '%). 메모리 기준으로는 문맥을 최대 <b>' + (maxCtx >= 1 ? Math.round(maxCtx).toLocaleString('ko-KR') + 'K 토큰' : '거의 없음') + '</b>까지 늘릴 수 있습니다(모델 자체 한도 이내).';
     } else if (usePct <= 95) {
       bar.className = 'bar mid';
       leftBox.className = 'metric warn';
