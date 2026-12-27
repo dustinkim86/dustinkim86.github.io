@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>양자내성암호 전환 점검 · TRACE Act 준비도 8단계 · ‘기유라레루’ 위험 진단 — AI 실험실 2026-12-28</title>
+<meta name="description" content="구글 Gemini 암호 해독 제한과 SHA-512 공격 논문으로 본 양자내성암호(PQC) 전환 점검, 미국 TRACE Act 모델 신원확인 법안 준비도 체크리스트, 일본 ‘올해의 신어’ 기유라레루로 본 AI 대체 위험 자가진단." />
+<style>
+  :root{
+    --bg:#0f1117; --card:#181b24; --card2:#1f2330; --border:#272b38;
+    --text:#f3f4f6; --muted:#9ca3af; --accent:#60a5fa; --green:#34d399;
+    --amber:#fbbf24; --red:#f87171; --violet:#a78bfa; --pink:#f472b6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.55;
+    padding:20px 14px calc(28px + env(safe-area-inset-bottom));word-break:keep-all;
+  }
+  .container{max-width:560px;margin:0 auto}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(96,165,250,.15);color:var(--accent);margin-bottom:8px}
+  h1{font-size:21px;margin:0 0 6px;letter-spacing:-.02em;line-height:1.3}
+  .subtitle{color:var(--muted);font-size:13.5px;margin:0}
+  nav.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin:16px 0;position:sticky;top:6px;z-index:5}
+  nav.tabs button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:9px 3px;border-radius:9px;cursor:pointer;font-family:inherit;line-height:1.3}
+  nav.tabs button[aria-selected="true"]{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+  section.panel{display:none}
+  section.panel.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:14.5px;margin:0 0 4px;letter-spacing:-.01em}
+  .card p.lead{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  .btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .btn{appearance:none;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:11.5px;font-weight:600;padding:7px 10px;border-radius:9px;cursor:pointer;font-family:inherit}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.45);color:#dbeafe}
+  .btn:disabled{opacity:.45;cursor:default}
+  .out{background:#12151d;border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .out-head span{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+  .score-big{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+  .bar{height:10px;border-radius:999px;background:#1b1f2b;border:1px solid var(--border);overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;width:0%;background:var(--green);transition:width .2s ease,background .2s ease}
+  .bar.mid>i{background:var(--amber)}
+  .bar.bad>i{background:var(--red)}
+  .say{font-size:13px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(96,165,250,.10);border:1px solid rgba(96,165,250,.3);color:#dbeafe}
+  .say.good{background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.3);color:#d1fae5}
+  .say.bad{background:rgba(248,113,113,.10);border-color:rgba(248,113,113,.3);color:#fee2e2}
+  .say.warn{background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.3);color:#fef3c7}
+  .flag-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .flag-list li{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px}
+  .flag-list li b{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+  .flag-list li b em{font-style:normal;font-size:11px;font-weight:700;white-space:nowrap}
+  .flag-list li small{display:block;color:var(--muted);font-size:11.2px;margin-top:2px;line-height:1.45}
+  .flag-list li.warn{border-color:rgba(251,191,36,.35)}
+  .flag-list li.warn em{color:var(--amber)}
+  .flag-list li.bad{border-color:rgba(248,113,113,.35)}
+  .flag-list li.bad em{color:var(--red)}
+  .flag-list li.ok{border-color:rgba(52,211,153,.3)}
+  .flag-list li.ok em{color:var(--green)}
+  .check-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .check-item{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:10px 11px;cursor:pointer}
+  .check-item .box{width:20px;height:20px;flex:0 0 20px;border-radius:6px;border:1.5px solid #3b4253;background:#151925;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;margin-top:1px}
+  .check-item.checked{border-color:rgba(52,211,153,.45)}
+  .check-item.checked .box{background:rgba(52,211,153,.25);border-color:var(--green);color:#a7f3d0}
+  .check-item p{margin:0;font-size:12.5px}
+  .check-item p small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  ul.notes{margin:10px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted)}
+  ul.notes li{margin-bottom:5px}
+  ul.notes b{color:var(--text);font-weight:600}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chip{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+  .chip.bad{color:var(--red);border-color:rgba(248,113,113,.4)}
+  .chip.warn{color:var(--amber);border-color:rgba(251,191,36,.4)}
+  .chip.good{color:var(--green);border-color:rgba(52,211,153,.4)}
+  button.chip{appearance:none;background:var(--card2);cursor:pointer;font-family:inherit;font-size:11.5px;padding:6px 10px;border-radius:999px;color:var(--muted);border:1px solid var(--border);font-weight:600}
+  button.chip.on{background:rgba(96,165,250,.2);color:#dbeafe;border-color:rgba(96,165,250,.55)}
+  .field-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+  .field-row label{font-size:12px;color:var(--muted);font-weight:600;flex:1 1 auto}
+  .field-row label small{display:block;font-weight:400;font-size:10.5px;margin-top:1px}
+  .field-row .val{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+  .seg{display:flex;gap:4px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:3px;flex-wrap:wrap}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:600;padding:6px 9px;border-radius:8px;cursor:pointer;font-family:inherit}
+  .seg button[aria-pressed="true"]{background:rgba(96,165,250,.2);color:#dbeafe;box-shadow:inset 0 0 0 1px rgba(96,165,250,.45)}
+  .breakdown{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .bd-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:7px 10px;font-size:11.8px}
+  .bd-row span{color:var(--muted)}
+  .bd-row b{font-variant-numeric:tabular-nums}
+  .bd-row.bad{border-color:rgba(248,113,113,.35)}
+  .bd-row.bad b{color:var(--red)}
+  .bd-row.warn{border-color:rgba(251,191,36,.35)}
+  .bd-row.warn b{color:var(--amber)}
+  .bd-row.ok{border-color:rgba(52,211,153,.3)}
+  .bd-row.ok b{color:var(--green)}
+  .bd-row.total{border-color:rgba(96,165,250,.4)}
+  .bd-row.total b{color:var(--accent);font-size:14px}
+  .bd-row small{display:block;color:var(--muted);font-size:10.5px;font-weight:400;margin-top:3px;line-height:1.45}
+  input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 2px}
+  .slider-ends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)}
+  .quiz-q{margin-top:12px;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:10px 11px}
+  .quiz-q h3{font-size:12.5px;margin:0 0 7px;font-weight:700}
+  .quiz-q h3 small{display:block;color:var(--muted);font-weight:400;font-size:11px;margin-top:2px}
+  .quiz-q .seg button{flex:1;min-width:90px;font-size:11px;padding:7px 4px}
+  footer{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.7}
+  footer a{color:var(--accent);text-decoration:none;word-break:break-all}
+  .tagline{font-size:11.5px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">AI 실험실 · 2026-12-28 (월)</span>
+    <h1>AI가 암호를 깬다면 — PQC 전환 점검 · TRACE Act 준비도 · ‘기유라레루’ 위험 진단</h1>
+    <p class="subtitle">구글 Gemini에 ‘암호 해독 제한’ 안전장치가 걸린 날, 미국에서는 AI 모델 다운로드 신원 확인 법안이 논쟁 중이고, 일본의 올해 신어는 ‘AI에게 밀려나다’였습니다. 오늘 소식으로 만든 3개 탭입니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-panel="p1">① PQC 전환 점검</button>
+    <button role="tab" aria-selected="false" data-panel="p2">② TRACE Act 8단계</button>
+    <button role="tab" aria-selected="false" data-panel="p3">③ ‘기유라레루’ 진단</button>
+  </nav>
+
+  <!-- ========== TAB 1 ========== -->
+  <section class="panel active" id="p1" role="tabpanel">
+    <div class="card">
+      <h2>우리 서비스, AI에게 뚫릴 암호를 아직 쓰고 있나? — 양자내성암호 전환 점검</h2>
+      <p class="lead">12-27 Google DeepMind는 최신 Gemini(Carbon·Neon)에 <b style="color:var(--text)">널리 쓰는 암호를 깨거나 그 안전성 전제를 약화하는 요청을 막는</b> 안전장치를 걸었습니다. 같은 주말 칭화대의 ‘SHA-512 새 충돌 공격’ 논문(37~38단계 실용 공격, 표준 80단계는 아직 안전 — 42단계 여유)도 HN 504점에 올랐습니다. 아래에서 ‘우리가 쓰는 암호 자산’을 골라 보세요.</p>
+
+      <div class="chips" id="pq_assets">
+        <button type="button" class="chip" data-k="pw" data-w="8">비밀번호 로그인</button>
+        <button type="button" class="chip" data-k="tls" data-w="12">HTTPS·TLS 통신</button>
+        <button type="button" class="chip" data-k="sign" data-w="12">코드·배포 서명</button>
+        <button type="button" class="chip" data-k="docsign" data-w="10">계약·문서 전자서명</button>
+        <button type="button" class="chip" data-k="dbenc" data-w="14">고객정보 DB 암호화</button>
+        <button type="button" class="chip" data-k="apikey" data-w="6">API 키·토큰</button>
+        <button type="button" class="chip" data-k="longterm" data-w="12">10년+ 보관 기록</button>
+        <button type="button" class="chip" data-k="public" data-w="8">인터넷 공개 서비스</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" data-preset="blog">예시: 1인 블로그</button>
+        <button type="button" class="btn" data-preset="shop">예시: 쇼핑몰</button>
+        <button type="button" class="btn" data-preset="clinic">예시: 병원·의원</button>
+        <button type="button" class="btn" data-preset="clear">비우기</button>
+      </div>
+
+      <div class="field-row" style="margin-top:12px">
+        <label for="pq_years">데이터를 얼마나 오래 보관하나<small>오늘 암호화한 것을 나중에 복호화하는 ‘수확 후 복호화’가 위험</small></label>
+        <span class="val" id="pq_years_val">5년</span>
+      </div>
+      <input type="range" id="pq_years" min="1" max="30" step="1" value="5" aria-label="데이터 보관 기간(년)" />
+      <div class="slider-ends"><span>1년</span><span>10년</span><span>30년</span></div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>AI·양자 공격 대비 전환 시급도</span>
+          <span class="score-big" id="pq_score" style="font-size:20px">—</span>
+        </div>
+        <div class="bar" id="pq_bar"><i></i></div>
+        <div class="say" id="pq_say">쓰는 암호 자산을 하나 이상 골라 보세요.</div>
+        <div class="breakdown" id="pq_breakdown"></div>
+        <ul class="flag-list" id="pq_actions"></ul>
+      </div>
+
+      <ul class="notes">
+        <li><b>왜 지금인가</b>: 12-2 미국 NSA·CISA·ONCD가 양자내성암호(PQC)로 <b>더 빠른 전환</b>을 권고했고, 구글은 Amazon·Anthropic·Apple·Cloudflare·Microsoft·OpenAI·Oracle과 전환 지원 공동 성명을 냈습니다. 구글은 “AI를 활용한 암호 분석이 기존 암호를 무력화할 위험을 빠르게 키운다”고 설명합니다.</li>
+        <li><b>SHA-512 논문 정확히 읽기</b>: 칭화대 연구진(eprint 2026/3595)의 공격은 37·38단계까지 실용(2^52~2^53 연산), 39단계는 이론(2^93). 표준 80단계 SHA-512는 공격 없음(42단계 여유). “SHA-512 깨졌다” 헤드라인과 구분해야 합니다.</li>
+        <li><b>Gemini가 막는 것과 허용하는 것</b>: 막는 것은 ① 시중 암호 해독 ② 암호의 난이도 가정 약화 ③ 암호에 영향을 주는 복잡도 클래스 격차 축소. <b>양자내성암호 전환, 보안 검토·방어 운영, 교과서 수준 암호학 학습, 수학 증명 작성·검증은 계속 허용</b>합니다(정상 요청 오탐 가능성은 인정).</li>
+        <li><b>한계</b>: 시급도는 공개 자료를 바탕으로 만든 간이 점수이며 실제 위험 평가가 아닙니다. 전환 범위는 자산 목록·인증서·암호 라이브러리 버전을 확인해 정하세요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 2 ========== -->
+  <section class="panel" id="p2" role="tabpanel">
+    <div class="card">
+      <h2>미국 TRACE Act — AI 모델 ‘내려받을 때 신원 확인’ 준비도 8단계</h2>
+      <p class="lead">12-9 미 하원에 공동 발의된 <b style="color:var(--text)">TRACE Act</b>는 Hugging Face·GitHub 같은 플랫폼이 ‘해외 우려 기관’의 모델·에이전트를 upload·download 하기 전에 사용자를 등록하게 합니다. 파생 모델(미세조정·증류·병합·양자화)도 포함하고, 위반 건당 플랫폼 벌금은 최대 $50,000입니다. 12-27 HN 136점·GeekNews 39812로 다시 화제가 됐습니다.</p>
+
+      <div class="out">
+        <div class="out-head">
+          <span>확인한 항목</span>
+          <span class="score-big" id="tr_score" style="font-size:16px">0 / 8</span>
+        </div>
+        <div class="bar" id="tr_bar"><i></i></div>
+        <div class="say" id="tr_say">아직 아무것도 확인하지 않았습니다. 우리 팀에 해당하는 항목부터 눌러 보세요.</div>
+        <ul class="flag-list" id="tr_flags"></ul>
+      </div>
+
+      <div class="check-list" id="tr_list">
+        <div class="check-item" data-id="t1"><span class="box">✓</span><p>우리가 받거나 올리는 AI 모델의 <b>출처</b>를 확인했다<small>법안 대상은 ‘해외 우려 기관(Foreign Entity of Concern)’이 개발·제공한 모델·자율 에이전트·관련 도구입니다.</small></p></div>
+        <div class="check-item" data-id="t2"><span class="box">✓</span><p>미세조정·증류·병합·양자화로 만든 <b>파생 모델</b>도 목록에 넣었다<small>미국 개발자가 해외 기반 모델을 자국용으로 고쳐 배포해도 등록 의무가 걸릴 수 있습니다.</small></p></div>
+        <div class="check-item" data-id="t3"><span class="box">✓</span><p>업로드와 다운로드 <b>요건이 다르다</b>는 걸 안다<small>다운로더: 이름·국가·소속·인증 이메일·전화번호·(해당 시) 결제 정보. 업로더 개인: 정부 발급 신분증. 기관: 법적 실체·EIN·실소유자 신원.</small></p></div>
+        <div class="check-item" data-id="t4"><span class="box">✓</span><p>모델 계정을 개인별로 쓰고, 퇴사자·방치 계정을 정리한다<small>기록 삭제는 ‘개별 다운로드’가 아니라 ‘계정의 마지막 접속’ 후 2년 이내 — 계속 쓰면 과거 기록이 수년간 남습니다.</small></p></div>
+        <div class="check-item" data-id="t5"><span class="box">✓</span><p>어떤 모델을 어디서 받았는지 <b>출처·버전·라이선스 장부</b>가 있다<small>간단한 표라도 ‘모델 레지스트리’가 있어야 대상 여부를 가릴 수 있습니다.</small></p></div>
+        <div class="check-item" data-id="t6"><span class="box">✓</span><p>미국 플랫폼이 막았을 때 쓸 <b>대체 모델·국내 호스팅</b>을 정해 두었다<small>법안은 접근 자체를 거부하도록 하진 않지만, 등록·기록 부담으로 플랫폼이 배포를 제한할 수 있습니다.</small></p></div>
+        <div class="check-item" data-id="t7"><span class="box">✓</span><p>기관이 모델을 올린다면 <b>법적 실체·실소유자</b> 자료를 낼 수 있다<small>실소유자 정의는 기업투명성법(Corporate Transparency Act)에서 차용했습니다.</small></p></div>
+        <div class="check-item" data-id="t8"><span class="box">✓</span><p>제한 대상(사이버·CBRN 용도 신고 모델 등)과 <b>벌금</b>을 팀에 공유했다<small>플랫폼 위반 건당 최대 $50,000 · 고의 허위 정보 사용자 최대 $10,000. 상무부가 1년 안에 파라미터 기준 설정.</small></p></div>
+      </div>
+
+      <ul class="notes">
+        <li><b>법안 상태</b>: 12-9 Josh Gottheimer(민주)·John Moolenaar(공화) 공동 발의, 하원 에너지상무위원회 회부. Open Source AI Defense(에릭 레이먼드)와 Fight for the Future가 “Big AI용 트로이 목마”라며 반대 캠페인을 시작했습니다.</li>
+        <li><b>다운로더에게는 요구하지 않는 것</b>: 법안은 다운로더에게 생체인증·얼굴인식·정부 발급 신분증을 명시적으로 요구하지 않습니다. 또 기록을 판매·광고·다른 목적 프로파일링·AI 학습에 쓰는 것을 금지합니다.</li>
+        <li><b>주의</b>: 아직 통과 전 법안입니다. 현재 상태(발의·위원회 회부) 기준으로 우리 팀의 준비도만 점검하는 용도이며, 법률 자문이 아닙니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 3 ========== -->
+  <section class="panel" id="p3" role="tabpanel">
+    <div class="card">
+      <h2>내 일은 ‘기유라레루’(AI에게 밀려나다)일까? — 5문항 자가진단</h2>
+      <p class="lead">일본 사전 출판사 산세이도가 12-1 <b style="color:var(--text)">‘기유라레루(ギュられる)’</b>를 2026년 올해의 신어 1위로 뽑았습니다. singularity의 ‘gyu’ + 당하는 피동형 ‘-rareru’ = “AI에게 앞지르당하다·대체되다”. 니폰닷컴 해설(12-17)이 HN 472점에 오르며 다시 화제가 됐습니다. 내 업무를 떠올리며 답해 보세요.</p>
+
+      <div class="chips" id="gy_presets" style="margin-bottom:4px">
+        <button type="button" class="chip" data-job="translate">번역가</button>
+        <button type="button" class="chip" data-job="junior">주니어 개발자</button>
+        <button type="button" class="chip" data-job="cs">고객상담원</button>
+        <button type="button" class="chip" data-job="design">디자이너</button>
+        <button type="button" class="chip" data-job="creator">1인 콘텐츠 운영</button>
+        <button type="button" class="chip" data-job="clinic">병원 원무</button>
+      </div>
+
+      <div class="quiz-q">
+        <h3>Q1. 내 업무에서 반복적인 문서·자료 작업이 차지하는 비중<small>정리·번역·초안·요약·표 채우기 등</small></h3>
+        <div class="seg" data-q="q1">
+          <button type="button" data-v="0" aria-pressed="false">거의 없다</button>
+          <button type="button" data-v="1" aria-pressed="true">절반</button>
+          <button type="button" data-v="2" aria-pressed="false">대부분</button>
+        </div>
+      </div>
+      <div class="quiz-q">
+        <h3>Q2. 일하는 방식</h3>
+        <div class="seg" data-q="q2">
+          <button type="button" data-v="0" aria-pressed="false">현장·몸으로</button>
+          <button type="button" data-v="1" aria-pressed="true">반반</button>
+          <button type="button" data-v="2" aria-pressed="false">화면·문서 중심</button>
+        </div>
+      </div>
+      <div class="quiz-q">
+        <h3>Q3. 내 업무에 필요한 지식·자료가 이미 인터넷·교재에 공개돼 있나</h3>
+        <div class="seg" data-q="q3">
+          <button type="button" data-v="0" aria-pressed="false">거의 없다</button>
+          <button type="button" data-v="1" aria-pressed="true">일부</button>
+          <button type="button" data-v="2" aria-pressed="false">많이</button>
+        </div>
+      </div>
+      <div class="quiz-q">
+        <h3>Q4. 실수했을 때 사람의 책임·법적 검수가 필요한가</h3>
+        <div class="seg" data-q="q4">
+          <button type="button" data-v="0" aria-pressed="false">반드시 서명</button>
+          <button type="button" data-v="1" aria-pressed="true">있긴 하다</button>
+          <button type="button" data-v="2" aria-pressed="false">거의 없다</button>
+        </div>
+      </div>
+      <div class="quiz-q">
+        <h3>Q5. 고객·동료와의 관계·설득·협상이 일의 핵심인가</h3>
+        <div class="seg" data-q="q5">
+          <button type="button" data-v="0" aria-pressed="false">핵심이다</button>
+          <button type="button" data-v="1" aria-pressed="true">일부</button>
+          <button type="button" data-v="2" aria-pressed="false">거의 없다</button>
+        </div>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>AI 대체·자동화 노출도</span>
+          <span class="score-big" id="gy_score" style="font-size:20px">—</span>
+        </div>
+        <div class="bar" id="gy_bar"><i></i></div>
+        <div class="say" id="gy_say">—</div>
+        <ul class="flag-list" id="gy_tips"></ul>
+      </div>
+
+      <ul class="notes">
+        <li><b>산세이도의 예문</b>: “そんなんじゃ、AIにまたギュられるぞ”(그렇게 하면 AI에게 또 앞지르겠다) · “いくらプログラミングを学んで手に職を付けたとしても詰まるところギュられるだけだ”(프로그래밍을 배워 기술을 가져도 결국 AI에게 대체되고 만다).</li>
+        <li><b>옆자리 단어</b>: 경쟁 출판사 쇼가쿠칸의 올해의 신어는 ‘～즈카레(피로)’ — ‘AI즈카레(AI 피로)’까지 31가지. 선택위원회는 ‘사전 편집자가 다음 차례 아닐까’도 논의했다고 합니다.</li>
+        <li><b>한계</b>: 5문항 직관 점수입니다. 개인의 실제 대체 여부를 예측하지 않으며, 같은 직무도 ‘AI를 쓰는 사람’과 ‘안 쓰는 사람’의 차이가 더 큽니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div><b style="color:var(--text)">오늘의 출처</b></div>
+    <div>· <a href="https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/" target="_blank" rel="noopener">Dedicated cryptanalysis safeguards for Gemini — Google DeepMind (12-27)</a></div>
+    <div>· <a href="https://news.ycombinator.com/item?id=51074534" target="_blank" rel="noopener">Hacker News 토론 (161점·186댓글)</a> · <a href="https://news.hada.io/topic?id=39811" target="_blank" rel="noopener">GeekNews 39811</a></div>
+    <div>· <a href="https://eprint.iacr.org/2026/3595" target="_blank" rel="noopener">New Collision Attacks on SHA-512 — eprint 2026/3595</a> · <a href="https://news.ycombinator.com/item?id=51072633" target="_blank" rel="noopener">HN (504점)</a></div>
+    <div>· <a href="https://www.biometricupdate.com/202612/us-bill-would-require-identity-checks-to-download-certain-ai-models" target="_blank" rel="noopener">US bill would require identity checks to download certain AI models — Biometric Update (12-17)</a></div>
+    <div>· <a href="https://news.ycombinator.com/item?id=51068225" target="_blank" rel="noopener">HN 토론 (136점)</a> · <a href="https://news.hada.io/topic?id=39812" target="_blank" rel="noopener">GeekNews 39812</a></div>
+    <div>· <a href="https://joshstrange.com/2026/12/27/pulling-up-the-ladder-locking-down-the-future/" target="_blank" rel="noopener">Pulling Up the Ladder, Locking Down the Future — Josh Strange (12-27)</a> · <a href="https://news.ycombinator.com/item?id=51074546" target="_blank" rel="noopener">HN (690점)</a></div>
+    <div>· <a href="https://github.com/openai/math/tree/main/preprints/The-strong-Birch-and-Swinnerton-Dyer-conjecture-for-elliptic-curves-over-Q-December-25-2026" target="_blank" rel="noopener">The strong Birch and Swinnerton-Dyer conjecture — openai/math (12-25)</a></div>
+    <div>· <a href="https://www.nippon.com/en/articles/-/58275" target="_blank" rel="noopener">Outsmarted by AI? “Gyurareru” — Nippon.com (12-17)</a> · <a href="https://news.ycombinator.com/item?id=51072023" target="_blank" rel="noopener">HN (472점)</a></div>
+    <div>· <a href="https://github.com/Panniantong/Agent-Reach" target="_blank" rel="noopener">Panniantong/Agent-Reach</a> · <a href="https://github.com/opendatalab/MinerU" target="_blank" rel="noopener">opendatalab/MinerU</a> · <a href="https://news.hada.io/topic?id=39819" target="_blank" rel="noopener">GeekNews 39819 (Bash 하나면 충분)</a></div>
+    <div class="tagline">AI 실험실 · 2026-12-28 (월) · 체험용 자가 점검 도구이며 실제 보안·법률·인사 판단이 아닙니다. 도입 전 원문과 공식 문서로 확인하세요.</div>
+  </footer>
+</div>
+
+<script>
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+      document.querySelectorAll('section.panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.panel));
+      window.scrollTo({top:0, behavior:'instant'});
+    });
+  });
+
+  /* ---------- tab 1: PQC transition readiness ---------- */
+  const PQ_ASSETS = {};
+  document.querySelectorAll('#pq_assets button').forEach(b => { PQ_ASSETS[b.dataset.k] = { w: Number(b.dataset.w), label: b.textContent }; });
+
+  const PQ_TIPS = {
+    pw: ['비밀번호 해시', '이미 단방향 해시인지 확인하고, 사용자 비밀번호를 ‘복호화 가능한’ 형태로 저장하지 마세요. 오래된 해시(MD5·SHA-1)는 Argon2·bcrypt 등으로 재해시.'],
+    tls: ['HTTPS·TLS', '서버·CDN이 ‘하이브리드 키 교환’(예: X25519+ML-KEM)을 지원하는지 확인하고 업그레이드 일정을 잡으세요.'],
+    sign: ['코드·배포 서명', '서명 알고리즘을 바꿀 때 기존 키로 이중 서명 → 새 키로 전환 → 구 키 폐기 순서가 필요합니다.'],
+    docsign: ['전자서명·계약', '‘10년 뒤에도 검증 가능’해야 하는 문서 — 서명 알고리즘·타임스탬프·검증 도구를 함께 바꿔야 합니다.'],
+    dbenc: ['저장 데이터 암호화', '지금 암호화해 둔 고객 정보는 나중에 복호화될 수 있습니다. 대칭키를 하이브리드 PQC 키 교환으로 보호하세요.'],
+    apikey: ['API 키·토큰', '키는 해시로 저장하고 수명을 짧게, 정기적으로 회전해 피해 범위를 줄이세요.'],
+    longterm: ['10년+ 보관 기록', '‘수확 후 복호화’(지금 복사해 두고 나중에 풀기)의 1순위 대상 — 가장 먼저 전환 계획을 세우세요.'],
+    public: ['인터넷 공개 서비스', '인증서·암호 라이브러리·SDK 목록부터 뽑아 ‘어디에 어떤 암호가 쓰이는지’를 표로 만드세요.']
+  };
+  const PQ_PRESETS = {
+    blog: ['tls', 'pw', 'apikey'],
+    shop: ['pw', 'tls', 'dbenc', 'apikey', 'public'],
+    clinic: ['pw', 'tls', 'dbenc', 'docsign', 'apikey', 'longterm', 'public'],
+    clear: []
+  };
+
+  function renderPq() {
+    const selected = Object.keys(PQ_ASSETS).filter(k => PQ_ASSETS[k].on);
+    const years = Number(document.getElementById('pq_years').value);
+    document.getElementById('pq_years_val').textContent = years + '년';
+    let base = 0;
+    selected.forEach(k => { base += PQ_ASSETS[k].w; });
+    const lifeScore = Math.round((years - 1) / 29 * 18);
+    const score = Math.min(100, base + lifeScore);
+    document.getElementById('pq_score').textContent = score + ' / 100';
+
+    const bar = document.getElementById('pq_bar');
+    bar.querySelector('i').style.width = score + '%';
+    bar.className = 'bar' + (score >= 75 ? ' bad' : (score >= 50 ? ' mid' : (score >= 25 ? ' mid' : '')));
+
+    const say = document.getElementById('pq_say');
+    if (selected.length === 0) {
+      say.textContent = '쓰는 암호 자산을 하나 이상 골라 보세요. 아직 아무것도 고르지 않았습니다.';
+      say.className = 'say';
+    } else if (score < 25) {
+      say.textContent = '낮음 — 지금은 연 1회 점검으로 충분합니다. 다만 새 서비스에 고객정보·결제가 붙으면 다시 계산하세요.';
+      say.className = 'say good';
+    } else if (score < 50) {
+      say.textContent = '보통 — 1~2년 안에 자산 목록과 전환 로드맵을 만드세요. 12-2 미국 정부 권고는 “더 빠른 전환”입니다.';
+      say.className = 'say warn';
+    } else if (score < 75) {
+      say.textContent = '높음 — 12개월 안에 전환 계획이 필요합니다. 인증서·라이브러리부터 목록화하고, 장기 보관 데이터를 우선하세요.';
+      say.className = 'say bad';
+    } else {
+      say.textContent = '매우 높음 — 지금 착수하세요. 분기 단위 계획·담당자·예산을 정하고, 가장 오래 보관하는 데이터부터 옮기세요.';
+      say.className = 'say bad';
+    }
+
+    const bd = document.getElementById('pq_breakdown');
+    bd.innerHTML =
+      '<div class="bd-row"><span>암호 자산 목록 (고른 개수 ' + selected.length + '개)</span><b>' + base + '점</b></div>' +
+      '<div class="bd-row ' + (lifeScore >= 12 ? 'bad' : (lifeScore >= 6 ? 'warn' : 'ok')) + '"><span>보관 수명 ' + years + '년<small>오래 보관할수록 ‘지금 복호화 못 해도 나중에’ 공격에 노출</small></span><b>+' + lifeScore + '점</b></div>' +
+      '<div class="bd-row total"><span>합계 (최대 100)</span><b>' + score + '점</b></div>';
+
+    const act = document.getElementById('pq_actions');
+    const items = [];
+    selected.slice().sort((a, b) => PQ_ASSETS[b].w - PQ_ASSETS[a].w).forEach(k => {
+      const t = PQ_TIPS[k];
+      items.push('<li class="' + (PQ_ASSETS[k].w >= 12 ? 'warn' : 'ok') + '"><b>' + t[0] + '<em>' + PQ_ASSETS[k].w + '점</em></b><small>' + t[1] + '</small></li>');
+    });
+    if (selected.length === 0) {
+      items.push('<li class="ok"><b>첫 단계<em>목록화</em></b><small>먼저 우리가 쓰는 암호(인증서·로그인·서명·저장 암호화)를 한 장 표로 정리하세요.</small></li>');
+    }
+    act.innerHTML = items.join('');
+  }
+
+  document.querySelectorAll('#pq_assets button').forEach(b => {
+    const k = b.dataset.k;
+    PQ_ASSETS[k].on = false;
+    b.addEventListener('click', () => {
+      PQ_ASSETS[k].on = !PQ_ASSETS[k].on;
+      b.classList.toggle('on', PQ_ASSETS[k].on);
+      renderPq();
+    });
+  });
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    const ks = PQ_PRESETS[b.dataset.preset];
+    Object.keys(PQ_ASSETS).forEach(k => {
+      PQ_ASSETS[k].on = ks.includes(k);
+      document.querySelector('#pq_assets button[data-k="' + k + '"]').classList.toggle('on', PQ_ASSETS[k].on);
+    });
+    document.getElementById('pq_years').value = b.dataset.preset === 'blog' ? 3 : (b.dataset.preset === 'clinic' ? 30 : 10);
+    renderPq();
+  }));
+  document.getElementById('pq_years').addEventListener('input', renderPq);
+  renderPq();
+
+  /* ---------- tab 2: TRACE Act readiness checklist ---------- */
+  const TR_TIPS = {
+    t1: ['출처 확인', '해외 우려 기관이 개발·제공한 모델·에이전트·도구와 그 파생 모델이 대상입니다.', 'ok'],
+    t2: ['파생 모델', '미세조정·증류·병합·양자화도 포함 — 목록에서 빠지기 쉽습니다.', 'warn'],
+    t3: ['요건 차이', '업로더는 정부 발급 신분증, 다운로더는 인증 이메일·전화번호 등 — 다운로더에 생체인증은 요구하지 않습니다.', 'ok'],
+    t4: ['기록 2년', '삭제 기한이 계정의 마지막 접속 기준이라, 계속 쓰면 과거 다운로드 기록이 남습니다.', 'warn'],
+    t5: ['레지스트리', '어떤 모델을 어디서 받았는지 표가 없으면 대상 여부를 가릴 수 없습니다.', 'warn'],
+    t6: ['대체 경로', '미국 플랫폼이 등록·기록 부담으로 배포를 제한할 때 쓸 국내·자체 호스팅 대안을 확보하세요.', 'warn'],
+    t7: ['실소유자', '기관 업로드는 법적 실체·EIN·실소유자 신원 제출 — 기업투명성법 정의를 차용했습니다.', 'warn'],
+    t8: ['벌금 공유', '플랫폼 위반 건당 최대 $50,000, 고의 허위 정보 사용자 최대 $10,000.', 'ok']
+  };
+  const trChecked = new Set();
+
+  function renderTrace() {
+    const n = trChecked.size;
+    document.getElementById('tr_score').textContent = n + ' / 8';
+    const bar = document.getElementById('tr_bar');
+    bar.querySelector('i').style.width = (n / 8 * 100) + '%';
+    bar.className = 'bar' + (n >= 7 ? '' : (n >= 4 ? ' mid' : ' bad'));
+    const say = document.getElementById('tr_say');
+    if (n === 0) { say.textContent = '아직 아무것도 확인하지 않았습니다. 우리 팀에 해당하는 항목부터 눌러 보세요.'; say.className = 'say'; }
+    else if (n < 4) { say.textContent = n + '/8 — 출처 확인과 파생 모델 목록이 첫 단추입니다. 아직 확인 안 한 항목이 많습니다.'; say.className = 'say bad'; }
+    else if (n < 7) { say.textContent = n + '/8 — 절반 이상 확인했습니다. 기록(계정 2년)·대체 경로·실소유자 자료를 마저 챙기세요.'; say.className = 'say warn'; }
+    else if (n < 8) { say.textContent = n + '/8 — 마지막 항목만 남았습니다. 벌금·대상 범위를 팀에 공유하세요.'; say.className = 'say warn'; }
+    else { say.textContent = '8/8 — 준비 완료. 다만 아직 통과 전 법안이니 문구가 바뀔 수 있습니다(12-9 발의·위원회 회부 상태).'; say.className = 'say good'; }
+
+    const flags = document.getElementById('tr_flags');
+    const html = [];
+    if (n >= 2 && !trChecked.has('t2')) html.push('<li class="warn"><b>남은 위험<em>파생 모델</em></b><small>직접 받은 원본만 관리하면 미세조정·양자화한 사본이 목록에서 빠집니다.</small></li>');
+    if (n >= 3 && !trChecked.has('t4')) html.push('<li class="bad"><b>남은 위험<em>기록 보관</em></b><small>계정을 계속 쓰면 과거 다운로드 기록이 ‘마지막 접속 + 2년’까지 남습니다.</small></li>');
+    if (n >= 5 && !trChecked.has('t6')) html.push('<li class="bad"><b>남은 위험<em>대체 경로 없음</em></b><small>한 플랫폼이 막으면 서비스가 멈춥니다 — 국내·자체 호스팅 대안을 미리 테스트하세요.</small></li>');
+    if (n === 8) html.push('<li class="ok"><b>완료<em>8/8</em></b><small>법안이 통과되면 상무부가 1년 안에 파라미터 기준을 정하고 연 1회 갱신합니다 — 그때 목록을 다시 확인하세요.</small></li>');
+    flags.innerHTML = html.join('');
+  }
+
+  document.querySelectorAll('#tr_list .check-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const id = item.dataset.id;
+      if (trChecked.has(id)) trChecked.delete(id); else trChecked.add(id);
+      item.classList.toggle('checked', trChecked.has(id));
+      renderTrace();
+    });
+  });
+  renderTrace();
+
+  /* ---------- tab 3: gyurareru risk self-check ---------- */
+  const GY_PRESETS = {
+    translate: [2, 2, 2, 1, 2],
+    junior: [2, 2, 2, 1, 1],
+    cs: [1, 2, 1, 1, 0],
+    design: [1, 2, 1, 1, 1],
+    creator: [1, 2, 1, 1, 1],
+    clinic: [1, 0, 1, 0, 0]
+  };
+  const gyAnswers = { q1: 1, q2: 1, q3: 1, q4: 1, q5: 1 };
+
+  const GY_RECS = {
+    q1: ['반복 작업 정리', '반복 작업 목록을 뽑아 프롬프트·템플릿으로 먼저 바꾸세요. AI를 ‘쓰는 사람’이 남습니다.'],
+    q2: ['검수 기준', '화면·문서 중심이면 결과를 검수하는 기준과 ‘사람이 서명하는 지점’을 남겨 두세요.'],
+    q3: ['내 자료·관계', '공개 자료로 답할 수 있는 일은 AI가 이미 잘합니다 — 내 자료·고객 관계·현장 정보를 붙이세요.'],
+    q4: ['사실확인 루틴', '검수 없는 결과는 신뢰를 잃어 다시 사람이 필요해집니다 — 출처 확인 절차를 만드세요.'],
+    q5: ['관계·설득', '관계·설득·협상은 AI가 대신 못 하는 축 — 상담·영업·기획 비중을 늘리세요.']
+  };
+
+  function renderGy() {
+    let sum = 0;
+    Object.keys(gyAnswers).forEach(k => { sum += gyAnswers[k]; });
+    const score = Math.round(sum / 10 * 100);
+    document.getElementById('gy_score').textContent = score + ' / 100';
+    const bar = document.getElementById('gy_bar');
+    bar.querySelector('i').style.width = score + '%';
+    bar.className = 'bar' + (score >= 75 ? ' bad' : (score >= 45 ? ' mid' : ''));
+
+    const say = document.getElementById('gy_say');
+    if (score <= 30) {
+      say.textContent = '낮음 — 사람이 남는 영역입니다. AI를 ‘보조 도구’로 붙이면 생산성이 먼저 오릅니다.';
+      say.className = 'say good';
+    } else if (score <= 60) {
+      say.textContent = '혼합 — AI를 쓰는 사람이 대체하지, AI가 바로 대체하진 않습니다. 반복 업무부터 자동화하세요.';
+      say.className = 'say warn';
+    } else if (score <= 80) {
+      say.textContent = '높음 — 반복 업무 비중이 큽니다. 한 달 안에 업무 하나를 AI 워크플로로 바꾸고 검수·기획 쪽으로 이동하세요.';
+      say.className = 'say bad';
+    } else {
+      say.textContent = '매우 높음 — ‘기유라레루’가 가리키는 자리입니다. 오늘 쓰는 도구 하나를 골라 내 업무에 붙여 보세요.';
+      say.className = 'say bad';
+    }
+
+    const tips = document.getElementById('gy_tips');
+    const html = [];
+    ['q1', 'q2', 'q3', 'q4', 'q5'].forEach(k => {
+      if (gyAnswers[k] === 2) {
+        const r = GY_RECS[k];
+        html.push('<li class="warn"><b>' + r[0] + '<em>지금 점검</em></b><small>' + r[1] + '</small></li>');
+      }
+    });
+    if (score <= 30) html.push('<li class="ok"><b>남는 역량<em>보조 도구로</em></b><small>지금은 ‘AI에게 대체될 일’보다 ‘AI와 함께 하는 일’을 배우는 게 우선입니다.</small></li>');
+    if (html.length === 0) html.push('<li class="ok"><b>균형<em>혼합</em></b><small>반복 업무와 사람 대응이 섞여 있습니다 — 반복 쪽만 자동화하고 사람 대응에 시간을 쓰세요.</small></li>');
+    tips.innerHTML = html.join('');
+  }
+
+  document.querySelectorAll('.seg[data-q] button').forEach(b => {
+    b.addEventListener('click', () => {
+      const q = b.parentElement.dataset.q;
+      const v = Number(b.dataset.v);
+      gyAnswers[q] = v;
+      b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      document.querySelectorAll('#gy_presets button').forEach(x => x.classList.remove('on'));
+      renderGy();
+    });
+  });
+  document.querySelectorAll('#gy_presets button').forEach(b => {
+    b.addEventListener('click', () => {
+      const vals = GY_PRESETS[b.dataset.job];
+      const keys = ['q1', 'q2', 'q3', 'q4', 'q5'];
+      keys.forEach((k, i) => {
+        gyAnswers[k] = vals[i];
+        document.querySelectorAll('.seg[data-q="' + k + '"] button').forEach(x => x.setAttribute('aria-pressed', Number(x.dataset.v) === vals[i] ? 'true' : 'false'));
+      });
+      document.querySelectorAll('#gy_presets button').forEach(x => x.classList.toggle('on', x === b));
+      renderGy();
+    });
+  });
+  renderGy();
+</script>
+</body>
+</html>
