@@ -331,8 +331,8 @@
     document.getElementById('pq_years_val').textContent = years + '년';
     let base = 0;
     selected.forEach(k => { base += PQ_ASSETS[k].w; });
-    const lifeScore = Math.round((years - 1) / 29 * 18);
-    const score = Math.min(100, base + lifeScore);
+    const lifeScore = selected.length === 0 ? 0 : Math.round((years - 1) / 29 * 18);
+    const score = selected.length === 0 ? 0 : Math.min(100, base + lifeScore);
     document.getElementById('pq_score').textContent = score + ' / 100';
 
     const bar = document.getElementById('pq_bar');
