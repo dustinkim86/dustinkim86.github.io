@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>AI 클라이언트 단말 점검 · AI 샌드박스 키 회전 계산기 · 한국 데이터 API 수익 계산기 — AI 실험실 2026-12-29</title>
+<meta name="description" content="Claude Desktop의 숨은 단말 검사 모듈 Umber Finch로 본 AI 클라이언트 점검 8단계, Mistral Vibe 샌드박스 침해로 본 비밀키 회전 시급도 계산기, Show GN 한국 데이터 API 3종으로 본 1,000행 단위 수익 계산기." />
+<style>
+  :root{
+    --bg:#0f1117; --card:#181b24; --card2:#1f2330; --border:#272b38;
+    --text:#f3f4f6; --muted:#9ca3af; --accent:#60a5fa; --green:#34d399;
+    --amber:#fbbf24; --red:#f87171; --violet:#a78bfa; --pink:#f472b6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.55;
+    padding:20px 14px calc(28px + env(safe-area-inset-bottom));word-break:keep-all;
+  }
+  .container{max-width:560px;margin:0 auto}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(96,165,250,.15);color:var(--accent);margin-bottom:8px}
+  h1{font-size:21px;margin:0 0 6px;letter-spacing:-.02em;line-height:1.3}
+  .subtitle{color:var(--muted);font-size:13.5px;margin:0}
+  nav.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin:16px 0;position:sticky;top:6px;z-index:5}
+  nav.tabs button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:9px 3px;border-radius:9px;cursor:pointer;font-family:inherit;line-height:1.3}
+  nav.tabs button[aria-selected="true"]{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+  section.panel{display:none}
+  section.panel.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:14.5px;margin:0 0 4px;letter-spacing:-.01em}
+  .card p.lead{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  .btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .btn{appearance:none;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:11.5px;font-weight:600;padding:7px 10px;border-radius:9px;cursor:pointer;font-family:inherit}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.45);color:#dbeafe}
+  .out{background:#12151d;border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .out-head span{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+  .score-big{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+  .bar{height:10px;border-radius:999px;background:#1b1f2b;border:1px solid var(--border);overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;width:0%;background:var(--green);transition:width .2s ease,background .2s ease}
+  .bar.mid>i{background:var(--amber)}
+  .bar.bad>i{background:var(--red)}
+  .say{font-size:13px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(96,165,250,.10);border:1px solid rgba(96,165,250,.3);color:#dbeafe}
+  .say.good{background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.3);color:#d1fae5}
+  .say.bad{background:rgba(248,113,113,.10);border-color:rgba(248,113,113,.3);color:#fee2e2}
+  .say.warn{background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.3);color:#fef3c7}
+  .flag-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .flag-list li{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px}
+  .flag-list li b{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+  .flag-list li b em{font-style:normal;font-size:11px;font-weight:700;white-space:nowrap}
+  .flag-list li small{display:block;color:var(--muted);font-size:11.2px;margin-top:2px;line-height:1.45}
+  .flag-list li.warn{border-color:rgba(251,191,36,.35)}
+  .flag-list li.warn em{color:var(--amber)}
+  .flag-list li.bad{border-color:rgba(248,113,113,.35)}
+  .flag-list li.bad em{color:var(--red)}
+  .flag-list li.ok{border-color:rgba(52,211,153,.3)}
+  .flag-list li.ok em{color:var(--green)}
+  .check-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .check-item{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:10px 11px;cursor:pointer}
+  .check-item .box{width:20px;height:20px;flex:0 0 20px;border-radius:6px;border:1.5px solid #3b4253;background:#151925;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;margin-top:1px}
+  .check-item.checked{border-color:rgba(52,211,153,.45)}
+  .check-item.checked .box{background:rgba(52,211,153,.25);border-color:var(--green);color:#a7f3d0}
+  .check-item p{margin:0;font-size:12.5px}
+  .check-item p small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  ul.notes{margin:10px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted)}
+  ul.notes li{margin-bottom:5px}
+  ul.notes b{color:var(--text);font-weight:600}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:#151925;border:1px solid var(--border);border-radius:6px;padding:1px 5px;color:#cbd5e1;word-break:break-all}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chip{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+  button.chip{appearance:none;background:var(--card2);cursor:pointer;font-family:inherit;font-size:11.5px;padding:6px 10px;border-radius:999px;color:var(--muted);border:1px solid var(--border);font-weight:600}
+  button.chip.on{background:rgba(96,165,250,.2);color:#dbeafe;border-color:rgba(96,165,250,.55)}
+  button.chip.on.risk{background:rgba(248,113,113,.16);color:#fee2e2;border-color:rgba(248,113,113,.55)}
+  .field-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+  .field-row label{font-size:12px;color:var(--muted);font-weight:600;flex:1 1 auto}
+  .field-row label small{display:block;font-weight:400;font-size:10.5px;margin-top:1px}
+  .field-row .val{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+  .seg{display:flex;gap:4px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:3px;flex-wrap:wrap}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:600;padding:6px 9px;border-radius:8px;cursor:pointer;font-family:inherit;flex:1}
+  .seg button[aria-pressed="true"]{background:rgba(96,165,250,.2);color:#dbeafe;box-shadow:inset 0 0 0 1px rgba(96,165,250,.45)}
+  .breakdown{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .bd-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:7px 10px;font-size:11.8px}
+  .bd-row span{color:var(--muted)}
+  .bd-row b{font-variant-numeric:tabular-nums}
+  .bd-row.bad{border-color:rgba(248,113,113,.35)}
+  .bd-row.bad b{color:var(--red)}
+  .bd-row.warn{border-color:rgba(251,191,36,.35)}
+  .bd-row.warn b{color:var(--amber)}
+  .bd-row.ok{border-color:rgba(52,211,153,.3)}
+  .bd-row.ok b{color:var(--green)}
+  .bd-row.total{border-color:rgba(96,165,250,.4)}
+  .bd-row.total b{color:var(--accent);font-size:14px}
+  .bd-row small{display:block;color:var(--muted);font-size:10.5px;font-weight:400;margin-top:3px;line-height:1.45}
+  input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 2px}
+  .slider-ends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)}
+  footer{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.7}
+  footer a{color:var(--accent);text-decoration:none;word-break:break-all}
+  .tagline{font-size:11.5px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">AI 실험실 · 2026-12-29 (화)</span>
+    <h1>AI가 내 PC를 몰래 검사한다면 — AI 클라이언트 점검 · 샌드박스 키 회전 · 한국 데이터 API 수익 계산기</h1>
+    <p class="subtitle">12-28 Claude Desktop에서 암호화된 단말 검사 모듈 ‘Umber Finch’가 발견돼 HN에서 2,700점 넘게 올랐고, Mistral은 Vibe 샌드박스 침해로 키 회전을 요청했습니다. 같은 날 Show GN에는 AI에 붙여 쓰는 한국 데이터 API 3종이 올라왔습니다. 오늘 소식으로 만든 3개 탭입니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-panel="p1">① AI 클라이언트 점검</button>
+    <button role="tab" aria-selected="false" data-panel="p2">② 샌드박스 키 회전</button>
+    <button role="tab" aria-selected="false" data-panel="p3">③ 한국 데이터 API 수익</button>
+  </nav>
+
+  <!-- ========== TAB 1 ========== -->
+  <section class="panel active" id="p1" role="tabpanel">
+    <div class="card">
+      <h2>내 PC의 AI 앱은 무엇을 보내고 있나? — AI 클라이언트 단말 점검 8단계</h2>
+      <p class="lead">12-28 오전, LiteLoaderCC 연구진이 <b style="color:var(--text)">Claude Desktop</b> 안에서 암호화된 단말 검사 모듈 <b style="color:var(--text)">Umber Finch</b>(<code>umber-finch.bin</code>, 약 256KB)를 발견했습니다. 로그인한 뒤 Anthropic 서버가 키를 내려야 풀리는 구조로, 커뮤니티 오프라인 분석에서는 시스템 쿼리 153개·보고서 항목 136개(기기 ID·TPM 키·CPU/GPU/보드·백신 상태·프록시·5초간 입력 횟수 등)를 보고할 수 있는 것으로 나타났습니다. Anthropic의 Addy Osmani는 “계정 농장·재판매를 잡으려던 일부 계정 대상 테스트였고, 채팅은 읽지 않았으며, 이미 껐다”고 밝혔고 20.3155.2에서 모듈이 제거됐습니다. 아래에서 우리 팀/내 PC의 상태를 점검해 보세요.</p>
+
+      <div class="btn-row">
+        <button type="button" class="btn" data-preset="solo">예시: 1인 개발자</button>
+        <button type="button" class="btn" data-preset="company">예시: 30명 회사</button>
+        <button type="button" class="btn" data-preset="clear">비우기</button>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>확인한 항목</span>
+          <span class="score-big" id="uf_score" style="font-size:16px">0 / 8</span>
+        </div>
+        <div class="bar" id="uf_bar"><i></i></div>
+        <div class="say" id="uf_say">아직 아무것도 확인하지 않았습니다. 우리 팀에 해당하는 항목부터 눌러 보세요.</div>
+        <ul class="flag-list" id="uf_flags"></ul>
+      </div>
+
+      <div class="check-list" id="uf_list">
+        <div class="check-item" data-id="u1"><span class="box">✓</span><p>지금 쓰는 AI 데스크톱 앱과 <b>버전</b>을 목록으로 적었다<small>Claude Desktop·Cursor·Copilot 등. 버전 화면에서 확인하고, 업데이트가 자동인지도 봅니다.</small></p></div>
+        <div class="check-item" data-id="u2"><span class="box">✓</span><p>Claude Desktop을 <b>20.3155.2 이상</b>으로 업데이트했다<small>Windows·macOS 빌드에서 umber-finch.bin과 관련 코드가 사라진 버전입니다(Linux 빌드에는 원래 없었다고 함).</small></p></div>
+        <div class="check-item" data-id="u3"><span class="box">✓</span><p>앱 데이터 폴더·로그에서 <b>Umber Finch 흔적</b>을 확인했다<small>umber-finch.json / umber-finch-2.json / umber-finch-3.json, 로그의 <code>[umber-finch] worker forked</code>. macOS <code>~/Library/Application Support/Claude</code>, Windows <code>%LOCALAPPDATA%\Claude-Data</code>.</small></p></div>
+        <div class="check-item" data-id="u4"><span class="box">✓</span><p>회사 계정과 개인 계정을 <b>분리</b>해 쓰고, 계정 공유·재판매는 하지 않는다<small>Anthropic은 이 모듈을 ‘계정 농장·Claude 접근권 재판매’ 차단용 테스트라고 설명했습니다.</small></p></div>
+        <div class="check-item" data-id="u5"><span class="box">✓</span><p>업무 PC에서 AI 앱을 쓸 때 <b>VPN·프록시 우회</b>를 쓰지 않는다<small>커뮤니티 분석에는 프록시 포트(예: 7890=Clash)를 표시하는 항목이 있었습니다 — 우회 접속은 계정 차단 위험도 있습니다.</small></p></div>
+        <div class="check-item" data-id="u6"><span class="box">✓</span><p>Claude Code CLI가 읽을 수 있는 <b>저장소·토큰 권한</b>을 제한했다<small>Claude Code CLI의 Git 저장소·계정 정보 수집 항목이 함께 정리됐습니다(두 앱 합쳐 128개 항목).</small></p></div>
+        <div class="check-item" data-id="u7"><span class="box">✓</span><p>사내에 <b>AI 사용 규정</b>이 있다 — 승인 앱 목록, 외부로 보내면 안 되는 데이터<small>계정 공유 금지, 고객 정보·미공개 문서 입력 금지, 회사 계정만 사용 같은 1장 규정.</small></p></div>
+        <div class="check-item" data-id="u8"><span class="box">✓</span><p>AI 앱이 <b>새 버전</b>으로 바뀔 때 무엇이 달라졌는지 확인하는 담당자가 있다<small>“꺼졌어도 다시 켜질 수 있다”는 지적이 있었습니다 — 버전이 바뀔 때 한 번씩 확인하는 절차.</small></p></div>
+      </div>
+
+      <ul class="notes">
+        <li><b>흔적 확인 스크립트</b>: LayoutXML/Umber-Finch-check(GitHub)는 PC에 저장된 기록만 읽고 네트워크를 쓰지 않습니다. 단, 로그가 돌아가면 “흔적 없음”이 “안 돌았다”는 증명은 아니라고 스크립트도 명시합니다.</li>
+        <li><b>Anthropic 해명</b>: Addy Osmani — “This was a test on some Claude Desktop accounts to help us catch account farms and people who resell access to Claude… It didn’t read your chats and we’ve turned off the test.” · 별도 글에서 “이 변경을 배포하는 데 관여하지 않았고, 알게 된 뒤 제거를 밀어붙였다 · 의도보다 과했다”고 밝혔습니다.</li>
+        <li><b>같은 날의 반응</b>: ‘Time to DeClaude’(de-claude.net, 커뮤니티 이탈 운동·대안 목록)가 HN 559점, ‘Umber-Finch-check’가 HN 319점, Neowin 보도가 HN 38점에 올랐습니다.</li>
+        <li><b>한계</b>: 이 체크리스트는 공개 보도와 커뮤니티 분석을 바탕으로 만든 간이 점검이며, 공식 보안 감사가 아닙니다. 실제 대응은 사내 보안팀·공식 문서로 확인하세요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 2 ========== -->
+  <section class="panel" id="p2" role="tabpanel">
+    <div class="card">
+      <h2>AI 샌드박스에 둔 비밀키, 얼마나 빨리 바꿔야 하나? — 회전 시급도 계산기</h2>
+      <p class="lead">12-28 BleepingComputer: <b style="color:var(--text)">Mistral ‘Vibe’ 샌드박스 일부에 제3자 불법 접근</b>이 확인돼, Mistral이 12-24부터 고객에게 샌드박스에 둔 비밀번호·API 키·토큰을 폐기·교체하라고 메일을 보냈습니다. 영향은 11월 3~4일에 만든 샌드박스 중 그때 활성화돼 있던 것 — GitHub 소스코드, Vibe에 올린 파일, 세션 내용·기록이 대상이 될 수 있습니다(11-4 이후 정보는 영향 없음, 무엇이 복사됐는지는 확인 불가). 아래에서 AI 도구에 한 번이라도 붙여넣은 비밀을 골라 보세요.</p>
+
+      <div class="chips" id="sb_secrets">
+        <button type="button" class="chip" data-k="gh" data-w="12">GitHub 토큰·PAT</button>
+        <button type="button" class="chip" data-k="llm" data-w="10">OpenAI·Anthropic API 키</button>
+        <button type="button" class="chip" data-k="cloud" data-w="14">AWS·GCP·Azure 키</button>
+        <button type="button" class="chip" data-k="db" data-w="14">고객 DB 비밀번호</button>
+        <button type="button" class="chip" data-k="env" data-w="12">.env 파일 통째</button>
+        <button type="button" class="chip" data-k="pay" data-w="12">네이버·카카오·PG 결제 키</button>
+        <button type="button" class="chip" data-k="corp" data-w="8">회사 문서·코드 사본</button>
+      </div>
+      <div class="chips" id="sb_flags" style="margin-top:6px">
+        <button type="button" class="chip risk" data-k="notrot" data-w="25">노출 뒤 아직 키를 안 바꿨다</button>
+        <button type="button" class="chip risk" data-k="reuse" data-w="15">같은 키를 다른 서비스에서도 쓴다</button>
+        <button type="button" class="chip risk" data-k="admin" data-w="10">키 권한이 관리자·전체 저장소</button>
+        <button type="button" class="chip risk" data-k="nolog" data-w="8">사용 로그·2단계 인증을 안 봤다</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" data-preset="solo">예시: 1인 개발자</button>
+        <button type="button" class="btn" data-preset="startup">예시: 스타트업 백엔드</button>
+        <button type="button" class="btn" data-preset="analyst">예시: 데이터 분석가</button>
+        <button type="button" class="btn" data-preset="clear">비우기</button>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>키 회전 시급도</span>
+          <span class="score-big" id="sb_score" style="font-size:20px">—</span>
+        </div>
+        <div class="bar" id="sb_bar"><i></i></div>
+        <div class="say" id="sb_say">AI 도구·샌드박스에 넣었던 비밀을 하나 이상 골라 보세요.</div>
+        <div class="breakdown" id="sb_breakdown"></div>
+        <ul class="flag-list" id="sb_actions"></ul>
+      </div>
+
+      <ul class="notes">
+        <li><b>사건 핵심</b>: Mistral Vibe 샌드박스 중 2026-11-03~04에 만들어져 그 기간에 활성화된 것만 도달 가능했습니다. Mistral은 “정확히 어떤 데이터가 있었고 무엇이 복사됐는지 확인할 수 없다”며 계정 내 의심 활동 확인을 권고했습니다.</li>
+        <li><b>샌드박스의 착각</b>: HN 댓글 — “샌드박스는 좋지만 그 안에 민감한 API 키·비밀번호를 두면 언젠가 터진다. 인터넷 개방도 마찬가지.” 임시 환경이라도 키는 분리·최소 권한·짧은 수명이 원칙입니다.</li>
+        <li><b>같은 날의 다른 경고</b>: Claude Desktop의 숨은 단말 검사(Umber Finch) 논란과 겹쳐, ‘AI 앱에 맡긴 데이터와 키’가 하루 동안 두 번 화제가 됐습니다.</li>
+        <li><b>한계</b>: 점수는 공개 보도를 바탕으로 만든 간이 위험도이며 실제 침해 여부를 판정하지 않습니다. 의심되면 즉시 키를 폐기·재발급하고 서비스 고객지원에 문의하세요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 3 ========== -->
+  <section class="panel" id="p3" role="tabpanel">
+    <div class="card">
+      <h2>한국 데이터 API, 1,000행당 $2~3이면 얼마 남나? — 월 수익 계산기</h2>
+      <p class="lead">12-29 03:16 GeekNews Show GN: 한 개발자가 <b style="color:var(--text)">Apify</b>에 한국 데이터 API 3종을 올렸습니다 — 네이버 키워드 트렌드($2/1,000건), 화해 화장품 랭킹($2/1,000줄), 네이버 쇼핑 베스트($3/1,000줄). 구독 없이 나온 만큼만 과금하고, 결과는 JSON이라 API·MCP로 바로 붙습니다. Apify는 판매액의 20%를 수수료로 떼고(개발자 80%), 무료 계정에도 매달 $5 크레딧을 줍니다. 아래에서 단가와 월 판매량을 움직여 보세요.</p>
+
+      <div class="field-row" style="margin-top:4px">
+        <label>1,000행당 단가</label>
+      </div>
+      <div class="seg" id="kd_price">
+        <button type="button" data-v="2" aria-pressed="true">$2 · 키워드/화해</button>
+        <button type="button" data-v="3" aria-pressed="false">$3 · 쇼핑 베스트</button>
+        <button type="button" data-v="5" aria-pressed="false">$5 · 직접 책정</button>
+      </div>
+
+      <div class="field-row" style="margin-top:12px">
+        <label for="kd_rows">월 판매량<small>고객 1명이 월 5,000행을 쓴다고 가정</small></label>
+        <span class="val" id="kd_rows_val">20,000행</span>
+      </div>
+      <input type="range" id="kd_rows" min="1000" max="300000" step="1000" value="20000" aria-label="월 판매 행 수" />
+      <div class="slider-ends"><span>1,000행</span><span>100,000행</span><span>300,000행</span></div>
+
+      <div class="field-row" style="margin-top:10px">
+        <label>판매 채널</label>
+      </div>
+      <div class="seg" id="kd_channel">
+        <button type="button" data-v="apify" aria-pressed="true">Apify (수수료 20%)</button>
+        <button type="button" data-v="direct" aria-pressed="false">직접 판매 (0%)</button>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" data-preset="hobby">예시: 취미 (2,000행)</button>
+        <button type="button" class="btn" data-preset="hwahae">예시: 화해 리포트 (100,000행)</button>
+        <button type="button" class="btn" data-preset="shop">예시: 쇼핑 베스트 B2B (50,000행)</button>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>월 순수입 (수수료 후)</span>
+          <span class="score-big" id="kd_out">—</span>
+        </div>
+        <div class="breakdown" id="kd_breakdown"></div>
+        <div class="say" id="kd_say">—</div>
+        <ul class="flag-list" id="kd_tips"></ul>
+      </div>
+
+      <ul class="notes">
+        <li><b>Show GN 원문</b>: 세 API 모두 비공식 도구(네이버·화해와 무관)이며, 두 곳 약관이 자동 수집을 제한한다고 작성자도 명시했습니다(“써도 되는지는 직접 확인해 주세요”). 로그인해야 보이는 내용·개인정보는 가져오지 않는다고 합니다.</li>
+        <li><b>만든 사람이 든 예</b>: 네이버 키워드에서 ‘클로드’ 검색은 올해 9~11월이 작년 같은 기간의 약 14배, ‘챗GPT’는 절반으로 줄고 ‘챗지피티’는 2.4배로 늘었다고 합니다.</li>
+        <li><b>Apify 규칙</b>: 판매액의 20%가 수수료, 정산은 80% × 매출 − 플랫폼 사용료. 최소 정산은 PayPal $20·그 밖의 방법 $100이고 Verified Creator는 KYC(신분 확인)가 필요합니다. FREE 플랜 사용자분은 Apify가 비용을 부담해 개발자 정산에 들어가지 않습니다.</li>
+        <li><b>환율 가정</b>: 1달러 = 1,335원 (12-28 서울외환시장 매매기준율 1,335.40원). 실제 수익은 환율·수수료·비용에 따라 달라지며 세금(부가세·종합소득세)은 계산에 넣지 않았습니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div><b style="color:var(--text)">오늘의 출처</b></div>
+    <div>· <a href="https://www.theregister.com/security/2026/12/28/anthropic-under-fire-for-hoovering-up-metadata-on-claude-users/5318502" target="_blank" rel="noopener">Anthropic under fire for hoovering up metadata on Claude users — The Register (12-28)</a></div>
+    <div>· <a href="https://news.ycombinator.com/item?id=51080837" target="_blank" rel="noopener">HN 토론 “Anthropic engineer confirms putting a trojan in Claude Desktop” (2,749점)</a> · <a href="https://github.com/LayoutXML/Umber-Finch-check" target="_blank" rel="noopener">LayoutXML/Umber-Finch-check</a> · <a href="https://de-claude.net/" target="_blank" rel="noopener">Time to DeClaude</a></div>
+    <div>· <a href="https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/" target="_blank" rel="noopener">Mistral AI discloses breach, asks users to rotate credentials — BleepingComputer (12-28)</a> · <a href="https://news.ycombinator.com/item?id=51091536" target="_blank" rel="noopener">HN (131점)</a></div>
+    <div>· <a href="https://news.hada.io/topic?id=39883" target="_blank" rel="noopener">Show GN: AI에 붙여 쓰는 한국 데이터 API 3개 — GeekNews 39883 (12-29)</a></div>
+    <div>· <a href="https://docs.apify.com/actors/monetize/pricing-and-costs" target="_blank" rel="noopener">Actor pricing and costs — Apify Docs (수수료 20%)</a> · <a href="https://www.smbs.co.kr/ExRate/TodayExRate.jsp" target="_blank" rel="noopener">서울외국환중개 매매기준율 (12-28 USD 1,335.40원)</a></div>
+    <div class="tagline">AI 실험실 · 2026-12-29 (화) · 체험용 자가 점검 도구이며 실제 보안·법률·투자 판단이 아닙니다. 도입 전 원문과 공식 문서로 확인하세요.</div>
+  </footer>
+</div>
+
+<script>
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+      document.querySelectorAll('section.panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.panel));
+      window.scrollTo({top:0, behavior:'instant'});
+    });
+  });
+
+  /* ---------- tab 1: AI client device check ---------- */
+  const UF_TIPS = {
+    u1: ['앱·버전 목록', '어떤 AI 앱을 어느 버전으로 쓰는지 먼저 표로 만들면, 새 버전이 나올 때 바뀐 점을 따라가기 쉬워집니다.', 'ok'],
+    u2: ['20.3155.2 이상', '이 버전에서 umber-finch.bin과 관련 코드가 제거됐습니다. 자동 업데이트가 꺼져 있다면 켜세요.', 'ok'],
+    u3: ['흔적 확인', 'umber-finch.json·umber-finch-2.json·umber-finch-3.json과 로그 ‘worker forked’를 찾습니다. 기록이 없으면 ‘안 돌았다’는 증명은 아닙니다.', 'warn'],
+    u4: ['계정 분리', '계정 농장·재판매 차단이 이 모듈의 목적이었다고 Anthropic이 설명했습니다 — 공유·재판매는 계정 정지 위험.', 'ok'],
+    u5: ['우회 접속 금지', '프록시(예: 7890=Clash) 사용이 수집 항목에 있었다는 분석이 있습니다. 업무 PC의 AI 앱은 우회 없이 쓰세요.', 'warn'],
+    u6: ['CLI 권한', 'Claude Code CLI의 Git 저장소·계정 정보 수집 항목이 함께 정리됐습니다. 읽을 필요 없는 저장소·토큰은 빼세요.', 'warn'],
+    u7: ['AI 사용 규정', '승인 앱 목록·금지 데이터·계정 사용 규칙을 1장으로 정해 팀에 공유하세요.', 'warn'],
+    u8: ['버전 점검 담당', '“꺼졌어도 다른 모습으로 다시 올 수 있다”는 지적이 있습니다. 버전이 바뀔 때 한 번 확인하는 사람을 정하세요.', 'warn']
+  };
+  const UF_PRESETS = {
+    solo: ['u1', 'u2', 'u4', 'u6'],
+    company: ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8'],
+    clear: []
+  };
+  const ufChecked = new Set();
+
+  function renderUf() {
+    const n = ufChecked.size;
+    document.getElementById('uf_score').textContent = n + ' / 8';
+    const bar = document.getElementById('uf_bar');
+    bar.querySelector('i').style.width = (n / 8 * 100) + '%';
+    bar.className = 'bar' + (n >= 7 ? '' : (n >= 4 ? ' mid' : ' bad'));
+    const say = document.getElementById('uf_say');
+    if (n === 0) { say.textContent = '아직 아무것도 확인하지 않았습니다. 우리 팀에 해당하는 항목부터 눌러 보세요.'; say.className = 'say'; }
+    else if (n < 4) { say.textContent = n + '/8 — 버전 확인과 계정 분리부터 시작하세요. 아직 확인 안 한 항목이 많습니다.'; say.className = 'say bad'; }
+    else if (n < 7) { say.textContent = n + '/8 — 절반 이상 확인했습니다. 흔적 확인·CLI 권한·사내 규정을 마저 챙기세요.'; say.className = 'say warn'; }
+    else if (n < 8) { say.textContent = n + '/8 — 마지막 한 항목만 남았습니다.'; say.className = 'say warn'; }
+    else { say.textContent = '8/8 — 점검 완료. 다만 로그가 돌아가면 ‘흔적 없음’이 ‘안 돌았다’는 증명은 아닙니다 — 버전이 바뀔 때 다시 확인하세요.'; say.className = 'say good'; }
+
+    const flags = document.getElementById('uf_flags');
+    const html = [];
+    if (n >= 1 && !ufChecked.has('u2')) html.push('<li class="bad"><b>남은 위험<em>구버전</em></b><small>20.3155.2 전 버전은 umber-finch.bin이 들어 있습니다 — 먼저 업데이트하세요.</small></li>');
+    if (n >= 2 && !ufChecked.has('u3')) html.push('<li class="warn"><b>남은 위험<em>흔적 미확인</em></b><small>내 PC에 로그·기록이 남았는지 확인하지 않았습니다(스크립트는 읽기만 하고 네트워크를 쓰지 않음).</small></li>');
+    if (n >= 4 && !ufChecked.has('u6')) html.push('<li class="warn"><b>남은 위험<em>CLI 권한</em></b><small>Claude Code CLI가 읽는 저장소·토큰 범위를 모르면 과하게 열려 있을 수 있습니다.</small></li>');
+    if (n >= 5 && !ufChecked.has('u7')) html.push('<li class="warn"><b>남은 위험<em>규정 없음</em></b><small>AI 앱별 승인 여부와 외부로 보내면 안 되는 데이터를 문서로 정해 두세요.</small></li>');
+    if (n === 8) html.push('<li class="ok"><b>완료<em>8/8</em></b><small>Anthropic은 “다시 넣을 계획이면 작동 방식을 공유하겠다”고 했습니다 — 새 버전의 변경점을 계속 지켜보세요.</small></li>');
+    flags.innerHTML = html.join('');
+  }
+
+  document.querySelectorAll('#uf_list .check-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const id = item.dataset.id;
+      if (ufChecked.has(id)) ufChecked.delete(id); else ufChecked.add(id);
+      item.classList.toggle('checked', ufChecked.has(id));
+      renderUf();
+    });
+  });
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    if (!b.closest('#p1')) return;
+    const ks = UF_PRESETS[b.dataset.preset];
+    ufChecked.clear();
+    ks.forEach(k => ufChecked.add(k));
+    document.querySelectorAll('#uf_list .check-item').forEach(item => item.classList.toggle('checked', ufChecked.has(item.dataset.id)));
+    renderUf();
+  }));
+  renderUf();
+
+  /* ---------- tab 2: sandbox key rotation urgency ---------- */
+  const SB_SECRETS = {};
+  document.querySelectorAll('#sb_secrets button').forEach(b => { SB_SECRETS[b.dataset.k] = { w: Number(b.dataset.w), label: b.textContent, on: false }; });
+  const SB_FLAGS = {};
+  document.querySelectorAll('#sb_flags button').forEach(b => { SB_FLAGS[b.dataset.k] = { w: Number(b.dataset.w), label: b.textContent, on: false }; });
+
+  const SB_TIPS = {
+    gh: ['GitHub 토큰·PAT', 'Developer settings에서 토큰을 폐기·재발급. 새 토큰은 특정 저장소·읽기 전용으로 좁히고, 노출된 토큰은 GitHub secret scanning이 자동 폐기해 줍니다.'],
+    llm: ['OpenAI·Anthropic API 키', '콘솔에서 기존 키 삭제 → 새 키 발급 → 사용량·청구 내역에서 낯선 호출이 있나 확인. 키마다 용도를 따로 두세요.'],
+    cloud: ['클라우드 키', 'IAM에서 액세스 키를 비활성화 → 새 키 발급 → 최소 권한 역할로 교체. CloudTrail 등 감사 로그에서 이상 호출을 확인하세요.'],
+    db: ['고객 DB 비밀번호', '비밀번호 변경 + 접속 IP 제한·방화벽 확인. 고객 정보가 들어 있다면 유출 영향을 함께 검토하고 내부 보고하세요.'],
+    env: ['연결된 모든 키 회전', '.env 파일은 파일 하나에 여러 키가 들어 있습니다. 같은 날 한 번에 전부 회전하고, .gitignore·시크릿 매니저로 옮기세요.'],
+    pay: ['결제·플랫폼 키', '네이버·카카오·PG 개발자 콘솔에서 키 재발급, 허용 도메인·IP 화이트리스트를 설정하고 결제 내역을 확인하세요.'],
+    corp: ['회사 문서·코드 사본', '어떤 문서·코드가 들어 있었는지 목록화 → 계약·고객 영향 확인. 민감 자료는 AI 도구에 붙여넣지 않는 규칙을 만드세요.']
+  };
+  const SB_PRESETS = {
+    solo: { s: ['gh', 'llm', 'env'], f: ['reuse'] },
+    startup: { s: ['cloud', 'db', 'env', 'gh'], f: ['notrot', 'admin'] },
+    analyst: { s: ['llm', 'corp'], f: ['nolog'] },
+    clear: { s: [], f: [] }
+  };
+
+  function renderSb() {
+    const sel = Object.keys(SB_SECRETS).filter(k => SB_SECRETS[k].on);
+    const fl = Object.keys(SB_FLAGS).filter(k => SB_FLAGS[k].on);
+    let base = 0; sel.forEach(k => base += SB_SECRETS[k].w);
+    let fsum = 0; fl.forEach(k => fsum += SB_FLAGS[k].w);
+    const score = (sel.length === 0 && fl.length === 0) ? 0 : Math.min(100, base + fsum);
+    document.getElementById('sb_score').textContent = (sel.length === 0 && fl.length === 0) ? '—' : score + ' / 100';
+    const bar = document.getElementById('sb_bar');
+    bar.querySelector('i').style.width = score + '%';
+    bar.className = 'bar' + (score >= 75 ? ' bad' : (score >= 45 ? ' mid' : ''));
+
+    const say = document.getElementById('sb_say');
+    if (sel.length === 0 && fl.length === 0) {
+      say.textContent = 'AI 도구·샌드박스에 넣었던 비밀을 하나 이상 골라 보세요.';
+      say.className = 'say';
+    } else if (score < 25) {
+      say.textContent = '낮음 — 노출된 민감 비밀은 적습니다. 다만 .env처럼 한 파일에 여러 키가 있으면 함께 돌아가니 회전은 한 번에 하세요.';
+      say.className = 'say good';
+    } else if (score < 50) {
+      say.textContent = '보통 — 이번 주 안에 아래 키부터 재발급하고, 다음 세션부터는 샌드박스에 직접 넣지 말고 환경변수·시크릿 매니저로 주입하세요.';
+      say.className = 'say warn';
+    } else if (score < 75) {
+      say.textContent = '높음 — 오늘 바로 회전하세요. 같은 키를 여러 곳에 썼다면 전부 바꾸고, 권한을 읽기 전용으로 좁혀야 합니다.';
+      say.className = 'say bad';
+    } else {
+      say.textContent = '매우 높음 — 지금 당장 전부 폐기·재발급하고 사용 로그를 확인하세요. Mistral처럼 피해 범위가 확인되지 않는 사건도 있습니다.';
+      say.className = 'say bad';
+    }
+
+    const bd = document.getElementById('sb_breakdown');
+    let html = '<div class="bd-row"><span>샌드박스에 넣었던 비밀 (고른 개수 ' + sel.length + '개)</span><b>' + base + '점</b></div>';
+    fl.forEach(k => { html += '<div class="bd-row bad"><span>' + SB_FLAGS[k].label + '</span><b>+' + SB_FLAGS[k].w + '점</b></div>'; });
+    if (sel.length || fl.length) html += '<div class="bd-row total"><span>합계 (최대 100)</span><b>' + score + '점</b></div>';
+    bd.innerHTML = html;
+
+    const act = document.getElementById('sb_actions');
+    const items = [];
+    sel.slice().sort((a, b) => SB_SECRETS[b].w - SB_SECRETS[a].w).forEach(k => {
+      const t = SB_TIPS[k];
+      items.push('<li class="' + (SB_SECRETS[k].w >= 12 ? 'warn' : 'ok') + '"><b>' + t[0] + '<em>' + SB_SECRETS[k].w + '점</em></b><small>' + t[1] + '</small></li>');
+    });
+    if (sel.length === 0 && fl.length === 0) items.push('<li class="ok"><b>첫 단계<em>목록화</em></b><small>Cursor·Claude Code·Vibe 같은 도구에 붙여넣은 키를 먼저 한 장 표로 적어 보세요.</small></li>');
+    if (fl.includes('notrot')) items.push('<li class="bad"><b>오늘 할 일<em>즉시 회전</em></b><small>노출된 키를 모두 폐기·재발급하고, 새 키는 세션에 붙여넣지 말고 비밀 관리 도구에서 주입하세요.</small></li>');
+    if (fl.includes('reuse')) items.push('<li class="warn"><b>같은 키 재사용<em>분리</em></b><small>서비스마다 키를 따로 발급해 피해 범위를 좁히세요 — 하나가 새면 전부 다시 바꿔야 합니다.</small></li>');
+    if (fl.includes('admin')) items.push('<li class="warn"><b>과한 권한<em>최소 권한</em></b><small>읽기 전용·특정 저장소·특정 IP만 허용으로 좁힌 뒤 새 키를 발급하세요.</small></li>');
+    act.innerHTML = items.join('');
+  }
+
+  document.querySelectorAll('#sb_secrets button').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.k; SB_SECRETS[k].on = !SB_SECRETS[k].on; b.classList.toggle('on', SB_SECRETS[k].on); renderSb();
+  }));
+  document.querySelectorAll('#sb_flags button').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.k; SB_FLAGS[k].on = !SB_FLAGS[k].on; b.classList.toggle('on', SB_FLAGS[k].on); renderSb();
+  }));
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    if (!b.closest('#p2')) return;
+    const p = SB_PRESETS[b.dataset.preset];
+    Object.keys(SB_SECRETS).forEach(k => { SB_SECRETS[k].on = p.s.includes(k); document.querySelector('#sb_secrets button[data-k="' + k + '"]').classList.toggle('on', SB_SECRETS[k].on); });
+    Object.keys(SB_FLAGS).forEach(k => { SB_FLAGS[k].on = p.f.includes(k); document.querySelector('#sb_flags button[data-k="' + k + '"]').classList.toggle('on', SB_FLAGS[k].on); });
+    renderSb();
+  }));
+  renderSb();
+
+  /* ---------- tab 3: Korea data API revenue calculator ---------- */
+  const KD = { price: 2, channel: 'apify' };
+  const FX = 1335;
+
+  function fmt(n) { return Math.round(n).toLocaleString('ko-KR'); }
+  function fmtUsd(n) { return '$' + (Math.round(n * 100) / 100).toLocaleString('en-US', {maximumFractionDigits: 2}); }
+
+  function renderKd() {
+    const rows = Number(document.getElementById('kd_rows').value);
+    document.getElementById('kd_rows_val').textContent = fmt(rows) + '행';
+    const revenue = rows / 1000 * KD.price;
+    const fee = KD.channel === 'apify' ? revenue * 0.2 : 0;
+    const net = revenue - fee;
+    const netKrw = net * FX;
+    const yearKrw = netKrw * 12;
+    const customers = Math.max(1, Math.ceil(rows / 5000));
+
+    document.getElementById('kd_out').textContent = '₩' + fmt(netKrw);
+    document.getElementById('kd_breakdown').innerHTML =
+      '<div class="bd-row"><span>월 판매량 <small>고객 1명이 월 5,000행을 쓴다고 가정</small></span><b>' + fmt(rows) + '행 · 약 ' + customers + '명</b></div>' +
+      '<div class="bd-row"><span>월 매출 — ' + fmt(rows) + '행 ÷ 1,000 × $' + KD.price + '</span><b>' + fmtUsd(revenue) + ' ≈ ₩' + fmt(revenue * FX) + '</b></div>' +
+      '<div class="bd-row ' + (fee > 0 ? 'warn' : 'ok') + '"><span>' + (KD.channel === 'apify' ? 'Apify 수수료 20%' : '직접 판매 — 수수료 0%') + '</span><b>' + (fee > 0 ? '−' + fmtUsd(fee) + ' ≈ −₩' + fmt(fee * FX) : '$0') + '</b></div>' +
+      '<div class="bd-row total"><span>월 순수입 (수수료 후 · 환율 ' + fmt(FX) + '원 가정)</span><b>' + fmtUsd(net) + ' ≈ ₩' + fmt(netKrw) + '</b></div>' +
+      '<div class="bd-row ok"><span>연 순수입 (같은 추세가 12개월 유지된다고 가정)</span><b>≈ ₩' + fmt(yearKrw) + '</b></div>';
+
+    const say = document.getElementById('kd_say');
+    if (netKrw < 50000) { say.textContent = '커피값 수준 — 아직 초기입니다. 먼저 Apify 무료 크레딧($5)으로 쓸 만한 데이터인지 시험해 보세요.'; say.className = 'say'; }
+    else if (netKrw < 500000) { say.textContent = '부업 수준 — 고객 1~2곳만 늘어도 순수입이 크게 오릅니다. ‘고객 1명이 월 5,000행’ 가정을 실제 사용량으로 바꿔 보세요.'; say.className = 'say warn'; }
+    else if (netKrw < 3000000) { say.textContent = '월급 보조 수준 — 데이터 유지보수(사이트 구조 변경 대응)가 관건입니다. 단가 인상이나 리포트 대행으로 연결해 보세요.'; say.className = 'say good'; }
+    else { say.textContent = '사업 수준 — 정산·세금·약관·사이트 차단 대응이 본업이 됩니다. 비공식 수집은 약관과 개인정보를 먼저 확인하세요.'; say.className = 'say good'; }
+
+    const freeRows = KD.price > 0 ? 5 / KD.price * 1000 : 0;
+    const tips = [];
+    tips.push('<li class="ok"><b>무료 크레딧 시험<em>Apify $5</em></b><small>이 단가면 매달 ' + fmt(freeRows) + '행까지 Apify 무료 크레딧 안에서 시험해 볼 수 있습니다.</small></li>');
+    tips.push('<li class="warn"><b>정산 조건<em>KYC·최소액</em></b><small>Verified Creator는 KYC(신분 확인)가 필요하고, 최소 정산은 PayPal $20·그 밖의 방법 $100입니다. 그 아래는 다음 달로 넘어갑니다.</small></li>');
+    tips.push('<li class="warn"><b>약관 주의<em>비공식 수집</em></b><small>네이버·화해 약관은 자동 수집을 제한합니다. 작성자도 ‘써도 되는지는 직접 확인해 달라’고 했고, 로그인 정보·개인정보는 가져오지 않는다고 합니다.</small></li>');
+    if (KD.channel === 'direct') tips.push('<li class="warn"><b>직접 판매<em>20% 대신 내 일</em></b><small>수수료는 0%지만 결제·과금·고객 응대·호스팅을 직접 해야 합니다.</small></li>');
+    document.getElementById('kd_tips').innerHTML = tips.join('');
+  }
+
+  document.querySelectorAll('#kd_price button').forEach(b => b.addEventListener('click', () => {
+    KD.price = Number(b.dataset.v);
+    document.querySelectorAll('#kd_price button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    renderKd();
+  }));
+  document.querySelectorAll('#kd_channel button').forEach(b => b.addEventListener('click', () => {
+    KD.channel = b.dataset.v;
+    document.querySelectorAll('#kd_channel button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    renderKd();
+  }));
+  document.getElementById('kd_rows').addEventListener('input', renderKd);
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    if (!b.closest('#p3')) return;
+    const p = { hobby: [2000, 2], hwahae: [100000, 2], shop: [50000, 3] }[b.dataset.preset];
+    document.getElementById('kd_rows').value = p[0];
+    KD.price = p[1];
+    document.querySelectorAll('#kd_price button').forEach(x => x.setAttribute('aria-pressed', Number(x.dataset.v) === p[1] ? 'true' : 'false'));
+    renderKd();
+  }));
+  renderKd();
+</script>
+</body>
+</html>
