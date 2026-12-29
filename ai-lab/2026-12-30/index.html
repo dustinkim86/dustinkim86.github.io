@@ -293,7 +293,10 @@
   });
 
   function fmt(n) { return Math.round(n).toLocaleString('ko-KR'); }
-  function fmtUsd(n) { return '$' + (Math.round(n * 100) / 100).toLocaleString('en-US', {maximumFractionDigits: 2}); }
+  function fmtUsd(n) {
+    if (Math.abs(n) < 1) return '$' + (Math.round(n * 1000) / 1000).toLocaleString('en-US', {maximumFractionDigits: 3});
+    return '$' + (Math.round(n * 100) / 100).toLocaleString('en-US', {maximumFractionDigits: 2});
+  }
 
   /* ---------- tab 1: memory cost ---------- */
   const MM_MODELS = {
