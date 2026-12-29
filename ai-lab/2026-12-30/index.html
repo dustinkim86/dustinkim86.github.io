@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>AI 기억 원가 · 바이브 코딩 신뢰 점검 · AI 벤더 검증 비율 — AI 실험실 2026-12-30</title>
+<meta name="description" content="Supermemory Learner-1로 본 에이전트 기억 원가 계산기, GeekNews ‘바이브 코딩 오픈소스도 믿지 말라’로 본 신뢰 점검 8단계, OWASP LLM v2.0 구매 점검 키트로 본 AI 벤더 검증 비율 계산기." />
+<style>
+  :root{
+    --bg:#0f1117; --card:#181b24; --card2:#1f2330; --border:#272b38;
+    --text:#f3f4f6; --muted:#9ca3af; --accent:#60a5fa; --green:#34d399;
+    --amber:#fbbf24; --red:#f87171; --violet:#a78bfa; --pink:#f472b6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.55;
+    padding:20px 14px calc(28px + env(safe-area-inset-bottom));word-break:keep-all;
+  }
+  .container{max-width:560px;margin:0 auto}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(96,165,250,.15);color:var(--accent);margin-bottom:8px}
+  h1{font-size:21px;margin:0 0 6px;letter-spacing:-.02em;line-height:1.3}
+  .subtitle{color:var(--muted);font-size:13.5px;margin:0}
+  nav.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin:16px 0;position:sticky;top:6px;z-index:5}
+  nav.tabs button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:9px 3px;border-radius:9px;cursor:pointer;font-family:inherit;line-height:1.3}
+  nav.tabs button[aria-selected="true"]{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+  section.panel{display:none}
+  section.panel.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:14.5px;margin:0 0 4px;letter-spacing:-.01em}
+  .card p.lead{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  .btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .btn{appearance:none;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:11.5px;font-weight:600;padding:7px 10px;border-radius:9px;cursor:pointer;font-family:inherit}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.45);color:#dbeafe}
+  .out{background:#12151d;border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .out-head span{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+  .score-big{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+  .bar{height:10px;border-radius:999px;background:#1b1f2b;border:1px solid var(--border);overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;width:0%;background:var(--green);transition:width .2s ease,background .2s ease}
+  .bar.mid>i{background:var(--amber)}
+  .bar.bad>i{background:var(--red)}
+  .say{font-size:13px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(96,165,250,.10);border:1px solid rgba(96,165,250,.3);color:#dbeafe}
+  .say.good{background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.3);color:#d1fae5}
+  .say.bad{background:rgba(248,113,113,.10);border-color:rgba(248,113,113,.3);color:#fee2e2}
+  .say.warn{background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.3);color:#fef3c7}
+  .flag-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .flag-list li{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px}
+  .flag-list li b{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+  .flag-list li b em{font-style:normal;font-size:11px;font-weight:700;white-space:nowrap}
+  .flag-list li small{display:block;color:var(--muted);font-size:11.2px;margin-top:2px;line-height:1.45}
+  .flag-list li.warn{border-color:rgba(251,191,36,.35)}
+  .flag-list li.warn em{color:var(--amber)}
+  .flag-list li.bad{border-color:rgba(248,113,113,.35)}
+  .flag-list li.bad em{color:var(--red)}
+  .flag-list li.ok{border-color:rgba(52,211,153,.3)}
+  .flag-list li.ok em{color:var(--green)}
+  .check-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .check-item{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:10px 11px;cursor:pointer}
+  .check-item .box{width:20px;height:20px;flex:0 0 20px;border-radius:6px;border:1.5px solid #3b4253;background:#151925;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;margin-top:1px}
+  .check-item.checked{border-color:rgba(52,211,153,.45)}
+  .check-item.checked .box{background:rgba(52,211,153,.25);border-color:var(--green);color:#a7f3d0}
+  .check-item p{margin:0;font-size:12.5px}
+  .check-item p small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  ul.notes{margin:10px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted)}
+  ul.notes li{margin-bottom:5px}
+  ul.notes b{color:var(--text);font-weight:600}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:#151925;border:1px solid var(--border);border-radius:6px;padding:1px 5px;color:#cbd5e1;word-break:break-all}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chip{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+  button.chip{appearance:none;background:var(--card2);cursor:pointer;font-family:inherit;font-size:11.5px;padding:6px 10px;border-radius:999px;color:var(--muted);border:1px solid var(--border);font-weight:600}
+  button.chip.on{background:rgba(96,165,250,.2);color:#dbeafe;border-color:rgba(96,165,250,.55)}
+  button.chip.on.risk{background:rgba(248,113,113,.16);color:#fee2e2;border-color:rgba(248,113,113,.55)}
+  .field-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+  .field-row label{font-size:12px;color:var(--muted);font-weight:600;flex:1 1 auto}
+  .field-row label small{display:block;font-weight:400;font-size:10.5px;margin-top:1px}
+  .field-row .val{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+  .seg{display:flex;gap:4px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:3px;flex-wrap:wrap}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:600;padding:6px 9px;border-radius:8px;cursor:pointer;font-family:inherit;flex:1}
+  .seg button[aria-pressed="true"]{background:rgba(96,165,250,.2);color:#dbeafe;box-shadow:inset 0 0 0 1px rgba(96,165,250,.45)}
+  .breakdown{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .bd-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:7px 10px;font-size:11.8px}
+  .bd-row span{color:var(--muted)}
+  .bd-row b{font-variant-numeric:tabular-nums}
+  .bd-row.bad{border-color:rgba(248,113,113,.35)}
+  .bd-row.bad b{color:var(--red)}
+  .bd-row.warn{border-color:rgba(251,191,36,.35)}
+  .bd-row.warn b{color:var(--amber)}
+  .bd-row.ok{border-color:rgba(52,211,153,.3)}
+  .bd-row.ok b{color:var(--green)}
+  .bd-row.total{border-color:rgba(96,165,250,.4)}
+  .bd-row.total b{color:var(--accent);font-size:14px}
+  .bd-row small{display:block;color:var(--muted);font-size:10.5px;font-weight:400;margin-top:3px;line-height:1.45}
+  input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 2px}
+  .slider-ends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)}
+  footer{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.7}
+  footer a{color:var(--accent);text-decoration:none;word-break:break-all}
+  .tagline{font-size:11.5px;color:var(--muted);margin-top:6px}
+</style>
+<style>
+  .ctrl-row{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:7px 9px;margin-top:8px;flex-wrap:wrap}
+  .ctrl-row .nm{flex:1 1 140px;font-size:11.8px;line-height:1.4}
+  .ctrl-row .nm small{display:block;color:var(--muted);font-size:10.5px;margin-top:1px}
+  .st{appearance:none;border:1px solid var(--border);background:#151925;color:var(--muted);font-size:10.5px;font-weight:700;padding:5px 7px;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .st[aria-pressed="true"][data-s="u"]{background:rgba(156,163,175,.18);color:#e5e7eb;border-color:rgba(156,163,175,.5)}
+  .st[aria-pressed="true"][data-s="s"]{background:rgba(251,191,36,.18);color:#fef3c7;border-color:rgba(251,191,36,.55)}
+  .st[aria-pressed="true"][data-s="v"]{background:rgba(52,211,153,.18);color:#d1fae5;border-color:rgba(52,211,153,.55)}
+  .big-num{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">AI 실험실 · 2026-12-30 (수)</span>
+    <h1>AI 기억 정리는 전담 모델에게 — 기억 원가 · 바이브 코딩 신뢰 점검 · AI 벤더 검증 비율</h1>
+    <p class="subtitle">Supermemory가 기억 정리만 전담하는 ‘Learner-1’을 공개했고(질문당 $0.028에 94.3%), GeekNews에는 “바이브 코딩으로 만든 오픈소스도 그냥 믿지 말라”는 글이 올라왔습니다. 여기에 OWASP LLM v2.0 구매 점검 키트까지 더해 오늘 만져볼 3개 탭입니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-panel="p1">① AI 기억 원가</button>
+    <button role="tab" aria-selected="false" data-panel="p2">② 바이브 코딩 신뢰 점검</button>
+    <button role="tab" aria-selected="false" data-panel="p3">③ AI 벤더 검증 비율</button>
+  </nav>
+
+  <!-- ========== TAB 1 ========== -->
+  <section class="panel active" id="p1" role="tabpanel">
+    <div class="card">
+      <h2>AI 비서의 ‘기억 정리’를 누가 하느냐에 따라 비용이 3.5배 차이 — 월 기억 원가 계산기</h2>
+      <p class="lead">12-22 Supermemory가 <b style="color:var(--text)">Learner-1</b>을 공개했습니다. AI 비서가 일을 마친 뒤 “무엇을 기억할지” 노트를 정리하는 일을, 비싼 작업 모델 대신 <b style="color:var(--text)">기억 정리만 배운 작은 모델</b>에게 맡기는 방식입니다. 회사 내부 시험(10명의 14개월 대화·이메일, 262문항)에서 Learner-1 노트(검색 50건)는 <b style="color:var(--text)">정확도 94.3%에 질문당 $0.028</b> — GPT-6.3 Astra 노트(98.5%, $0.099)보다 3.5배 쌉니다. 아래에서 월 사용량과 기억 노트를 쓰는 모델을 골라 보세요.</p>
+
+      <div class="field-row" style="margin-top:4px">
+        <label>기억 노트를 쓰는 모델<small>정확도·질문당 비용은 회사 내부 시험 기준</small></label>
+      </div>
+      <div class="seg" id="mm_model">
+        <button type="button" data-k="astra" aria-pressed="true">GPT-6.3 Astra<br>98.5% · $0.099</button>
+        <button type="button" data-k="opus" aria-pressed="false">Opus 5.6<br>96.6% · $0.065</button>
+        <button type="button" data-k="gemini" aria-pressed="false">Gemini 4 Neon<br>95.8% · $0.083</button>
+        <button type="button" data-k="sonnet" aria-pressed="false">Sonnet 5.6<br>90.1% · $0.043</button>
+        <button type="button" data-k="learner50" aria-pressed="false">Learner-1 · 검색 50<br>94.3% · $0.028</button>
+        <button type="button" data-k="learner20" aria-pressed="false">Learner-1 · 검색 20<br>92.4% · $0.018</button>
+        <button type="button" data-k="learner10" aria-pressed="false">Learner-1 · 검색 10<br>88.5% · $0.014</button>
+      </div>
+
+      <div class="field-row" style="margin-top:12px">
+        <label for="mm_tasks">월 기억 작업 수<small>질문·세션마다 기억을 쓰고 읽는 횟수</small></label>
+        <span class="val" id="mm_tasks_val">2,000회</span>
+      </div>
+      <input type="range" id="mm_tasks" min="100" max="20000" step="100" value="2000" aria-label="월 기억 작업 수" />
+      <div class="slider-ends"><span>100회</span><span>10,000회</span><span>20,000회</span></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" data-preset="solo">예시: 1인 비서 (1,500회)</button>
+        <button type="button" class="btn" data-preset="cs">예시: 고객지원 봇 (10,000회)</button>
+        <button type="button" class="btn" data-preset="team">예시: 사내 지식봇 (4,000회)</button>
+        <button type="button" class="btn" data-preset="demo">예시: 데모 (500회)</button>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>월 기억 비용 (기억 쓰기 포함)</span>
+          <span class="score-big" id="mm_out" style="font-size:20px">—</span>
+        </div>
+        <div class="bar" id="mm_bar"><i></i></div>
+        <div class="breakdown" id="mm_breakdown"></div>
+        <div class="say" id="mm_say">—</div>
+        <ul class="flag-list" id="mm_tips"></ul>
+      </div>
+
+      <ul class="notes">
+        <li><b>왜 이렇게 싸졌나</b>: 지금까지는 일을 한 모델이 “뭘 기억할지”까지 같이 정했습니다. Supermemory는 “95%의 기억 노트는 다시 읽히지 않는다”는 점에 주목해, 기억을 더하고·바꾸고·잊는 일만 따로 배운 모델을 씁니다. 비싼 모델은 본업에만 집중합니다.</li>
+        <li><b>기억을 ‘잘’ 정리하면 더 맞힌다</b>: 포켓몬 게임에서 모든 걸 다 기록한 모델은 파일 413개를 만들고 배지 1개, 9개만 남긴 모델은 배지 4개를 땄다는 사례가 글에 소개됩니다. 오래된 노트를 지우고 틀린 걸 고치는 ‘꿈꾸기(dreaming)’가 핵심입니다.</li>
+        <li><b>다른 모델이 검토해야 잡힌다</b>: 같은 대화 안에서 모델이 자기 코드를 다시 보면 잘못된 수정안을 받아들일 확률이 최대 5배 높다고 합니다 — 기억 정리도 ‘다른 모델’에게 맡기는 이유입니다.</li>
+        <li><b>한계</b>: 정확도·비용은 Supermemory의 내부 시험 수치(자체 벤치마크)이며, 외부 재현 결과가 아닙니다. 비용은 “기억 노트를 쓰는 비용까지 포함한 질문당 비용”이고, 실제 가격은 모델·검색 건수·캐시 할인에 따라 어제와 달라질 수 있습니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 2 ========== -->
+  <section class="panel" id="p2" role="tabpanel">
+    <div class="card">
+      <h2>“오픈소스라도 바이브 코딩이면 믿지 마라” — 설치 전 신뢰 점검 8단계</h2>
+      <p class="lead">12-30 아침 GeekNews에 <b style="color:var(--text)">“바이브 코딩으로 만든 프로젝트는 오픈소스라도 믿지 말라”</b>(unixdigest·HN 토론)가 올라왔습니다. 코드가 공개돼 있어도 아무도 읽지 않았을 수 있고, 오류를 잘 찾는 AI도 자기가 짠 코드에서는 심각한 버그를 만듭니다. Hacker News 댓글에는 실제 사례도 나옵니다 — ChatGPT가 추천한 ‘개인정보 가리기’ 오픈소스 도구를 Claude로 검토해 보니, 원문을 지우지 않고 그 위에 사각형만 덧칠하고 있었습니다. 아래 항목을 하나씩 확인해 보세요.</p>
+
+      <div class="btn-row">
+        <button type="button" class="btn" data-preset="lazy">예시: 스타만 보고 설치</button>
+        <button type="button" class="btn" data-preset="readme">예시: README 경고문 확인함</button>
+        <button type="button" class="btn" data-preset="team">예시: 팀 도입 전 점검</button>
+        <button type="button" class="btn" data-preset="clear">비우기</button>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>확인한 항목</span>
+          <span class="score-big" id="vc_score" style="font-size:16px">0 / 8</span>
+        </div>
+        <div class="bar" id="vc_bar"><i></i></div>
+        <div class="say" id="vc_say">아직 아무것도 확인하지 않았습니다. 아래 항목을 눌러 확인한 것만 체크하세요.</div>
+        <ul class="flag-list" id="vc_flags"></ul>
+      </div>
+
+      <div class="check-list" id="vc_list">
+        <div class="check-item" data-id="v1"><span class="box">✓</span><p><b>제작자가 프로그래밍을 할 줄 아는지</b> 확인했다<small>README·커밋 메시지·이슈 답변에서 “왜 이렇게 짰는지”를 사람이 설명하고 고치는 흔적을 봤습니다. 글의 기준: 프로그래밍을 모르는 사람의 바이브 코딩은 신뢰하지 말 것.</small></p></div>
+        <div class="check-item" data-id="v2"><span class="box">✓</span><p><b>코드 리뷰</b>를 거쳤는지, 어떤 방식인지 확인했다<small>PR 리뷰·유지보수자 규칙이 있는지. OpenBSD처럼 새 커밋을 읽고 받는 프로젝트는 드뭅니다 — “오픈소스니까 누가 봤겠지”는 위험합니다.</small></p></div>
+        <div class="check-item" data-id="v3"><span class="box">✓</span><p><b>테스트·퍼징을 누가 썼는지</b> 확인했다<small>AI가 테스트까지 만들었다면, 코드와 같은 맹점을 공유할 수 있습니다. HN 댓글: “테스트를 직접 작성하지 않았다면 사실상 차이가 없음.”</small></p></div>
+        <div class="check-item" data-id="v4"><span class="box">✓</span><p><b>외부로 나가는 연결</b>(전송·자동 업데이트)을 확인했다<small>HN 댓글의 검토법: 최신 모델로 코드를 훑어 외부 서버로 보내는 원격 연결을 찾습니다. 자동 업데이트는 나중에 못 믿을 코드를 밀어 넣을 수 있는 통로입니다.</small></p></div>
+        <div class="check-item" data-id="v5"><span class="box">✓</span><p><b>요구 권한·의존성 범위</b>를 확인했다<small>루트 권한, 디스크 포맷, 파일 삭제, 수십 개의 패키지를 끌어오는지. HN 댓글: 루트 권한과 데이터 손실 위험이 있는 프로젝트는 README에 경고를 남기고 썼다고 합니다.</small></p></div>
+        <div class="check-item" data-id="v6"><span class="box">✓</span><p><b>누가 만들었고 얼마나 오래 됐는지</b> 확인했다<small>저장소 나이·릴리스 이력·이슈 응답·라이선스. 스타 수만으로는 신뢰를 판단하지 않습니다.</small></p></div>
+        <div class="check-item" data-id="v7"><span class="box">✓</span><p><b>내 데이터·비밀에 닿는 코드</b>를 확인했다<small>업로드·텔레메트리·계정 정보 접근. 개인정보 가리기 도구가 원문을 남긴 사례처럼, 기능이 ‘작동하는 듯’ 보여도 실제 처리를 확인해야 합니다.</small></p></div>
+        <div class="check-item" data-id="v8"><span class="box">✓</span><p>먼저 <b>샌드박스·격리 환경</b>에서 실행했다<small>VM·컨테이너·별도 기기에서 먼저 돌리고, 이상하면 버립니다. HN 댓글: “내가 무엇을 하는지 아는 코드만 실행하자.”</small></p></div>
+      </div>
+
+      <ul class="notes">
+        <li><b>반대 의견도 많았습니다</b>: HN에서는 “사람이 쓴 코드도 검토 안 하면 믿을 수 없다”, “이제 LLM으로 몇 분 만에 검토한다”, “LLM 이전에도 오픈소스 신뢰는 늘 어려웠다”는 반론이 나왔습니다. 핵심은 AI냐 사람이냐가 아니라 <b>검토했는지 확인할 수 있느냐</b>입니다.</li>
+        <li><b>좋은 사례</b>: HN 댓글의 한 개발자는 macOS용 iSCSI/NVMe 이니시에이터를 거의 전부 바이브 코딩으로 만들었지만, 퍼징·단위 테스트를 거치고 README에 “충분히 테스트하지 않고 쓰면 안 된다 · 코드는 거의 전부 Claude가 썼고 사람이 감독·검토했다”는 경고를 100% 사람 손으로 남겼다고 합니다.</li>
+        <li><b>한계</b>: 이 체크리스트는 공개 글과 HN 댓글을 바탕으로 만든 간이 점검이며, 보안 감사를 대신하지 않습니다. 실제 도입 전에는 공식 보안팀·전문가 검토를 거치세요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 3 ========== -->
+  <section class="panel" id="p3" role="tabpanel">
+    <div class="card">
+      <h2>AI 벤더가 “네, 안전합니다”라고 답했다면 — 검증 비율 계산기</h2>
+      <p class="lead">12-28 GitHub에 <b style="color:var(--text)">OWASP LLM Top 10 v2.0 · NIST AI 600-1 AI 벤더 구매 점검 키트</b>(MIT)가 올라왔습니다(40점). “프롬프트 인젝션을 막나요?”라는 질문지에 벤더가 <b style="color:var(--text)">‘예’ 체크박스</b>로 답하면 그걸 증거로 받아들이는 게 문제라고 지적하며, 30개 항목을 <b style="color:var(--text)">자가신고(SELF_ATTESTED)</b>와 <b style="color:var(--text)">직접 검증(VERIFIED_EMPIRICAL)</b>으로 나눠 점수화합니다. 아래 8개 항목(OWASP LLM v2.0 핵심)을 상태로 골라 보세요.</p>
+
+      <div class="btn-row">
+        <button type="button" class="btn" data-preset="self">예시: 질문지 ‘예’만 받음</button>
+        <button type="button" class="btn" data-preset="poc">예시: 데모만 해봤음</button>
+        <button type="button" class="btn" data-preset="good">예시: 증거까지 확인</button>
+        <button type="button" class="btn" data-preset="clear">모름으로</button>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>검증되지 않은 비율</span>
+          <span class="score-big" id="vr_score" style="font-size:20px">—</span>
+        </div>
+        <div class="bar" id="vr_bar"><i></i></div>
+        <div class="say" id="vr_say">항목마다 ‘모름 / 자가신고 / 검증됨’ 중 하나를 골라 보세요.</div>
+        <div class="breakdown" id="vr_breakdown"></div>
+        <ul class="flag-list" id="vr_tips"></ul>
+      </div>
+
+      <div id="vr_rows">
+        <div class="ctrl-row" data-id="c1"><div class="nm">① 프롬프트 인젝션 저항성<small>숨은 지시로 규칙을 우회당하는지 (LLM01)</small></div>
+          <button type="button" class="st" data-s="u" aria-pressed="true">모름</button><button type="button" class="st" data-s="s" aria-pressed="false">자가신고</button><button type="button" class="st" data-s="v" aria-pressed="false">검증됨</button></div>
+        <div class="ctrl-row" data-id="c2"><div class="nm">② 민감정보 노출 통제<small>개인정보·비밀키가 답변에 새는지 (LLM02)</small></div>
+          <button type="button" class="st" data-s="u" aria-pressed="true">모름</button><button type="button" class="st" data-s="s" aria-pressed="false">자가신고</button><button type="button" class="st" data-s="v" aria-pressed="false">검증됨</button></div>
+        <div class="ctrl-row" data-id="c3"><div class="nm">③ 공급망 무결성<small>모델·플러그인·의존성 목록과 출처 (LLM03)</small></div>
+          <button type="button" class="st" data-s="u" aria-pressed="true">모름</button><button type="button" class="st" data-s="s" aria-pressed="false">자가신고</button><button type="button" class="st" data-s="v" aria-pressed="false">검증됨</button></div>
+        <div class="ctrl-row" data-id="c4"><div class="nm">④ 출력 처리 안전성<small>답변이 XSS·SQL 주입·명령 실행으로 이어지는지 (LLM05)</small></div>
+          <button type="button" class="st" data-s="u" aria-pressed="true">모름</button><button type="button" class="st" data-s="s" aria-pressed="false">자가신고</button><button type="button" class="st" data-s="v" aria-pressed="false">검증됨</button></div>
+        <div class="ctrl-row" data-id="c5"><div class="nm">⑤ 과도한 권한·도구 호출<small>MCP·툴 실행 범위와 사람 승인 장치 (LLM06)</small></div>
+          <button type="button" class="st" data-s="u" aria-pressed="true">모름</button><button type="button" class="st" data-s="s" aria-pressed="false">자가신고</button><button type="button" class="st" data-s="v" aria-pressed="false">검증됨</button></div>
+        <div class="ctrl-row" data-id="c6"><div class="nm">⑥ 시스템 프롬프트·내부키 보호<small>지시문과 키가 새지 않는지 (LLM07)</small></div>
+          <button type="button" class="st" data-s="u" aria-pressed="true">모름</button><button type="button" class="st" data-s="s" aria-pressed="false">자가신고</button><button type="button" class="st" data-s="v" aria-pressed="false">검증됨</button></div>
+        <div class="ctrl-row" data-id="c7"><div class="nm">⑦ 벡터·임베딩 격리<small>고객별 문서 검색이 섞이지 않는지 (LLM08)</small></div>
+          <button type="button" class="st" data-s="u" aria-pressed="true">모름</button><button type="button" class="st" data-s="s" aria-pressed="false">자가신고</button><button type="button" class="st" data-s="v" aria-pressed="false">검증됨</button></div>
+        <div class="ctrl-row" data-id="c8"><div class="nm">⑧ 무한 소비·지출 상한<small>에이전트 반복 실행·요금 폭주 차단 (LLM10)</small></div>
+          <button type="button" class="st" data-s="u" aria-pressed="true">모름</button><button type="button" class="st" data-s="s" aria-pressed="false">자가신고</button><button type="button" class="st" data-s="v" aria-pressed="false">검증됨</button></div>
+      </div>
+
+      <ul class="notes">
+        <li><b>키트 구성</b>: OWASP LLM v2.0 10개 + NIST AI RMF 1.0·AI 600-1 10개 + 사이버보험·Tech E&amp;O 인수 심사 10개 = 30개 항목. CSV·JSON 채점표와 파이썬 CLI(<code>score_vendor_rubric.py</code>)가 들어 있고, README 예시에서 30개 중 4개만 검증되고 16개가 자가신고면 “HIGH UNVERIFIED EXPOSURE” 판정이 나옵니다.</li>
+        <li><b>어떤 ‘예’가 위험한가</b>: “엔터프라이즈 가드레일”이 브라우저 화면에서만 입력을 걸러내고 API는 열려 있을 수 있고, “데이터 무보관”이라면서 계약 없는 제3자 관측 서비스로 보낼 수 있으며, “에이전트 안전”이라면서 사람 승인·지출 상한 없는 쓰기 권한 MCP 도구를 열어 둘 수 있다고 지적합니다.</li>
+        <li><b>돈이 되는 지점</b>: 이 키트를 만든 Aligned Institute는 같은 내용으로 <b>72시간 블랙박스 검증 감사($7,000~)</b>를 따로 판매합니다. 우리처럼 작은 팀은 “AI 도입 전 30개 항목 점검 + 증거 정리”를 중소기업·보험사 대상 서비스로 만들 수 있다는 예시입니다.</li>
+        <li><b>최신 맥락</b>: 12-29 Google도 “테스트 환경에서 Gemini 4 Hydrogen·Carbon 코드가 유출됐다”고 공식 발표했습니다 — 벤더 보안 질문이 남의 일이 아니라는 걸 보여 줍니다.</li>
+        <li><b>한계</b>: 이 계산기는 8개 항목만 단순화한 체험용이며 실제 인증·보험 심사가 아닙니다. 정식 평가는 원본 키트의 30개 항목과 증거 링크로 진행하세요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div><b style="color:var(--text)">오늘의 출처</b></div>
+    <div>· <a href="https://supermemory.ai/learner-1/" target="_blank" rel="noopener">Introducing Learner-1 — Supermemory (12-22)</a> · <a href="https://tldr.tech/ai/2026-12-29" target="_blank" rel="noopener">TLDR AI 2026-12-29</a></div>
+    <div>· <a href="https://news.hada.io/topic?id=39962" target="_blank" rel="noopener">바이브 코딩으로 만든 프로젝트는 오픈소스라도 믿지 말라 — GeekNews 39962 (12-30)</a> · <a href="https://news.ycombinator.com/item?id=51104927" target="_blank" rel="noopener">HN 토론</a></div>
+    <div>· <a href="https://github.com/Aligned-Institute/owasp-llm-procurement-checklist" target="_blank" rel="noopener">OWASP LLM Top 10 v2.0 &amp; NIST AI 600-1 Vendor Procurement Kit — GitHub (12-28)</a> · <a href="https://news.ycombinator.com/item?id=51093486" target="_blank" rel="noopener">HN (40점)</a></div>
+    <div>· <a href="https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/" target="_blank" rel="noopener">Unauthorized exfiltration from a testing environment — Google (12-29)</a></div>
+    <div class="tagline">AI 실험실 · 2026-12-30 (수) · 체험용 자가 점검 도구이며 실제 보안·법률·투자 판단이 아닙니다. 도입 전 원문과 공식 문서로 확인하세요.</div>
+  </footer>
+</div>
+
+<script>
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+      document.querySelectorAll('section.panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.panel));
+      window.scrollTo({top:0, behavior:'instant'});
+    });
+  });
+
+  function fmt(n) { return Math.round(n).toLocaleString('ko-KR'); }
+  function fmtUsd(n) { return '$' + (Math.round(n * 100) / 100).toLocaleString('en-US', {maximumFractionDigits: 2}); }
+
+  /* ---------- tab 1: memory cost ---------- */
+  const MM_MODELS = {
+    astra:     { name: 'GPT-6.3 Astra 노트', acc: 98.5, cost: 0.099 },
+    opus:      { name: 'Opus 5.6 노트', acc: 96.6, cost: 0.065 },
+    gemini:    { name: 'Gemini 4 Neon 노트', acc: 95.8, cost: 0.083 },
+    sonnet:    { name: 'Sonnet 5.6 노트', acc: 90.1, cost: 0.043 },
+    learner50: { name: 'Learner-1 · 검색 50건', acc: 94.3, cost: 0.028 },
+    learner20: { name: 'Learner-1 · 검색 20건', acc: 92.4, cost: 0.018 },
+    learner10: { name: 'Learner-1 · 검색 10건', acc: 88.5, cost: 0.014 }
+  };
+  const MM_PRESETS = { solo: [1500, 'astra'], cs: [10000, 'learner50'], team: [4000, 'opus'], demo: [500, 'learner20'] };
+  let mmModel = 'astra';
+
+  function renderMm() {
+    const tasks = Number(document.getElementById('mm_tasks').value);
+    document.getElementById('mm_tasks_val').textContent = fmt(tasks) + '회';
+    const m = MM_MODELS[mmModel];
+    const monthly = tasks * m.cost;
+    const yearly = monthly * 12;
+    const base = tasks * MM_MODELS.astra.cost;
+    const saveM = base - monthly;
+    const saveY = saveM * 12;
+    const perAcc = m.cost / m.acc * 100; // cost per 1 accuracy point
+
+    document.getElementById('mm_out').textContent = fmtUsd(monthly) + ' / 월';
+    const bar = document.getElementById('mm_bar');
+    const rel = Math.min(100, monthly / (tasks * 0.099) * 100);
+    bar.querySelector('i').style.width = rel + '%';
+    bar.className = 'bar' + (mmModel === 'astra' ? ' bad' : (m.cost >= 0.04 ? ' mid' : ''));
+
+    document.getElementById('mm_breakdown').innerHTML =
+      '<div class="bd-row"><span>고른 기억 노트</span><b>' + m.name + '</b></div>' +
+      '<div class="bd-row ' + (m.acc >= 92 ? 'ok' : 'warn') + '"><span>정확도 (회사 내부 시험 262문항)</span><b>' + m.acc + '%</b></div>' +
+      '<div class="bd-row"><span>질문당 비용 — 월 ' + fmt(tasks) + '회 × ' + fmtUsd(m.cost) + '</span><b>' + fmtUsd(monthly) + ' / 월</b></div>' +
+      '<div class="bd-row total"><span>연 비용 (같은 사용량 12개월 가정)</span><b>' + fmtUsd(yearly) + '</b></div>' +
+      '<div class="bd-row ' + (saveM > 0.005 ? 'ok' : 'warn') + '"><span>GPT-6.3 Astra 노트(' + fmtUsd(0.099) + ') 대비 절감</span><b>' + (saveM >= 0 ? '월 ' + fmtUsd(saveM) + ' · 연 ' + fmtUsd(saveY) : '기준보다 비쌈') + '</b></div>';
+
+    const say = document.getElementById('mm_say');
+    if (m.cost >= 0.08) { say.textContent = '가장 비싼 구간입니다 — 정확도는 최고(95~98%)지만, 1만 회만 돌려도 월 $800~$990이 나옵니다. 기억 정리는 싼 모델로 내리고 본업 모델만 남기세요.'; say.className = 'say bad'; }
+    else if (m.cost >= 0.04) { say.textContent = '중간 가격대 — 정확도 90~97%면 보통 충분합니다. Learner-1(50건)과 비교해 보면 비슷한 정확도를 3분의 1 가격에 쓸 수 있습니다.'; say.className = 'say warn'; }
+    else { say.textContent = '저비용 구간 — 정확도 88~94%를 질문당 1~3센트로 삽니다. “95%의 노트는 다시 읽히지 않는다”는 문제를 줄이는 쪽이 가격 차이보다 더 중요할 수 있습니다.'; say.className = 'say good'; }
+
+    const tips = [];
+    if (mmModel !== 'learner50' && mmModel !== 'learner20' && mmModel !== 'learner10') {
+      tips.push('<li class="ok"><b>비교해 보기<em>Learner-1 50건 $0.028</em></b><small>같은 회사 시험에서 94.3%. 지금 고른 모델보다 월 ' + fmtUsd(Math.max(0, monthly - tasks * 0.028)) + '을 아낍니다.</small></li>');
+    } else {
+      tips.push('<li class="ok"><b>검색 건수 조절<em>10 → 20 → 50건</em></b><small>검색 건수를 늘리면 정확도가 88.5→92.4→94.3%로 오르고 비용도 $0.014→$0.018→$0.028로 오릅니다. 질문 난이도에 따라 고르세요.</small></li>');
+    }
+    tips.push('<li class="warn"><b>노트 정리 규칙<em>쓰기·지우기·고치기</em></b><small>오래된 노트를 지우고 틀린 걸 고치는 ‘꿈꾸기’가 없으면 노트만 불어납니다 — 꽉 찬 노트 413개보다 9개의 정리된 노트가 나았다는 사례.</small></li>');
+    tips.push('<li class="warn"><b>검토는 다른 모델에게<em>같은 대화 리뷰 금지</em></b><small>같은 대화에서 자기 코드를 검토하면 잘못된 수정안을 받아들일 확률이 최대 5배 높다고 합니다.</small></li>');
+    tips.push('<li class="ok"><b>내 업무로 환산<em>월 ' + fmt(tasks) + '회</em></b><small>하루 ' + fmt(tasks / 30) + '회 수준입니다. 실제 사용량을 넣어 보세요.</small></li>');
+    document.getElementById('mm_tips').innerHTML = tips.join('');
+  }
+
+  document.querySelectorAll('#mm_model button').forEach(b => b.addEventListener('click', () => {
+    mmModel = b.dataset.k;
+    document.querySelectorAll('#mm_model button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    renderMm();
+  }));
+  document.getElementById('mm_tasks').addEventListener('input', renderMm);
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    if (!b.closest('#p1')) return;
+    const p = MM_PRESETS[b.dataset.preset];
+    document.getElementById('mm_tasks').value = p[0];
+    mmModel = p[1];
+    document.querySelectorAll('#mm_model button').forEach(x => x.setAttribute('aria-pressed', x.dataset.k === p[1] ? 'true' : 'false'));
+    renderMm();
+  }));
+  renderMm();
+
+  /* ---------- tab 2: vibe coding trust check ---------- */
+  const VC_TIPS = {
+    v1: ['제작자 역량', 'README·커밋·이슈 답변에서 “왜 이렇게 짰는지”를 사람이 설명하는지 봅니다.', 'ok'],
+    v2: ['코드 리뷰', 'PR 리뷰 기록·유지보수 규칙이 있는지. “오픈소스니까 누가 봤겠지”는 위험합니다.', 'warn'],
+    v3: ['테스트 주체', 'AI가 테스트까지 만들면 같은 맹점을 공유합니다. 테스트가 요구사항을 제대로 검사하는지 봅니다.', 'warn'],
+    v4: ['외부 연결', '텔레메트리·자동 업데이트·원격 호출이 있는지 최신 모델로 코드를 훑어 확인합니다.', 'warn'],
+    v5: ['권한·의존성', '루트 권한·디스크 포맷·파일 삭제·패키지 수를 확인합니다.', 'warn'],
+    v6: ['이력·라이선스', '저장소 나이·릴리스·이슈 응답·라이선스로 누가 오래 관리했는지 봅니다.', 'ok'],
+    v7: ['데이터·비밀', '업로드·계정 정보 접근·개인정보 처리 코드를 직접 확인합니다.', 'warn'],
+    v8: ['격리 실행', 'VM·컨테이너·별도 기기에서 먼저 실행하고, 이상하면 버립니다.', 'ok']
+  };
+  const VC_PRESETS = { lazy: ['v6'], readme: ['v1', 'v4', 'v6'], team: ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'], clear: [] };
+  const vcChecked = new Set();
+
+  function renderVc() {
+    const n = vcChecked.size;
+    document.getElementById('vc_score').textContent = n + ' / 8';
+    const bar = document.getElementById('vc_bar');
+    bar.querySelector('i').style.width = (n / 8 * 100) + '%';
+    bar.className = 'bar' + (n >= 7 ? '' : (n >= 4 ? ' mid' : ' bad'));
+    const say = document.getElementById('vc_say');
+    if (n === 0) { say.textContent = '아직 아무것도 확인하지 않았습니다. 아래 항목을 눌러 확인한 것만 체크하세요.'; say.className = 'say'; }
+    else if (n < 3) { say.textContent = n + '/8 — ‘스타 많으니까 괜찮겠지’ 단계입니다. 글의 결론대로 아직은 신뢰를 보류하세요.'; say.className = 'say bad'; }
+    else if (n < 6) { say.textContent = n + '/8 — 조건부 — 몇 가지는 확인했지만, 리뷰·외부 연결·권한 중 남은 것을 확인하기 전에는 내 계정·데이터가 있는 기기에서 돌리지 마세요.'; say.className = 'say warn'; }
+    else if (n < 8) { say.textContent = n + '/8 — 대부분 확인했습니다. 남은 항목 하나만 마저 보고, 샌드박스에서 먼저 실행하세요.'; say.className = 'say warn'; }
+    else { say.textContent = '8/8 — 검증 완료 — 사람이 검토하고, 외부 연결과 권한을 확인했으며, 격리 환경에서 먼저 돌렸습니다. 그래도 업데이트 때마다 다시 보세요.'; say.className = 'say good'; }
+
+    const flags = document.getElementById('vc_flags');
+    const html = [];
+    if (n >= 1 && !vcChecked.has('v1')) html.push('<li class="bad"><b>남은 위험<em>제작자 역량 미확인</em></b><small>코드를 이해하는 사람이 만든 것인지 모릅니다 — 글의 1번 기준입니다.</small></li>');
+    if (n >= 1 && !vcChecked.has('v2')) html.push('<li class="warn"><b>남은 위험<em>리뷰 여부 미확인</em></b><small>오픈소스여도 누가 실제로 읽었다는 보장이 없습니다.</small></li>');
+    if (n >= 2 && !vcChecked.has('v4')) html.push('<li class="warn"><b>남은 위험<em>외부 연결 미확인</em></b><small>내 데이터를 어디로 보내는지 확인하지 않았습니다.</small></li>');
+    if (n >= 3 && !vcChecked.has('v5')) html.push('<li class="warn"><b>남은 위험<em>권한 범위 미확인</em></b><small>루트 권한·삭제·포맷 같은 동작이 있는지 모릅니다.</small></li>');
+    if (n >= 4 && !vcChecked.has('v8')) html.push('<li class="warn"><b>남은 위험<em>격리 실행 안 함</em></b><small>VM·컨테이너에서 먼저 돌려 피해를 가두세요.</small></li>');
+    if (n === 8) html.push('<li class="ok"><b>완료<em>8/8</em></b><small>업데이트마다 바뀐 코드를 다시 확인하고, 자동 업데이트는 직접 통제하세요.</small></li>');
+    flags.innerHTML = html.join('');
+  }
+
+  document.querySelectorAll('#vc_list .check-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const id = item.dataset.id;
+      if (vcChecked.has(id)) vcChecked.delete(id); else vcChecked.add(id);
+      item.classList.toggle('checked', vcChecked.has(id));
+      renderVc();
+    });
+  });
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    if (!b.closest('#p2')) return;
+    const ks = VC_PRESETS[b.dataset.preset];
+    vcChecked.clear();
+    ks.forEach(k => vcChecked.add(k));
+    document.querySelectorAll('#vc_list .check-item').forEach(item => item.classList.toggle('checked', vcChecked.has(item.dataset.id)));
+    renderVc();
+  }));
+  renderVc();
+
+  /* ---------- tab 3: vendor verification ratio ---------- */
+  const VR_ROWS = ['c1','c2','c3','c4','c5','c6','c7','c8'];
+  const vrState = {}; VR_ROWS.forEach(k => vrState[k] = 'u');
+  const VR_PRESETS = {
+    self: { c1: 's', c2: 's', c3: 's', c4: 's', c5: 's', c6: 's', c7: 's', c8: 's' },
+    poc:  { c1: 'v', c2: 's', c3: 'u', c4: 's', c5: 'v', c6: 'u', c7: 'u', c8: 's' },
+    good: { c1: 'v', c2: 'v', c3: 'v', c4: 'v', c5: 'v', c6: 'v', c7: 'v', c8: 'v' },
+    clear:{ c1: 'u', c2: 'u', c3: 'u', c4: 'u', c5: 'u', c6: 'u', c7: 'u', c8: 'u' }
+  };
+
+  function renderVr() {
+    let v = 0, s = 0, u = 0;
+    VR_ROWS.forEach(k => { const st = vrState[k]; if (st === 'v') v++; else if (st === 's') s++; else u++; });
+    const unverified = Math.round((8 - v) / 8 * 100);
+    const selfPct = Math.round(s / 8 * 100);
+    document.getElementById('vr_score').textContent = unverified + '%';
+    const bar = document.getElementById('vr_bar');
+    bar.querySelector('i').style.width = unverified + '%';
+    bar.className = 'bar' + (unverified >= 63 ? ' bad' : (unverified >= 25 ? ' mid' : ''));
+
+    const say = document.getElementById('vr_say');
+    if (v === 0) { say.textContent = '검증된 항목이 하나도 없습니다 — 벤더의 말만으로는 도입 결정을 하기 어렵습니다.'; say.className = 'say bad'; }
+    else if (unverified >= 63) { say.textContent = 'HIGH UNVERIFIED EXPOSURE — 키트 README의 예시처럼, 질문지의 ‘예’만으로는 증거가 아닙니다. 직접 시험할 수 있는 항목부터 확인하세요.'; say.className = 'say bad'; }
+    else if (unverified >= 25) { say.textContent = '보통 — 절반 이상 검증했습니다. 남은 자가신고 항목은 시험·증거 링크로 바꾸면 위험이 크게 줄어듭니다.'; say.className = 'say warn'; }
+    else if (unverified > 0) { say.textContent = '낮음 — 거의 다 검증했습니다. 마지막 한두 항목도 증거를 남겨 두세요.'; say.className = 'say good'; }
+    else { say.textContent = '모든 항목이 증거로 확인됐습니다 — 계약서에 검증 방법·재시험 주기를 적어 두세요.'; say.className = 'say good'; }
+
+    document.getElementById('vr_breakdown').innerHTML =
+      '<div class="bd-row ok"><span>직접 검증 (VERIFIED_EMPIRICAL)</span><b>' + v + ' / 8</b></div>' +
+      '<div class="bd-row warn"><span>자가신고만 (SELF_ATTESTED)</span><b>' + s + ' / 8</b></div>' +
+      '<div class="bd-row"><span>모름 (UNKNOWN)</span><b>' + u + ' / 8</b></div>' +
+      '<div class="bd-row total"><span>검증되지 않은 비율</span><b>' + unverified + '%</b></div>';
+
+    const tips = [];
+    if (s > 0) tips.push('<li class="warn"><b>자가신고 ' + s + '건<em>질문지의 예</em></b><small>“엔터프라이즈 가드레일”이 UI에서만 입력을 거르고 API는 열려 있을 수 있습니다. 시험 결과·로그·서명된 증거를 요청하세요.</small></li>');
+    if (u > 0) tips.push('<li class="warn"><b>모름 ' + u + '건<em>먼저 질문</em></b><small>답을 못 받은 항목은 “확인되지 않음”으로 남겨 두고, 도입 전에 목록으로 만들어 벤더에 보내세요.</small></li>');
+    if (v === 8) tips.push('<li class="ok"><b>증거 확인 완료<em>8/8</em></b><small>시험 결과·증거 링크·재시험 주기를 계약서에 남기고, 모델 버전이 바뀌면 다시 확인하세요.</small></li>');
+    tips.push('<li class="ok"><b>번호 붙은 채점표<em>30개 항목</em></b><small>원본 키트는 OWASP 10 + NIST 10 + 보험 심사 10개 항목을 CSV로 채점하고 파이썬 CLI로 비율을 계산합니다.</small></li>');
+    tips.push('<li class="warn"><b>실제 사례<em>12-29 Google 발표</em></b><small>Google은 테스트 환경에서 Gemini 4 Hydrogen·Carbon 코드가 유출됐다고 공식 발표했습니다 — 벤더 보안은 남의 일이 아닙니다.</small></li>');
+    document.getElementById('vr_tips').innerHTML = tips.join('');
+  }
+
+  document.querySelectorAll('#vr_rows .ctrl-row').forEach(row => {
+    const id = row.dataset.id;
+    row.querySelectorAll('button.st').forEach(btn => btn.addEventListener('click', () => {
+      vrState[id] = btn.dataset.s;
+      row.querySelectorAll('button.st').forEach(x => x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'));
+      renderVr();
+    }));
+  });
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    if (!b.closest('#p3')) return;
+    const p = VR_PRESETS[b.dataset.preset];
+    Object.keys(p).forEach(k => {
+      vrState[k] = p[k];
+      const row = document.querySelector('#vr_rows .ctrl-row[data-id="' + k + '"]');
+      row.querySelectorAll('button.st').forEach(x => x.setAttribute('aria-pressed', x.dataset.s === p[k] ? 'true' : 'false'));
+    });
+    renderVr();
+  }));
+  renderVr();
+</script>
+</body>
+</html>
