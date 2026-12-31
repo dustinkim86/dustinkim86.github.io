@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>챗봇 사람 연결 점검 · Stem Fission 적합도 · AI 아티스트 생존력 — AI 실험실 2026-12-31</title>
+<meta name="description" content="캘리포니아 AB 1609(챗봇 대신 사람과 상담할 권리, 2027-01-01 시행)로 본 챗봇 사람 연결 점검 8단계, Meta Stem Fission 음원 분리 모델 내 PC 적합도 계산기, 스포티파이 AI 아티스트 19팀의 6개월 청취자 급감으로 본 AI 아티스트 생존력 계산기." />
+<style>
+  :root{
+    --bg:#0f1117; --card:#181b24; --card2:#1f2330; --border:#272b38;
+    --text:#f3f4f6; --muted:#9ca3af; --accent:#60a5fa; --green:#34d399;
+    --amber:#fbbf24; --red:#f87171; --violet:#a78bfa; --pink:#f472b6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.55;
+    padding:20px 14px calc(28px + env(safe-area-inset-bottom));word-break:keep-all;
+  }
+  .container{max-width:560px;margin:0 auto}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(96,165,250,.15);color:var(--accent);margin-bottom:8px}
+  h1{font-size:21px;margin:0 0 6px;letter-spacing:-.02em;line-height:1.3}
+  .subtitle{color:var(--muted);font-size:13.5px;margin:0}
+  nav.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin:16px 0;position:sticky;top:6px;z-index:5}
+  nav.tabs button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:9px 3px;border-radius:9px;cursor:pointer;font-family:inherit;line-height:1.3}
+  nav.tabs button[aria-selected="true"]{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+  section.panel{display:none}
+  section.panel.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:14.5px;margin:0 0 4px;letter-spacing:-.01em}
+  .card p.lead{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  .btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .btn{appearance:none;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:11.5px;font-weight:600;padding:7px 10px;border-radius:9px;cursor:pointer;font-family:inherit}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.45);color:#dbeafe}
+  .out{background:#12151d;border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .out-head span{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+  .score-big{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+  .bar{height:10px;border-radius:999px;background:#1b1f2b;border:1px solid var(--border);overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;width:0%;background:var(--green);transition:width .2s ease,background .2s ease}
+  .bar.mid>i{background:var(--amber)}
+  .bar.bad>i{background:var(--red)}
+  .say{font-size:13px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(96,165,250,.10);border:1px solid rgba(96,165,250,.3);color:#dbeafe}
+  .say.good{background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.3);color:#d1fae5}
+  .say.bad{background:rgba(248,113,113,.10);border-color:rgba(248,113,113,.3);color:#fee2e2}
+  .say.warn{background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.3);color:#fef3c7}
+  .flag-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .flag-list li{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px}
+  .flag-list li b{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+  .flag-list li b em{font-style:normal;font-size:11px;font-weight:700;white-space:nowrap}
+  .flag-list li small{display:block;color:var(--muted);font-size:11.2px;margin-top:2px;line-height:1.45}
+  .flag-list li.warn{border-color:rgba(251,191,36,.35)}
+  .flag-list li.warn em{color:var(--amber)}
+  .flag-list li.bad{border-color:rgba(248,113,113,.35)}
+  .flag-list li.bad em{color:var(--red)}
+  .flag-list li.ok{border-color:rgba(52,211,153,.3)}
+  .flag-list li.ok em{color:var(--green)}
+  .check-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .check-item{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:10px 11px;cursor:pointer}
+  .check-item .box{width:20px;height:20px;flex:0 0 20px;border-radius:6px;border:1.5px solid #3b4253;background:#151925;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;margin-top:1px}
+  .check-item.checked{border-color:rgba(52,211,153,.45)}
+  .check-item.checked .box{background:rgba(52,211,153,.25);border-color:var(--green);color:#a7f3d0}
+  .check-item p{margin:0;font-size:12.5px}
+  .check-item p small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  ul.notes{margin:10px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted)}
+  ul.notes li{margin-bottom:5px}
+  ul.notes b{color:var(--text);font-weight:600}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:#151925;border:1px solid var(--border);border-radius:6px;padding:1px 5px;color:#cbd5e1;word-break:break-all}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chip{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+  button.chip{appearance:none;background:var(--card2);cursor:pointer;font-family:inherit;font-size:11.5px;padding:6px 10px;border-radius:999px;color:var(--muted);border:1px solid var(--border);font-weight:600}
+  button.chip.on{background:rgba(96,165,250,.2);color:#dbeafe;border-color:rgba(96,165,250,.55)}
+  button.chip.on.risk{background:rgba(248,113,113,.16);color:#fee2e2;border-color:rgba(248,113,113,.55)}
+  .field-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+  .field-row label{font-size:12px;color:var(--muted);font-weight:600;flex:1 1 auto}
+  .field-row label small{display:block;font-weight:400;font-size:10.5px;margin-top:1px}
+  .field-row .val{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+  .seg{display:flex;gap:4px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:3px;flex-wrap:wrap}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:600;padding:6px 9px;border-radius:8px;cursor:pointer;font-family:inherit;flex:1}
+  .seg button[aria-pressed="true"]{background:rgba(96,165,250,.2);color:#dbeafe;box-shadow:inset 0 0 0 1px rgba(96,165,250,.45)}
+  .breakdown{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .bd-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:7px 10px;font-size:11.8px}
+  .bd-row span{color:var(--muted)}
+  .bd-row b{font-variant-numeric:tabular-nums}
+  .bd-row.bad{border-color:rgba(248,113,113,.35)}
+  .bd-row.bad b{color:var(--red)}
+  .bd-row.warn{border-color:rgba(251,191,36,.35)}
+  .bd-row.warn b{color:var(--amber)}
+  .bd-row.ok{border-color:rgba(52,211,153,.3)}
+  .bd-row.ok b{color:var(--green)}
+  .bd-row.total{border-color:rgba(96,165,250,.4)}
+  .bd-row.total b{color:var(--accent);font-size:14px}
+  .bd-row small{display:block;color:var(--muted);font-size:10.5px;font-weight:400;margin-top:3px;line-height:1.45}
+  input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 2px}
+  .slider-ends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)}
+  footer{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.7}
+  footer a{color:var(--accent);text-decoration:none;word-break:break-all}
+  .tagline{font-size:11.5px;color:var(--muted);margin-top:6px}
+</style>
+<style>
+  .ctrl-row{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:7px 9px;margin-top:8px;flex-wrap:wrap}
+  .ctrl-row .nm{flex:1 1 140px;font-size:11.8px;line-height:1.4}
+  .ctrl-row .nm small{display:block;color:var(--muted);font-size:10.5px;margin-top:1px}
+  .st{appearance:none;border:1px solid var(--border);background:#151925;color:var(--muted);font-size:10.5px;font-weight:700;padding:5px 7px;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .st[aria-pressed="true"][data-s="u"]{background:rgba(156,163,175,.18);color:#e5e7eb;border-color:rgba(156,163,175,.5)}
+  .st[aria-pressed="true"][data-s="s"]{background:rgba(251,191,36,.18);color:#fef3c7;border-color:rgba(251,191,36,.55)}
+  .st[aria-pressed="true"][data-s="v"]{background:rgba(52,211,153,.18);color:#d1fae5;border-color:rgba(52,211,153,.55)}
+  .big-num{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<div class="container">
+  <header>
+    <span class="badge">AI 실험실 · 2026-12-31 (목)</span>
+    <h1>내일부터 캘리포니아는 ‘사람 연결’ 버튼이 법입니다 — 챗봇 사람 연결 점검 · Stem Fission 내 PC 적합도 · AI 아티스트 생존력</h1>
+    <p class="subtitle">캘리포니아 AB 1609(챗봇 대신 사람과 상담할 권리)가 2027-01-01 시행됩니다. 메타가 공개한 오픈소스 음원 분리 모델 Stem Fission으로 내 PC에서 돌아가는지 계산해 보고, 스포티파이 AI 아티스트 19팀의 6개월 청취자 변화로 ‘어떤 AI 음악이 버티는지’도 확인해 보세요.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-panel="p1">① 사람 연결 점검</button>
+    <button role="tab" aria-selected="false" data-panel="p2">② Stem Fission 적합도</button>
+    <button role="tab" aria-selected="false" data-panel="p3">③ AI 아티스트 생존력</button>
+  </nav>
+
+  <!-- ========== TAB 1 ========== -->
+  <section class="panel active" id="p1" role="tabpanel">
+    <div class="card">
+      <h2>“챗봇이 안 되면 사람과 얘기할 권리” — 2027-01-01 시행 AB 1609 점검 8단계</h2>
+      <p class="lead">캘리포니아 <b style="color:var(--text)">AB 1609 (Right to Human Customer Service Act)</b>가 9월 28일 서명돼 <b style="color:var(--text)">2027년 1월 1일</b>(내일) 시행됩니다. 대상은 미국 전국 매출 <b style="color:var(--text)">5억 달러($500M) 초과</b> 대형 사업자입니다. ① 챗봇을 사람이라고 말하면 안 되고 ② 사람이랑 대화 중이라 착각할 만하면 ‘AI’라고 분명히 알려야 하고 ③ 상담 채널 어디서든 <b style="color:var(--text)">사람 연결을 요청하는 기능</b>을 줘야 하며 ④ 요청하면 <b style="color:var(--text)">15분 안에 연결</b>(또는 1영업일 안 약속 시간)하려고 성실히 노력해야 합니다. 어기면 첫 위반 <b style="color:var(--text)">$5,000</b>·이후 <b style="color:var(--text)">$10,000</b> 벌금(공익 prosecutor만 제소, 개인 소송권 없음).</p>
+
+      <div class="field-row" style="margin-top:4px">
+        <label>내 사업은 법 적용 대상인가?<small>미국 전국 연매출 기준 (법 조문 22625(g))</small></label>
+      </div>
+      <div class="seg" id="ab_scope">
+        <button type="button" data-k="big" aria-pressed="false">연매출 5억 달러 초과</button>
+        <button type="button" data-k="small" aria-pressed="true">5억 달러 이하</button>
+      </div>
+      <p class="say" id="ab_scope_say" style="margin-top:10px">대상이 아니어도 “15분 안에 사람 연결”을 미리 갖춰 두면 대형 고객사·플랫폼의 위탁 기준을 통과하기 쉽습니다.</p>
+
+      <div class="btn-row">
+        <button type="button" class="btn" data-preset="chatonly">예시: 챗봇만 붙인 쇼핑몰</button>
+        <button type="button" class="btn" data-preset="half">예시: 반쯤 해둠</button>
+        <button type="button" class="btn" data-preset="full">예시: 법 조문 그대로 반영</button>
+        <button type="button" class="btn" data-preset="clear">비우기</button>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>확인한 항목</span>
+          <span class="score-big" id="ab_score" style="font-size:16px">0 / 8</span>
+        </div>
+        <div class="bar" id="ab_bar"><i></i></div>
+        <div class="say" id="ab_say">아직 아무것도 확인하지 않았습니다. 아래 항목을 눌러 ‘이미 되어 있는 것’만 체크하세요.</div>
+        <ul class="flag-list" id="ab_flags"></ul>
+      </div>
+
+      <div class="check-list" id="ab_list">
+        <div class="check-item" data-id="a1"><span class="box">✓</span><p><b>챗봇을 ‘사람’이라고 말하지 않는다</b><small>22626(a) — 상담 챗봇을 사람이라고 표시·암시하면 위반입니다. 이름·아바타·문구까지 점검하세요.</small></p></div>
+        <div class="check-item" data-id="a2"><span class="box">✓</span><p><b>사람으로 착각할 만하면 ‘AI 챗봇’라고 분명히 알린다</b><small>22626(b)(c) — 대화가 시작될 때, 그 대화가 이뤄지는 매체 안에서(채팅창 상단 고정 배너 등) 눈에 띄게.</small></p></div>
+        <div class="check-item" data-id="a3"><span class="box">✓</span><p><b>모든 상담 채널에 ‘사람 연결’ 요청 기능이 있다</b><small>22627(a) — 웹 챗봇·앱·전화 모두. “상담원”·“사람” 같은 흔한 말 한 마디, 메뉴 선택, 버튼으로 요청할 수 있으면 됩니다.</small></p></div>
+        <div class="check-item" data-id="a4"><span class="box">✓</span><p><b>요청하면 15분 안에 연결을 ‘성실히 노력’한다 (또는 1영업일 안 약속)</b><small>22627(b) — 연결이 안 되면 1영업일 이내 구체적 통화·연결 시간을 약속. 전화 상담은 1영업시간 내 회신으로 대체 가능(조항 1707.2 대상).</small></p></div>
+        <div class="check-item" data-id="a5"><span class="box">✓</span><p><b>연결 뒤 대기는 1회 15분, 누적 1시간을 넘기지 않는다</b><small>22627(c) — 상담원과 연결된 뒤에도 대기·에스컬레이션 대기가 15분을 넘기지 않게, 전체 누적 대기는 1시간 이하.</small></p></div>
+        <div class="check-item" data-id="a6"><span class="box">✓</span><p><b>홈페이지에 전화 상담 번호를 눈에 띄게 게시했다</b><small>22627(d) — 온라인 + 전화 상담을 함께 하는 사업자. 해당 없으면 체크해 두세요.</small></p></div>
+        <div class="check-item" data-id="a7"><span class="box">✓</span><p><b>예외·적용 범위를 구분해 안내한다</b><small>22627(e)·22628 — 이메일·웹 폼·음성사서함은 15분 연결 의무가 아니고, 2027-01-01 전에 없던 채널을 새로 열 필요도 없습니다. 병원·신용정보사·독점 업무선은 제외.</small></p></div>
+        <div class="check-item" data-id="a8"><span class="box">✓</span><p><b>요청·연결·대기 기록을 남겨 ‘선의의 노력’을 증명한다</b><small>22628(c) — 합리적·실행 가능한 표준을 갖췄으면 선의의 노력으로 봅니다. 타임스탬프 로그·대기열 지표·에스컬레이션 기록이 그 증거입니다.</small></p></div>
+      </div>
+
+      <ul class="notes">
+        <li><b>법문에서 꼭 기억할 숫자</b>: 15분(요청→연결), 1영업일(약속 시간), 1영업시간(전화 회신 대체), 15분(연결 후 1회 대기), 1시간(누적 대기), $500M(매출 기준), $5,000 / $10,000(벌금).</li>
+        <li><b>누가 소송하나</b>: 공익 prosecutor(검찰·소비자보호 당국)만 제소할 수 있고 개인 소송권은 없습니다(22628(d)). 하지만 벌금이 누적되고 공개되면 평판 타격이 더 큽니다.</li>
+        <li><b>돈이 되는 지점</b>: ① 중소 쇼핑몰·SaaS에 “사람 연결 버튼 + 15분 약속 + 대기 로그”를 붙여 주는 구축(초기 50~150만 원 + 월 관리) ② 30분 안에 할 수 있는 컴플라이언스 체크리스트·감사 리포트 ③ 미국 대형 고객과 거래하는 한국 기업의 ‘15분 에스컬레이션’ 콜센터/챗봇 위탁.</li>
+        <li><b>한계</b>: 이 체크리스트는 조문 요약을 바탕으로 만든 간이 점검입니다. 법률 자문이 아니며, 한국 사업자에게 이 조항이 직접 적용되는지는 별개(미국 캘리포니아 고객 상대 영업 여부)로 검토해야 합니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 2 ========== -->
+  <section class="panel" id="p2" role="tabpanel">
+    <div class="card">
+      <h2>메타가 무료로 풀어버린 음원 분리 모델 — 내 PC에서 돌아갈까?</h2>
+      <p class="lead">Meta(facebookresearch)가 12-23 GitHub에 공개한 <b style="color:var(--text)">Stem Fission</b>(MIT, 코드·가중치 모두)은 노래 한 곡을 <b style="color:var(--text)">보컬·드럼·베이스·그 외</b> 4개 트랙으로 나눕니다. 사람 청취자 평가에서 원본 트랙과 비슷한 품질이 나왔고, 작은 모델 <b style="color:var(--text)">v1-Small(1.8GB·VRAM 4GB)은 큰 모델보다 약 40배 빠릅</b>니다. 12-30 TLDR AI 헤드라인으로 소개되고 며칠 만에 ComfyUI·Swift·Rust·VST 포트까지 나왔습니다. 내 기기 VRAM과 설정을 골라 보세요.</p>
+
+      <div class="field-row" style="margin-top:4px">
+        <label>내 GPU 메모리(VRAM) — 맥은 통합 메모리 중 GPU에 허용한 양<small>bf16 기준 필요 VRAM: Large 7GB · Small 4GB</small></label>
+        <span class="val" id="sf_vram_val">8 GB</span>
+      </div>
+      <input type="range" id="sf_vram" min="2" max="24" step="1" value="8" aria-label="GPU VRAM" />
+      <div class="slider-ends"><span>2GB</span><span>12GB</span><span>24GB</span></div>
+
+      <div class="field-row" style="margin-top:10px">
+        <label>모델</label>
+      </div>
+      <div class="seg" id="sf_model">
+        <button type="button" data-k="large" aria-pressed="true">v1-Large<br>최고 품질 · 4.1GB</button>
+        <button type="button" data-k="small" aria-pressed="false">v1-Small<br>40배 빠름 · 1.8GB</button>
+        <button type="button" data-k="dereverb" aria-pressed="false">dereverb<br>보컬 잔향 제거</button>
+      </div>
+
+      <div class="field-row" style="margin-top:10px">
+        <label>품질 설정<small>패스 수 × 청크 겹침 (README 표)</small></label>
+      </div>
+      <div class="seg" id="sf_quality">
+        <button type="button" data-k="medium" aria-pressed="false">medium</button>
+        <button type="button" data-k="high" aria-pressed="false">high</button>
+        <button type="button" data-k="highest" aria-pressed="true">highest</button>
+      </div>
+
+      <div class="field-row" style="margin-top:10px">
+        <label>뽑을 트랙</label>
+      </div>
+      <div class="seg" id="sf_stems">
+        <button type="button" data-k="all" aria-pressed="true">전체 (보컬+드럼+베이스+그 외)</button>
+        <button type="button" data-k="vocals" aria-pressed="false">보컬만</button>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" data-preset="mac">예시: 맥 16GB · 빠르게</button>
+        <button type="button" class="btn" data-preset="pc8">예시: 8GB 게임용 PC · 최고 품질</button>
+        <button type="button" class="btn" data-preset="laptop4">예시: 4GB 노트북</button>
+        <button type="button" class="btn" data-preset="reverb">예시: 보컬 잔향 제거</button>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>내 기기 판정</span>
+          <span class="score-big" id="sf_out" style="font-size:20px">—</span>
+        </div>
+        <div class="bar" id="sf_bar"><i></i></div>
+        <div class="say" id="sf_say">—</div>
+        <div class="breakdown" id="sf_breakdown"></div>
+        <ul class="flag-list" id="sf_tips"></ul>
+      </div>
+
+      <ul class="notes">
+        <li><b>모델 3종</b>: <code>v1-Large</code> 1034M 파라미터·4.1GB·VRAM 7GB(기본) / <code>v1-Small</code> 444M·1.8GB·VRAM 4GB·약 40배 빠름(기기 내 실행용) / <code>dereverb-v1-Large</code> 909M·3.6GB·VRAM 7GB — 분리된 보컬의 잔향만 제거.</li>
+        <li><b>품질 표 그대로</b>: v1-Large는 medium 1× · high 3× · highest 6×(기본 highest). v1-Small은 medium 1× · high 1× · highest 2×(기본 medium). v1-Large는 트랙마다 네트워크를 따로 돌려 <b>보컬만 뽑으면 1/3 시간</b>, v1-Small은 한 번에 같이 분리해 1/3 할인이 없습니다.</li>
+        <li><b>구조</b>: 곡을 8초 청크로 잘라 겹치며 처리합니다(medium·high는 샘플당 청크 2개, highest 4개). 그래서 최고 품질은 시간이 더 걸립니다.</li>
+        <li><b>첫 실행 준비</b>: Python 3.11+ · <code>uv tool install git+https://github.com/facebookresearch/stem-fission</code> · WAV는 그대로, MP3·FLAC은 TorchCodec용 시스템 라이브러리 필요 · 가중치는 Hugging Face에서 자동 다운로드 · CLI <code>stem-fission song.wav</code>.</li>
+        <li><b>한계</b>: VRAM 요구량은 README의 bf16 기준 값이며 GPU·드라이버·양자화에 따라 달라집니다. “40배”는 회사 설명이고, 이 페이지의 속도 등급은 그 표를 단순 비교한 것입니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 3 ========== -->
+  <section class="panel" id="p3" role="tabpanel">
+    <div class="card">
+      <h2>스포티파이 AI 아티스트 19팀, 6개월 새 청취자 −66% — 내 노래는 어디쯤?</h2>
+      <p class="lead">12-30 Soulless Music이 스포티파이에서 추적하는 AI 아티스트 19팀의 <b style="color:var(--text)">월 청취자</b>를 6월 29일과 12월 30일에 비교했습니다. mikeeysmind를 뺀 18팀 합계가 <b style="color:var(--text)">14.3M → 4.9M (−66%)</b>, mikeeysmind를 넣으면 30.3M → 17.6M(−42%)입니다. 같은 기간 이 팀들은 새 곡을 <b style="color:var(--text)">350곡</b> 냈는데 중간값이 <b style="color:var(--text)">약 15,700회 재생</b>, 133곡은 1만 회도 못 넘었습니다. 반면 사람이 가사를 쓴 머무르(MEOMURU)의 ‘내가 꿈꾸던 어른’은 11-13 멜론 톱100 1위에 올랐습니다. 아래에서 6월 청취자와 유형을 골라 보세요.</p>
+
+      <div class="field-row" style="margin-top:4px">
+        <label for="ai_jun">6월 월 청취자<small>스포티파이 ‘월 청취자’ = 최근 28일 재생한 사람 수</small></label>
+        <span class="val" id="ai_jun_val">100만</span>
+      </div>
+      <input type="range" id="ai_jun" min="1" max="2000" step="1" value="100" aria-label="6월 월 청취자(만 명)" />
+      <div class="slider-ends"><span>1만</span><span>100만</span><span>1,000만</span><span>2,000만</span></div>
+
+      <div class="field-row" style="margin-top:10px">
+        <label>곡·아티스트 유형</label>
+      </div>
+      <div class="seg" id="ai_type">
+        <button type="button" data-k="cover" aria-pressed="false">아는 곡 AI 커버<br>−20%</button>
+        <button type="button" data-k="orig" aria-pressed="true">오리지널 AI 가수<br>−66%</button>
+        <button type="button" data-k="human" aria-pressed="false">사람 작사 + AI 보컬<br>사례 없음</button>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" data-preset="mikeey">예시: mikeeysmind (16M→12.7M)</button>
+        <button type="button" class="btn" data-preset="zion">예시: ZionRay (1.3M→290K)</button>
+        <button type="button" class="btn" data-preset="grow">예시: Enlly Blue (197K→256K)</button>
+        <button type="button" class="btn" data-preset="reset">초기값</button>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>예상 12월 월 청취자 (참고)</span>
+          <span class="score-big" id="ai_out" style="font-size:20px">—</span>
+        </div>
+        <div class="bar" id="ai_bar"><i></i></div>
+        <div class="say" id="ai_say">—</div>
+        <div class="breakdown" id="ai_breakdown"></div>
+        <ul class="flag-list" id="ai_tips"></ul>
+      </div>
+
+      <details style="margin-top:12px">
+        <summary style="cursor:pointer;font-size:12.5px;color:var(--muted);font-weight:600">실제 19팀 6월 → 12월 월 청취자 보기</summary>
+        <div class="breakdown" style="margin-top:8px">
+          <div class="bd-row"><span>mikeeysmind (아는 곡 AI 커버, ‘Papaoutai’)</span><b>16.0M → 12.7M (−20%)</b></div>
+          <div class="bd-row"><span>Breaking Rust</span><b>974K → 615K (−37%)</b></div>
+          <div class="bd-row"><span>Kelly Boesch</span><b>1.7M → 580K (−67%)</b></div>
+          <div class="bd-row"><span>Cain Walker</span><b>811K → 448K (−45%)</b></div>
+          <div class="bd-row"><span>Xania Monet (AI Music Awards 올해의 아티스트)</span><b>524K → 348K (−34%)</b></div>
+          <div class="bd-row"><span>ZionRay</span><b>1.3M → 290K (−78%)</b></div>
+          <div class="bd-row ok"><span>Enlly Blue (19팀 중 유일한 상승)</span><b>197K → 256K (+30%)</b></div>
+          <div class="bd-row"><span>Joy Rhodes</span><b>958K → 247K (−74%)</b></div>
+          <div class="bd-row"><span>Red Village</span><b>1.3M → 243K (−81%)</b></div>
+          <div class="bd-row"><span>Sienna Rose</span><b>690K → 242K (−65%)</b></div>
+          <div class="bd-row"><span>V A E L O R A</span><b>1.6M → 218K (−87%)</b></div>
+          <div class="bd-row"><span>The Naughty Jukebox</span><b>1.1M → 217K (−80%)</b></div>
+          <div class="bd-row"><span>Doc Raven</span><b>361K → 207K (−43%)</b></div>
+          <div class="bd-row"><span>Lone Star Lyric House</span><b>667K → 202K (−70%)</b></div>
+          <div class="bd-row"><span>Afrøtelize</span><b>632K → 200K (−68%)</b></div>
+          <div class="bd-row"><span>Enlly</span><b>720K → 154K (−79%)</b></div>
+          <div class="bd-row"><span>Solomon Ray</span><b>158K (12월) · 빌보드 가스펠 연말 22·36·42위</b></div>
+          <div class="bd-row"><span>Aventhis</span><b>166K → 92K (−45%)</b></div>
+          <div class="bd-row"><span>The Velvet Sundown</span><b>117K → 82K (−30%)</b></div>
+        </div>
+      </details>
+
+      <ul class="notes">
+        <li><b>왜 아는 곡 커버가 버텼나</b>: mikeeysmind의 ‘Papaoutai (Afro Soul)’는 이미 사람들이 아는 스트롬바이 곡의 AI 커버입니다. 새로 지어낸 가수보다 <b>이미 아는 노래</b>의 AI 버전이 청취자를 훨씬 덜 잃었습니다(−20%).</li>
+        <li><b>한국 사례</b>: 머무르(MEOMURU) ‘내가 꿈꾸던 어른’은 사람이 쓴 가사 + Suno 보컬로 11-13 멜론 톱100 1위(첫 AI 활용 1위 곡), 12-28에도 스포티파이 한국 일간 4위, 월 청취자 약 49.7만. 스트리머·인간 작사·서사의 힘이 붙은 사례입니다.</li>
+        <li><b>플랫폼 숫자</b>: Deezer는 완전 AI 생성 트랙이 전체 스트림의 1~3%지만, 가장 바쁜 날 전달되는 곡의 절반 이상이라고 밝혔습니다. 2025년 AI 트랙 스트림의 최대 85%가 부정 재생(fraud)이라는 조사도 있습니다.</li>
+        <li><b>수익화 아이디어</b>: ① 사람 서사·작사 + AI 보컬 하이브리드(머무르 방식) ② ‘사람이 작사·작곡했다’ 인증·큐레이션 플레이리스트 ③ AI 검출을 피하려는 게 아니라 ‘왜 이 곡이 사람에게 닿는지’ 스토리텔링을 앞세운 숏폼 연계 ④ 기업·숏폼용 독점 라이선스 BGM 제작(저작권 안전).</li>
+        <li><b>한계</b>: 19팀은 ‘상위 AI 아티스트’ 표본이라 전체 AI 음악 시장이 아닙니다. 월 청취자는 사람 수 기준(재생 수 아님)이고, Soulless Music은 AI 음악을 비판하는 매체입니다. 예상치는 유형별 대표 하락률을 단순 적용한 참고값입니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div><b style="color:var(--text)">오늘의 출처</b></div>
+    <div>· <a href="https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260AB1609" target="_blank" rel="noopener">AB-1609 Customer service chatbots — California Legislative Information (09-28 서명 · 2027-01-01 시행)</a> · <a href="https://news.hada.io/topic?id=40031" target="_blank" rel="noopener">GeekNews</a></div>
+    <div>· <a href="https://github.com/facebookresearch/stem-fission" target="_blank" rel="noopener">facebookresearch/stem-fission — GitHub (12-23, MIT)</a> · <a href="https://tldr.tech/ai/2026-12-30" target="_blank" rel="noopener">TLDR AI 2026-12-30</a> · <a href="https://arxiv.org/abs/2612.27694" target="_blank" rel="noopener">arXiv 2612.27694</a></div>
+    <div>· <a href="https://soullessmusic.com/articles/biggest-ai-artists-december-2026" target="_blank" rel="noopener">The AI artist crash: Spotify’s biggest AI acts lost 66% of their listeners in six months — Soulless Music (12-30)</a> · <a href="https://news.ycombinator.com/item?id=51113632" target="_blank" rel="noopener">HN (110점)</a></div>
+    <div class="tagline">AI 실험실 · 2026-12-31 (목) · 체험용 자가 점검 도구이며 실제 법률·기술 판단이 아닙니다. 원문과 공식 문서로 확인하세요.</div>
+  </footer>
+</div>
+
+<script>
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+      document.querySelectorAll('section.panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.panel));
+      window.scrollTo({top:0, behavior:'instant'});
+    });
+  });
+
+  /* ---------- tab 1: AB 1609 human-handoff check ---------- */
+  const AB_PRESETS = {
+    chatonly: ['a1'],
+    half: ['a1', 'a2', 'a3', 'a4'],
+    full: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'],
+    clear: []
+  };
+  const abChecked = new Set();
+  let abScope = 'small';
+
+  function renderAb() {
+    const n = abChecked.size;
+    document.getElementById('ab_score').textContent = n + ' / 8';
+    const bar = document.getElementById('ab_bar');
+    bar.querySelector('i').style.width = (n / 8 * 100) + '%';
+    bar.className = 'bar' + (n >= 7 ? '' : (n >= 4 ? ' mid' : ' bad'));
+    const say = document.getElementById('ab_say');
+    if (n === 0) { say.textContent = '아직 아무것도 확인하지 않았습니다. 아래 항목을 눌러 ‘이미 되어 있는 것’만 체크하세요.'; say.className = 'say'; }
+    else if (n < 4) { say.textContent = n + '/8 — ‘챗봇 먼저, 사람은 나중’ 단계입니다. 요청 기능(a3)과 15분 연결 시도(a4)가 법의 핵심이라 먼저 붙여야 합니다.'; say.className = 'say bad'; }
+    else if (n < 7) { say.textContent = n + '/8 — 반쯤 왔습니다. 대기 상한(15분·누적 1시간)과 ‘선의의 노력’을 증명할 기록을 남기면 방어가 됩니다.'; say.className = 'say warn'; }
+    else if (n < 8) { say.textContent = n + '/8 — 거의 다 됐습니다. 남은 항목 하나까지 마치고 요청·연결 로그를 정기적으로 확인하세요.'; say.className = 'say warn'; }
+    else { say.textContent = '8/8 — 법문 요건을 모두 갖췄습니다. 요청·연결·대기 로그를 남기고, 15분 화면(요청→연결)을 매달 점검하세요.'; say.className = 'say good'; }
+
+    const flags = document.getElementById('ab_flags');
+    const html = [];
+    if (n >= 1 && !abChecked.has('a3')) html.push('<li class="bad"><b>법의 핵심 빠짐<em>사람 연결 요청 기능</em></b><small>모든 상담 채널에 ‘사람’ 요청 수단이 없으면 22627(a) 위반입니다.</small></li>');
+    if (n >= 1 && !abChecked.has('a4')) html.push('<li class="bad"><b>법의 핵심 빠짐<em>15분 연결 시도·약속</em></b><small>요청 후 15분 안에 연결하거나 1영업일 안 약속 시간을 주는 성실한 노력.</small></li>');
+    if (n >= 2 && !abChecked.has('a2')) html.push('<li class="warn"><b>남은 위험<em>AI 고지 미확인</em></b><small>사람으로 착각할 만한 대화 흐름이면 대화 매체 안에 분명한 AI 고지가 필요합니다.</small></li>');
+    if (n >= 3 && !abChecked.has('a5')) html.push('<li class="warn"><b>남은 위험<em>대기 상한 미확인</em></b><small>연결 뒤에도 1회 15분·누적 1시간 상한이 있습니다.</small></li>');
+    if (n >= 4 && !abChecked.has('a8')) html.push('<li class="warn"><b>남은 위험<em>증명 기록 없음</em></b><small>선의의 노력은 기록으로 증명됩니다 — 타임스탬프 로그·대기열 지표.</small></li>');
+    if (n === 8) html.push('<li class="ok"><b>완료<em>8/8</em></b><small>요청→연결 15분 화면과 대기열 누적 시간을 매달 점검하고, 로그를 남기세요.</small></li>');
+    flags.innerHTML = html.join('');
+  }
+
+  document.querySelectorAll('#ab_scope button').forEach(b => b.addEventListener('click', () => {
+    abScope = b.dataset.k;
+    document.querySelectorAll('#ab_scope button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    const s = document.getElementById('ab_scope_say');
+    if (abScope === 'big') { s.textContent = '연매출 $500M 초과 — 법 적용 대상입니다. 아래 8개 항목을 모두 갖춰야 하고, 어기면 첫 위반 $5,000·이후 $10,000 벌금입니다.'; s.className = 'say bad'; }
+    else { s.textContent = '연매출 $500M 이하 — 법정 의무는 아니지만, 대형 고객사·플랫폼의 위탁 기준을 통과하려면 “15분 안에 사람 연결”을 미리 갖춰 두는 게 좋습니다.'; s.className = 'say'; }
+  }));
+  document.querySelectorAll('#ab_list .check-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const id = item.dataset.id;
+      if (abChecked.has(id)) abChecked.delete(id); else abChecked.add(id);
+      item.classList.toggle('checked', abChecked.has(id));
+      renderAb();
+    });
+  });
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    if (!b.closest('#p1')) return;
+    const ks = AB_PRESETS[b.dataset.preset];
+    abChecked.clear();
+    ks.forEach(k => abChecked.add(k));
+    document.querySelectorAll('#ab_list .check-item').forEach(item => item.classList.toggle('checked', abChecked.has(item.dataset.id)));
+    renderAb();
+  }));
+  renderAb();
+
+  /* ---------- tab 2: Stem Fission fit ---------- */
+  const SF_MODEL = {
+    large:    { name: 'v1-Large', desc: '최고 품질 · 1034M · 저장 4.1GB · VRAM 7GB', storage: 4.1, vram: 7, base: 1 },
+    small:    { name: 'v1-Small', desc: '기기 내 실행 · 444M · 저장 1.8GB · VRAM 4GB · 약 40배 빠름', storage: 1.8, vram: 4, base: 1 / 40 },
+    dereverb: { name: 'dereverb-v1-Large', desc: '보컬 잔향 제거 · 909M · 저장 3.6GB · VRAM 7GB', storage: 3.6, vram: 7, base: 1 }
+  };
+  const SF_Q = {
+    large:    { medium: 1, high: 3, highest: 6 },
+    small:    { medium: 1, high: 1, highest: 2 },
+    dereverb: { medium: 1, high: 3, highest: 6 }
+  };
+  const SF_PRESETS = {
+    mac:    { vram: 16, model: 'small', quality: 'medium', stems: 'all' },
+    pc8:    { vram: 8, model: 'large', quality: 'highest', stems: 'all' },
+    laptop4:{ vram: 4, model: 'small', quality: 'medium', stems: 'all' },
+    reverb: { vram: 8, model: 'dereverb', quality: 'highest', stems: 'vocals' }
+  };
+  let sfState = { vram: 8, model: 'large', quality: 'highest', stems: 'all' };
+
+  function setSfButtons() {
+    document.querySelectorAll('#sf_model button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === sfState.model ? 'true' : 'false'));
+    document.querySelectorAll('#sf_quality button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === sfState.quality ? 'true' : 'false'));
+    document.querySelectorAll('#sf_stems button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === sfState.stems ? 'true' : 'false'));
+    document.getElementById('sf_vram').value = sfState.vram;
+  }
+
+  function renderSf() {
+    const m = SF_MODEL[sfState.model];
+    document.getElementById('sf_vram_val').textContent = sfState.vram + ' GB';
+    document.querySelectorAll('#sf_quality button').forEach(b => {
+      if (sfState.model === 'small') b.disabled = false;
+    });
+    const qMult = SF_Q[sfState.model][sfState.quality];
+    const stemFactor = (sfState.stems === 'vocals' && sfState.model === 'large') ? 1 / 3 : 1;
+    const rel = m.base * qMult * stemFactor; // vs Large medium all stems = 1
+    const stemLabel = sfState.model === 'dereverb' ? '보컬 입력 → 잔향 제거' : (sfState.stems === 'vocals' ? '보컬만' : '전체 4트랙');
+
+    const fits = sfState.vram >= m.vram;
+    document.getElementById('sf_out').textContent = fits ? '돌아감' : 'VRAM 부족';
+    const bar = document.getElementById('sf_bar');
+    bar.querySelector('i').style.width = Math.min(100, Math.round(sfState.vram / m.vram * 100)) + '%';
+    bar.className = 'bar' + (fits ? (sfState.vram / m.vram >= 1.5 ? '' : ' mid') : ' bad');
+
+    const say = document.getElementById('sf_say');
+    if (!fits) { say.textContent = 'VRAM ' + sfState.vram + 'GB는 ' + m.name + '의 기준(' + m.vram + 'GB)보다 ' + (m.vram - sfState.vram) + 'GB 부족합니다. v1-Small(4GB)로 바꾸거나 더 큰 GPU·양자화가 필요합니다.'; say.className = 'say bad'; }
+    else if (rel <= 0.025) { say.textContent = '가장 빠른 구간입니다 — v1-Small은 약 40배 빠르게 기기 안에서 돕니다. 곡을 대량으로 미리 처리하거나 노트북에서 돌릴 때 좋습니다.'; say.className = 'say good'; }
+    else if (rel <= 0.1) { say.textContent = '빠른 구간 — 작은 모델의 최고 품질(highest, 2×)입니다. 속도를 조금 포기하고 품질을 올린 Small 설정입니다.'; say.className = 'say good'; }
+    else if (rel <= 0.5) { say.textContent = '중간 — v1-Large를 품질 낮게(또는 보컬만) 돌리는 설정입니다. 보컬만 뽑으면 1/3 시간이라 커버곡·반주 만들기에 유리합니다.'; say.className = 'say warn'; }
+    else if (rel <= 3) { say.textContent = '느린 구간 — v1-Large high(3×)는 결과가 좋지만 곡마다 시간이 꽤 걸립니다. 여러 곡을 돌릴 땐 Small medium과 비교해 보세요.'; say.className = 'say warn'; }
+    else { say.textContent = '가장 느린 구간 — v1-Large highest(6×·4청크 겹침)는 기본값이고 품질은 최고지만, 곡 하나에 기기·GPU가 오래 묶입니다.'; say.className = 'say bad'; }
+
+    const relLabel = rel >= 1 ? rel.toFixed(1) + '×' : '1/' + Math.round(1 / rel) + '×';
+    document.getElementById('sf_breakdown').innerHTML =
+      '<div class="bd-row ' + (fits ? 'ok' : 'bad') + '"><span>필요 VRAM (bf16) — 내 기기 ' + sfState.vram + 'GB</span><b>' + m.vram + ' GB</b></div>' +
+      '<div class="bd-row"><span>저장 공간 (가중치)</span><b>' + m.storage + ' GB</b></div>' +
+      '<div class="bd-row"><span>상대 작업량 (v1-Large medium·전체 = 1)</span><b>' + relLabel + '</b></div>' +
+      '<div class="bd-row total"><span>설정</span><b>' + m.name + ' · ' + sfState.quality + ' · ' + stemLabel + '</b></div>';
+
+    const tips = [];
+    if (sfState.model === 'large') {
+      tips.push('<li class="warn"><b>보컬만 뽑으면 1/3 시간<em>v1-Large 전용</em></b><small>트랙마다 네트워크를 따로 돌기 때문입니다. 지금 설정: ' + (sfState.stems === 'vocals' ? '보컬만 → 1/3' : '전체 → ×1') + '.</small></li>');
+    } else if (sfState.model === 'dereverb') {
+      tips.push('<li class="warn"><b>잔향 제거는 보컬 입력용<em>dereverb-v1-Large</em></b><small>먼저 v1-Large·Small로 보컬을 분리한 뒤, 그 보컬 파일을 넣어 잔향만 걸러냅니다(출력: vocals · reverb).</small></li>');
+    } else {
+      tips.push('<li class="ok"><b>Small은 전체를 한 번에<em>1/3 할인 없음</em></b><small>대신 large보다 약 40배 빠릅니다. 보컬만 필요해도 전체를 같이 뽑습니다.</small></li>');
+    }
+    tips.push('<li class="warn"><b>8초 청크 처리<em>품질 표</em></b><small>medium·high는 샘플당 청크 2개, highest는 4개로 겹쳐 돌립니다. v1-Large 기본값은 highest, v1-Small 기본값은 medium입니다.</small></li>');
+    tips.push('<li class="ok"><b>첫 실행 준비<em>uv tool install</em></b><small>Python 3.11+ 필요. WAV는 그대로, MP3·FLAC은 TorchCodec 라이브러리 필요. 가중치는 첫 사용 때 Hugging Face에서 자동 다운로드.</small></li>');
+    tips.push('<li class="warn"><b>상업적 이용 가능<em>MIT 라이선스</em></b><small>코드와 가중치 모두 MIT(오디오 인코더는 PupuM2D 파생, MIT). 단 오디오 저작권은 별도 — 커버·리믹스는 원곡 라이선스 확인.</small></li>');
+    document.getElementById('sf_tips').innerHTML = tips.join('');
+  }
+
+  document.getElementById('sf_vram').addEventListener('input', e => { sfState.vram = Number(e.target.value); renderSf(); });
+  document.querySelectorAll('#sf_model button').forEach(b => b.addEventListener('click', () => { sfState.model = b.dataset.k; renderSf(); }));
+  document.querySelectorAll('#sf_quality button').forEach(b => b.addEventListener('click', () => { sfState.quality = b.dataset.k; renderSf(); }));
+  document.querySelectorAll('#sf_stems button').forEach(b => b.addEventListener('click', () => { sfState.stems = b.dataset.k; renderSf(); }));
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    if (!b.closest('#p2')) return;
+    const p = SF_PRESETS[b.dataset.preset];
+    sfState = { vram: p.vram, model: p.model, quality: p.quality, stems: p.stems };
+    setSfButtons();
+    renderSf();
+  }));
+  setSfButtons();
+  renderSf();
+
+  /* ---------- tab 3: AI artist survival ---------- */
+  const AI_TYPES = {
+    cover: { name: '아는 곡 AI 커버', drop: 0.20, note: 'mikeeysmind ‘Papaoutai (Afro Soul)’ 16.0M→12.7M(−20%) 기준' },
+    orig:  { name: '오리지널 AI 가수', drop: 0.66, note: 'mikeeysmind를 뺀 18팀 합계 14.3M→4.9M(−66%) 기준' },
+    human: { name: '사람 작사 + AI 보컬', drop: null, note: '머무르(MEOMURU) ‘내가 꿈꾸던 어른’ 멜론 1위 · 하락률 기준 사례 없음' }
+  };
+  const AI_PRESETS = {
+    mikeey: { jun: 1600, type: 'cover', dec: 1270 },
+    zion:   { jun: 130, type: 'orig', dec: 29 },
+    grow:   { jun: 20, type: 'orig', dec: 25.6 },
+    reset:  { jun: 100, type: 'orig', dec: null }
+  };
+  let aiType = 'orig';
+  let aiActual = null; // 만 명 단위, null이면 유형 기반 예상
+
+  function won(v) { // v in 만 명 -> "12.7만" or "1,270만"
+    return (Math.round(v * 10) / 10).toLocaleString('ko-KR') + '만';
+  }
+  function renderAi() {
+    const jun = Number(document.getElementById('ai_jun').value); // 만 명
+    document.getElementById('ai_jun_val').textContent = won(jun);
+    const t = AI_TYPES[aiType];
+    let dec, dropPct, label;
+    if (aiActual !== null) {
+      dec = aiActual;
+      dropPct = (dec - jun) / jun * 100;
+      label = '실제 입력값 기준';
+    } else if (t.drop !== null) {
+      dec = jun * (1 - t.drop);
+      dropPct = -t.drop * 100;
+      label = t.name + ' 대표 하락률';
+    } else {
+      dec = null; dropPct = null; label = t.name;
+    }
+
+    const out = document.getElementById('ai_out');
+    const bar = document.getElementById('ai_bar');
+    const say = document.getElementById('ai_say');
+    const bd = document.getElementById('ai_breakdown');
+    const tips = document.getElementById('ai_tips');
+
+    if (dec === null) {
+      out.textContent = '기준 없음';
+      bar.querySelector('i').style.width = '0%'; bar.className = 'bar';
+      say.textContent = '사람이 쓴 가사 + AI 보컬(머무르)은 멜론 톱100 1위까지 갔지만, 19팀 같은 6개월 청취자 비교 데이터가 없습니다. 스토리·가사를 사람이 잡는 하이브리드로 봅니다.'; say.className = 'say';
+      bd.innerHTML = '<div class="bd-row ok"><span>한국 사례: 머무르(MEOMURU)</span><b>멜론 1위 · 월 청취자 약 49.7만</b></div>' +
+        '<div class="bd-row"><span>사람이 쓴 가사 + Suno 보컬</span><b>11-13 멜론 톱100 1위</b></div>';
+      tips.innerHTML = '<li class="ok"><b>사람 냄새 전략<em>가사·서사는 사람이</em></b><small>플랫폼이 AI 음악을 걸러낼수록 “사람이 만든 이유”가 차별점이 됩니다.</small></li>';
+      return;
+    }
+
+    out.textContent = won(dec);
+    const keep = Math.max(0, Math.min(100, dec / jun * 100));
+    bar.querySelector('i').style.width = keep + '%';
+    bar.className = 'bar' + (keep >= 70 ? '' : (keep >= 40 ? ' mid' : ' bad'));
+
+    if (dropPct >= -10) { say.textContent = '버팀 — 6개월 동안 ' + Math.round(dropPct) + '% 변화. 이미 아는 노래의 AI 커버처럼 ‘사람들이 아는 무언가’가 붙어 있으면 청취자가 덜 빠집니다.'; say.className = 'say good'; }
+    else if (dropPct >= -45) { say.textContent = '주의 — ' + Math.round(dropPct) + '% 변화. 19팀 중 그나마 선방한 편(가장 덜 빠진 팀 −20~−45%)입니다.'; say.className = 'say warn'; }
+    else { say.textContent = '위험 — ' + Math.round(dropPct) + '% 변화. 오리지널 AI 가수들의 전형적인 궤적입니다(19팀 중 6개 이상이 −70~−87%).'; say.className = 'say bad'; }
+
+    bd.innerHTML =
+      '<div class="bd-row"><span>6월 월 청취자</span><b>' + won(jun) + '</b></div>' +
+      '<div class="bd-row ' + (keep >= 70 ? 'ok' : (keep >= 40 ? 'warn' : 'bad')) + '"><span>12월 예상 월 청취자</span><b>' + won(dec) + '</b></div>' +
+      '<div class="bd-row ' + (keep >= 70 ? 'ok' : (keep >= 40 ? 'warn' : 'bad')) + '"><span>6개월 변화</span><b>' + (dropPct >= 0 ? '+' : '') + (Math.round(dropPct * 10) / 10) + '%</b></div>' +
+      '<div class="bd-row total"><span>적용 기준</span><b>' + label + '</b></div>' +
+      '<div class="bd-row"><span>같은 기간 19팀 신곡 350곡 중간값</span><b>약 1.57만 회 재생</b></div>';
+
+    tips.innerHTML = '<li class="ok"><b>제목·커버·알고리즘보다 ‘아는 것’</b><small>아는 곡의 AI 커버(−20%)가 새로 지은 가수(−66%)보다 3배 이상 덜 빠졌습니다.</small></li>' +
+      '<li class="warn"><b>곡을 많이 찍어도 안 통함</b><small>350곡 중 133곡은 1만 회 미만, 100만 회를 넘긴 곡은 9곡뿐 — 대부분 아프로하우스 커버와 mikeeysmind.</small></li>' +
+      '<li class="warn"><b>플랫폼 필터</b><small>Deezer는 완전 AI 트랙이 스트림의 1~3%지만 가장 바쁜 날 전달되는 곡의 절반 이상이라고 밝혔습니다.</small></li>';
+  }
+
+  document.getElementById('ai_jun').addEventListener('input', () => { aiActual = null; renderAi(); });
+  document.querySelectorAll('#ai_type button').forEach(b => b.addEventListener('click', () => {
+    aiType = b.dataset.k;
+    aiActual = null;
+    document.querySelectorAll('#ai_type button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    renderAi();
+  }));
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    if (!b.closest('#p3')) return;
+    const p = AI_PRESETS[b.dataset.preset];
+    document.getElementById('ai_jun').value = Math.round(p.jun);
+    aiType = p.type;
+    aiActual = p.dec;
+    document.querySelectorAll('#ai_type button').forEach(x => x.setAttribute('aria-pressed', x.dataset.k === p.type ? 'true' : 'false'));
+    renderAi();
+  }));
+  renderAi();
+</script>
+</body>
+</html>
