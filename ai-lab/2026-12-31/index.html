@@ -423,6 +423,7 @@
 
   function renderSf() {
     const m = SF_MODEL[sfState.model];
+    setSfButtons();
     document.getElementById('sf_vram_val').textContent = sfState.vram + ' GB';
     document.querySelectorAll('#sf_quality button').forEach(b => {
       if (sfState.model === 'small') b.disabled = false;
