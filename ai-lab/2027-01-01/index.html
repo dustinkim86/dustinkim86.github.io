@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>숨은 워터마크법 대상 판정 · AI 대리전화 응대 판정 · 자체 모델 학습비 계산기 — AI 실험실 2027-01-01</title>
+<meta name="description" content="캘리포니아 AB 853·SB 1000(2027-01-01 시행, 숨은 워터마크 의무) 대상 판정기, 한국 공공기관 AI 에이전트 전화상담 긴급 가이드라인으로 본 대리전화 응대 판정, River-1-Base·Grok 5 학습비 계산기." />
+<style>
+  :root{
+    --bg:#0f1117; --card:#181b24; --card2:#1f2330; --border:#272b38;
+    --text:#f3f4f6; --muted:#9ca3af; --accent:#60a5fa; --green:#34d399;
+    --amber:#fbbf24; --red:#f87171; --violet:#a78bfa; --pink:#f472b6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.55;
+    padding:20px 14px calc(28px + env(safe-area-inset-bottom));word-break:keep-all;
+  }
+  .container{max-width:560px;margin:0 auto}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(96,165,250,.15);color:var(--accent);margin-bottom:8px}
+  h1{font-size:21px;margin:0 0 6px;letter-spacing:-.02em;line-height:1.3}
+  .subtitle{color:var(--muted);font-size:13.5px;margin:0}
+  nav.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin:16px 0;position:sticky;top:6px;z-index:5}
+  nav.tabs button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:9px 3px;border-radius:9px;cursor:pointer;font-family:inherit;line-height:1.3}
+  nav.tabs button[aria-selected="true"]{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+  section.panel{display:none}
+  section.panel.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:14.5px;margin:0 0 4px;letter-spacing:-.01em}
+  .card p.lead{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  .btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .btn{appearance:none;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:11.5px;font-weight:600;padding:7px 10px;border-radius:9px;cursor:pointer;font-family:inherit}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.45);color:#dbeafe}
+  .out{background:#12151d;border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:12px}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+  .out-head span{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+  .score-big{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+  .bar{height:10px;border-radius:999px;background:#1b1f2b;border:1px solid var(--border);overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;width:0%;background:var(--green);transition:width .2s ease,background .2s ease}
+  .bar.mid>i{background:var(--amber)}
+  .bar.bad>i{background:var(--red)}
+  .say{font-size:13px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(96,165,250,.10);border:1px solid rgba(96,165,250,.3);color:#dbeafe}
+  .say.good{background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.3);color:#d1fae5}
+  .say.bad{background:rgba(248,113,113,.10);border-color:rgba(248,113,113,.3);color:#fee2e2}
+  .say.warn{background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.3);color:#fef3c7}
+  .flag-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .flag-list li{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px}
+  .flag-list li b{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+  .flag-list li b em{font-style:normal;font-size:11px;font-weight:700;white-space:nowrap}
+  .flag-list li small{display:block;color:var(--muted);font-size:11.2px;margin-top:2px;line-height:1.45}
+  .flag-list li.warn{border-color:rgba(251,191,36,.35)}
+  .flag-list li.warn em{color:var(--amber)}
+  .flag-list li.bad{border-color:rgba(248,113,113,.35)}
+  .flag-list li.bad em{color:var(--red)}
+  .flag-list li.ok{border-color:rgba(52,211,153,.3)}
+  .flag-list li.ok em{color:var(--green)}
+  .check-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .check-item{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:10px 11px;cursor:pointer}
+  .check-item .box{width:20px;height:20px;flex:0 0 20px;border-radius:6px;border:1.5px solid #3b4253;background:#151925;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;margin-top:1px}
+  .check-item.checked{border-color:rgba(52,211,153,.45)}
+  .check-item.checked .box{background:rgba(52,211,153,.25);border-color:var(--green);color:#a7f3d0}
+  .check-item p{margin:0;font-size:12.5px}
+  .check-item p small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  ul.notes{margin:10px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted)}
+  ul.notes li{margin-bottom:5px}
+  ul.notes b{color:var(--text);font-weight:600}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:#151925;border:1px solid var(--border);border-radius:6px;padding:1px 5px;color:#cbd5e1;word-break:break-all}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chip{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+  button.chip{appearance:none;background:var(--card2);cursor:pointer;font-family:inherit;font-size:11.5px;padding:6px 10px;border-radius:999px;color:var(--muted);border:1px solid var(--border);font-weight:600}
+  button.chip.on{background:rgba(96,165,250,.2);color:#dbeafe;border-color:rgba(96,165,250,.55)}
+  .field-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+  .field-row label{font-size:12px;color:var(--muted);font-weight:600;flex:1 1 auto}
+  .field-row label small{display:block;font-weight:400;font-size:10.5px;margin-top:1px}
+  .field-row .val{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+  .seg{display:flex;gap:4px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:3px;flex-wrap:wrap}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:600;padding:6px 9px;border-radius:8px;cursor:pointer;font-family:inherit;flex:1;line-height:1.3}
+  .seg button[aria-pressed="true"]{background:rgba(96,165,250,.2);color:#dbeafe;box-shadow:inset 0 0 0 1px rgba(96,165,250,.45)}
+  .breakdown{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .bd-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:7px 10px;font-size:11.8px}
+  .bd-row span{color:var(--muted)}
+  .bd-row b{font-variant-numeric:tabular-nums;text-align:right}
+  .bd-row.bad{border-color:rgba(248,113,113,.35)}
+  .bd-row.bad b{color:var(--red)}
+  .bd-row.warn{border-color:rgba(251,191,36,.35)}
+  .bd-row.warn b{color:var(--amber)}
+  .bd-row.ok{border-color:rgba(52,211,153,.3)}
+  .bd-row.ok b{color:var(--green)}
+  .bd-row.total{border-color:rgba(96,165,250,.4)}
+  .bd-row.total b{color:var(--accent);font-size:14px}
+  .bd-row small{display:block;color:var(--muted);font-size:10.5px;font-weight:400;margin-top:3px;line-height:1.45}
+  input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 2px}
+  .slider-ends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)}
+  footer{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.7}
+  footer a{color:var(--accent);text-decoration:none;word-break:break-all}
+  .tagline{font-size:11.5px;color:var(--muted);margin-top:6px}
+  details summary{cursor:pointer;font-size:12.5px;color:var(--muted);font-weight:600}
+  .big-num{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">AI 실험실 · 2027-01-01 (금)</span>
+    <h1>새해 첫날부터 ‘숨은 워터마크’는 법입니다 — 워터마크법 대상 판정 · AI 대리전화 응대 판정 · 자체 모델 학습비 계산기</h1>
+    <p class="subtitle">캘리포니아 AB 853·SB 1000(숨은 워터마크 없이 AI 생성물을 내보내면 건당 $5,000)이 오늘 시행됩니다. 한국은 공공기관 AI 에이전트 전화상담 긴급 가이드라인을 내놨고, River-1-Base와 Grok 5는 학습 비용을 공개했습니다. 세 가지를 직접 만져 보세요.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-panel="p1">① 워터마크법 판정</button>
+    <button role="tab" aria-selected="false" data-panel="p2">② AI 대리전화 응대</button>
+    <button role="tab" aria-selected="false" data-panel="p3">③ 학습비 계산기</button>
+  </nav>
+
+  <!-- ========== TAB 1 ========== -->
+  <section class="panel active" id="p1" role="tabpanel">
+    <div class="card">
+      <h2>숨은 워터마크 없는 AI 도구는 배포 금지 — AB 853·SB 1000 대상 판정</h2>
+      <p class="lead">캘리포니아의 <b style="color:var(--text)">AB 853</b>(2025-10 서명)과 <b style="color:var(--text)">SB 1000</b>(2026-09-30 서명)이 <b style="color:var(--text)">2027년 1월 1일</b> 시행됩니다. 이미지·영상·오디오를 만드는 AI 도구가 결과물에 <b style="color:var(--text)">숨은 워터마크</b>(모델 제공자 이름·생성 일시·고유 식별자)를 넣지 않는 것을 알면서도 GitHub·Hugging Face 같은 호스팅 플랫폼이나 앱으로 배포하면 <b style="color:var(--text)">건당 $5,000</b> 벌금입니다. 무료·오픈소스·개인 개발자도 대상이고, ‘월 사용자 100만 명 초과’ 기준은 SB 1000이 없앴습니다. 네 가지 질문에 답해 보세요.</p>
+
+      <div class="field-row" style="margin-top:4px">
+        <label>1. 우리 도구가 만드는 결과물은?<small>AB 853이 다루는 생성물 종류</small></label>
+      </div>
+      <div class="seg" id="wm_gen">
+        <button type="button" data-k="img" aria-pressed="true">이미지·영상·오디오 생성</button>
+        <button type="button" data-k="text" aria-pressed="false">텍스트·코드만</button>
+      </div>
+
+      <div class="field-row" style="margin-top:10px">
+        <label>2. 누가 쓸 수 있나?<small>캘리포니아 주민이 이용할 수 있는 모델이면 대상</small></label>
+      </div>
+      <div class="seg" id="wm_open">
+        <button type="button" data-k="public" aria-pressed="true">공개 (웹·앱·모델 공개)</button>
+        <button type="button" data-k="internal" aria-pressed="false">한국 내부·비공개만</button>
+      </div>
+
+      <div class="field-row" style="margin-top:10px">
+        <label>3. 어떻게 배포하나?</label>
+      </div>
+      <div class="seg" id="wm_dist">
+        <button type="button" data-k="app" aria-pressed="true">직접 서비스 (앱·웹)</button>
+        <button type="button" data-k="host" aria-pressed="false">호스팅 플랫폼 (GitHub·HF)</button>
+        <button type="button" data-k="both" aria-pressed="false">둘 다</button>
+      </div>
+
+      <div class="field-row" style="margin-top:10px">
+        <label>4. 숨은 워터마크에 ‘제공자 이름·생성 일시·고유 식별자’를 넣고 있나?</label>
+      </div>
+      <div class="seg" id="wm_now">
+        <button type="button" data-k="yes" aria-pressed="false">넣음</button>
+        <button type="button" data-k="no" aria-pressed="true">안 넣음</button>
+        <button type="button" data-k="unknown" aria-pressed="false">모름</button>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" data-preset="hobby">예시: 무료 이미지 모델을 HF에 공개</button>
+        <button type="button" class="btn" data-preset="app">예시: 워터마크 없는 이미지 생성 앱</button>
+        <button type="button" class="btn" data-preset="ok">예시: 워터마크 넣는 앱</button>
+        <button type="button" class="btn" data-preset="safe">예시: 사내 문서 요약 봇</button>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>내 도구 판정</span>
+          <span class="score-big" id="wm_out" style="font-size:17px">—</span>
+        </div>
+        <div class="bar" id="wm_bar"><i></i></div>
+        <div class="say" id="wm_say">—</div>
+        <ul class="flag-list" id="wm_flags"></ul>
+      </div>
+
+      <div class="field-row" style="margin-top:12px">
+        <label for="wm_n">위반으로 셈해질 생성물이 몇 건이라고 보고 계산할까요?<small>건당 $5,000 — 단순 곱셈(실제 집행·과태료 산정 방식은 아직 미확정)</small></label>
+        <span class="val" id="wm_n_val">10건</span>
+      </div>
+      <input type="range" id="wm_n" min="1" max="400" step="1" value="10" aria-label="위반 건수" />
+      <div class="slider-ends"><span>1건</span><span>100건</span><span>400건</span></div>
+      <div class="out" style="margin-top:10px">
+        <div class="out-head"><span>최대 벌금 노출 (건당 $5,000)</span><span class="big-num" id="wm_pen" style="font-size:20px;color:var(--red)">$50,000</span></div>
+        <div class="say" id="wm_pen_say" style="margin-top:4px">$50,000 = $5,000 × 10건</div>
+      </div>
+
+      <details style="margin-top:12px">
+        <summary>오늘 바로 해둘 일 6가지</summary>
+        <ul class="notes" style="margin-top:8px">
+          <li><b>① 3종 정보 확인</b>: 워터마크에 모델 제공자 이름·생성 날짜와 시간·고유 식별자가 들어가야 합니다. 모델을 쓴 사람의 이름은 넣지 않아도 됩니다.</li>
+          <li><b>② 오픈소스·데모에도 켜기</b>: 공개된 Stable Diffusion XL 실행 도구처럼 설정 하나로 워터마크를 켜고 끌 수 있는 구조라면, 기본값을 켬으로 두고 끄는 방법을 문서화하세요.</li>
+          <li><b>③ 익명·가명 공개라면 ‘제공자 이름’을 정할 것</b>: 법은 가명 공개 개발자에게도 제공자 이름을 넣게 합니다. 활동명을 정해 두세요.</li>
+          <li><b>④ 한계 보완</b>: 캘리포니아 하원 분석은 “스크린샷으로 지울 수 있고, 실제 사진에 AI 표시가 붙을 수도 있다”고 지적합니다. 서버 측 생성 기록·출처 메타데이터를 함께 남기세요.</li>
+          <li><b>⑤ 플랫폼 대응 문서</b>: 호스팅 플랫폼은 “워터마크가 없다는 걸 알면서” 배포할 수 없습니다. 모델 카드·README에 워터마크 기능 유무를 적어 두면 삭제를 피하기 쉽습니다.</li>
+          <li><b>⑥ 고객사 요구 대비</b>: 2027-01-01부터 월간 200만 명 초과 소셜·검색·메신저는 사용자가 올린 콘텐츠에서 워터마크를 찾아 표시해야 하고, 2028-01-01부터 캘리포니아에서 파는 새 카메라·휴대전화는 기본으로 켜져야 합니다.</li>
+        </ul>
+      </details>
+
+      <ul class="notes">
+        <li><b>법문에서 꼭 기억할 숫자</b>: 2027-01-01(시행), $5,000(위반 1건당), 200만 명(플랫폼 탐지·표시 의무 기준), 2028-01-01(카메라·휴대전화 기본 켜짐), 3가지 정보(제공자 이름·생성 일시·고유 식별자).</li>
+        <li><b>누가 대상인가</b>: 유료·무료를 가리지 않고 소스 코드나 모델 가중치를 내려받을 수 있는 웹사이트·앱. 법에 회사 이름은 없지만 Hugging Face와 GitHub가 이 정의에 해당합니다. 플랫폼이 호스팅 모델을 일일이 검사할 의무는 없고, 표시 기능 유무를 어떻게 파악해야 하는지도 규정이 없습니다.</li>
+        <li><b>돈이 되는 지점</b>: ① 오픈 모델·이미지 생성 스타트업에 ‘워터마크 + 출처 기록’을 붙여 주는 구축(초기 100~300만 원 + 월 관리) ② 워터마크 유무·3종 정보·영구성 점검 리포트 ③ 미국 고객사에 납품하는 한국 개발사를 위한 컴플라이언스 문서 대행.</li>
+        <li><b>한계</b>: 이 판정은 법·보도 요약을 바탕으로 한 간이 점검입니다. 법률 자문이 아니고, 개발자 의무는 “기술적으로 가능한 범위”에 한정되지만 구체적 기준이 없어 적용 범위는 법원이 판단할 여지가 있습니다. 위헌·연방법 충돌 소송 가능성도 제기됩니다(HN 논의).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 2 ========== -->
+  <section class="panel" id="p2" role="tabpanel">
+    <div class="card">
+      <h2>AI가 건 전화, 상담사는 언제 끊어도 될까 — 공공기관 AI 대리전화 긴급 가이드라인</h2>
+      <p class="lead">행정안전부·개인정보보호위원회·고용노동부·과기정통부·중기부가 <b style="color:var(--text)">2026-12-30</b> 「공공분야 AI에이전트 전화상담 긴급 가이드라인」을 내놨습니다. 국내 주요 개인 AI 에이전트 서비스 주간 이용자는 <b style="color:var(--text)">2026-10 약 2.3만 명 → 2026-12 약 117만 명</b>, 두 달 만에 약 <b style="color:var(--text)">50배</b>로 늘었습니다. 아래에서 통화 상황을 골라, 상담사가 끊을 수 있는지 확인해 보세요.</p>
+
+      <div class="field-row" style="margin-top:4px">
+        <label>AI임을 먼저 밝혔나?<small>수신화면 표시 또는 통화 시작 시 “AI 대리 전화입니다, 요청자 ○○○, 용건 ○○”</small></label>
+      </div>
+      <div class="seg" id="call_notice">
+        <button type="button" data-k="yes" aria-pressed="true">밝혔다</button>
+        <button type="button" data-k="no" aria-pressed="false">안 밝혔다</button>
+      </div>
+
+      <div class="field-row" style="margin-top:10px">
+        <label for="call_repeat">같은 이용자·같은 용건으로 몇 번째 전화인가?<small>대표번호 발신이면 AI가 밝힌 요청자 이름·용건으로 판단</small></label>
+        <span class="val" id="call_repeat_val">1회</span>
+      </div>
+      <input type="range" id="call_repeat" min="1" max="5" step="1" value="1" aria-label="반복 전화 횟수" />
+      <div class="slider-ends"><span>1회</span><span>2회</span><span>3회 이상</span><span>5회</span></div>
+
+      <div class="field-row" style="margin-top:10px">
+        <label for="call_hour">몇 시에 걸었나?<small>가이드라인 참고사례: 심야(22시~06시) 발신 제한 권고</small></label>
+        <span class="val" id="call_hour_val">14시</span>
+      </div>
+      <input type="range" id="call_hour" min="0" max="23" step="1" value="14" aria-label="전화 시각" />
+      <div class="slider-ends"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>23시</span></div>
+
+      <div class="field-row" style="margin-top:10px">
+        <label>무슨 문의인가?</label>
+      </div>
+      <div class="seg" id="call_content">
+        <button type="button" data-k="general" aria-pressed="true">일반 문의 (자격·절차)</button>
+        <button type="button" data-k="identity" aria-pressed="false">본인확인 필요 (성명·접수번호)</button>
+        <button type="button" data-k="payment" aria-pressed="false">결제·주문처럼 비용이 드는 일</button>
+        <button type="button" data-k="emergency" aria-pressed="false">긴급 신고 (재난·안전사고)</button>
+      </div>
+
+      <div class="field-row" style="margin-top:10px">
+        <label>통화 태도는?</label>
+      </div>
+      <div class="seg" id="call_manner">
+        <button type="button" data-k="normal" aria-pressed="true">정상</button>
+        <button type="button" data-k="sigh" aria-pressed="false">한숨·반말</button>
+        <button type="button" data-k="abuse" aria-pressed="false">욕설·협박을 그대로 전달</button>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" data-preset="normal">예시: 일반 절차 문의</button>
+        <button type="button" class="btn" data-preset="repeat">예시: 같은 용건 3번째 전화</button>
+        <button type="button" class="btn" data-preset="secret">예시: AI 안 밝히고 본인확인 요구</button>
+        <button type="button" class="btn" data-preset="night">예시: 새벽 2시 결제 요청</button>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>상담사 응대 판정</span>
+          <span class="score-big" id="call_out" style="font-size:17px">—</span>
+        </div>
+        <div class="say" id="call_say">—</div>
+        <ul class="flag-list" id="call_flags"></ul>
+      </div>
+
+      <details style="margin-top:12px">
+        <summary>AI 에이전트 개발·운영사가 챙길 8가지 (가이드라인 권고)</summary>
+        <ul class="notes" style="margin-top:8px">
+          <li><b>① AI 고지</b>: 수신화면에 ‘AI 에이전트’ 표시, 통화 시작 시 AI임과 요청자 이름 안내.</li>
+          <li><b>② 상담사 의사 존중</b>: 거부·종료 의사를 표시하면 즉시 종료하고 그 사실을 이용자에게 전달. 수신 거부된 번호로 반복 발신하면 제한.</li>
+          <li><b>③ 과다·반복 발신 방지</b>: 계정당 1일 발신(미응답 포함), 동시통화 수, 1회 최대 통화시간, 동일 수신번호 1일 발신, 자동 재발신 제한.</li>
+          <li><b>④ 심야 발신 제한</b>: 22시~06시.</li>
+          <li><b>⑤ 적정 업무 수행</b>: 본인인증·이용자 승인으로 위임 의사 확인, 금융거래 등 신중한 업무는 범위 제한. 결제·주문 등 비용이 발생하거나 되돌리기 어려운 행위는 별도 승인 후 실행.</li>
+          <li><b>⑥ 가드레일</b>: 욕설·괴롭힘·개인정보 탈취 시나리오를 출시 전 검토, 계좌·비밀번호 요구·보이스피싱·기관 사칭·협박은 발신 요청 단계에서 차단.</li>
+          <li><b>⑦ 정확성·투명성</b>: 모호한 답변은 재확인, 주요 통화 내용과 결과(통화 요약)를 앱에서 확인 가능하게. 음성 녹음 대신 글로 옮긴 기록을 계정에 보관하는 예도.</li>
+          <li><b>⑧ 상담 노동자 보호</b>: 형식적 사과·공감 요구 금지, AI 상담 완료율·중도 종료율·오류 민원은 친절도 평가에서 제외, 통화 기록은 근태·인사 목적으로 사용 금지.</li>
+        </ul>
+      </details>
+
+      <ul class="notes">
+        <li><b>상담사가 끊을 수 있는 4가지</b>: ① AI임·요청자·용건을 밝히지 않아 확인이 안 될 때 ② 같은 용건으로 3회 이상 반복(기존 결과 안내 후 예고·종료) ③ 장시간·무관한 질문 계속(홈페이지·챗봇·서면 안내 후 예고·종료) ④ 한숨·반말·욕설·협박을 그대로 전달할 때(중단 요청 → 종료 고지).</li>
+        <li><b>AI가 답하지 않는 것</b>: 성명·생년월일·연락처·접수번호 등 본인확인이 필요한 문의는 본인이 직접 문의·조회. 다만 재난·안전사고·감염병 등 생명·신체 위험 긴급 신고는 예외로 접수해 관계기관에 즉시 전달합니다.</li>
+        <li><b>돈이 되는 지점</b>: ① 예약·문의가 많은 병원·학원·렌터카·공공기관 창구용 한국어 전화 대행 에이전트 ② ‘AI 고지·수신거부·1일 상한·심야 차단·결제 승인·통화 요약’을 묶은 컴플라이언스 미들웨어 ③ 공공기관용 AI 상담사 구축·상담 노동자 보호 컨설팅. 정부는 2027년 중 AI상담사 개발·보급과 AI 에이전트 법적 지위·책임 검토를 담은 종합 대응방안을 예고했습니다.</li>
+        <li><b>한계</b>: 이 가이드라인은 공공기관 상담 현장을 위한 권고 기준입니다(민간 기업 전체를 규율하는 법은 아님). 2027년 1월 초 공공기관에 배포·시행 예정이며, 이 판정기는 문서 요약을 바탕으로 한 체험용 도구입니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== TAB 3 ========== -->
+  <section class="panel" id="p3" role="tabpanel">
+    <div class="card">
+      <h2>4명이 60일, 750만 달러 — 내 모델 학습비 계산기 (River-1-Base · Grok 5)</h2>
+      <p class="lead">River AI가 12-31 공개한 <b style="color:var(--text)">River-1-Base</b>는 4명이 약 60일 만에 만든 2.66조 매개변수(토큰당 528억 개 활성, 100만 토큰 문맥) 오픈 웨이트 모델입니다. NVIDIA GB300 2,304개로 15.42조 토큰을 학습해 약 <b style="color:var(--text)">138만 GPU시간</b>, 시간당 5.45달러 시장 임대료로 약 <b style="color:var(--text)">750만 달러</b>로 추산됩니다. 같은 날 SpaceX Super Intelligence의 <b style="color:var(--text)">Grok 5</b>는 1.8조 매개변수 루프형 모델을 220,000개 GPU로 11일간 100조 토큰 학습했습니다. GPU 수·일수·단가를 골라 직접 계산해 보세요.</p>
+
+      <div class="field-row" style="margin-top:4px">
+        <label for="tr_gpu">GPU 개수<small>로그 눈금: 왼쪽 64개 → 오른쪽 25만 개</small></label>
+        <span class="val" id="tr_gpu_val">2,304</span>
+      </div>
+      <input type="range" id="tr_gpu" min="0" max="1000" step="1" value="500" aria-label="GPU 개수" />
+      <div class="slider-ends"><span>64</span><span>2,304</span><span>25만</span></div>
+
+      <div class="field-row" style="margin-top:10px">
+        <label for="tr_days">학습 일수<small>River-1-Base는 138만 GPU시간 ÷ 2,304 GPU ≈ 25일</small></label>
+        <span class="val" id="tr_days_val">25일</span>
+      </div>
+      <input type="range" id="tr_days" min="5" max="60" step="1" value="25" aria-label="학습 일수" />
+      <div class="slider-ends"><span>5일</span><span>30일</span><span>60일</span></div>
+
+      <div class="field-row" style="margin-top:10px">
+        <label for="tr_price">GPU 1개·1시간 임대료<small>River 공시 추산에 쓴 예시 시장가 $5.45</small></label>
+        <span class="val" id="tr_price_val">$5.45</span>
+      </div>
+      <input type="range" id="tr_price" min="1" max="10" step="0.05" value="5.45" aria-label="GPU 시간당 임대료" />
+      <div class="slider-ends"><span>$1</span><span>$5.45</span><span>$10</span></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" data-preset="river">예시: River-1-Base (2,304 GPU·25일·$5.45)</button>
+        <button type="button" class="btn" data-preset="grok">예시: Grok 5 규모 (220,000 GPU·11일·$5.45)</button>
+        <button type="button" class="btn" data-preset="mini">예시: 작은 실험 (64 GPU·14일)</button>
+        <button type="button" class="btn" data-preset="project">예시: River 프로젝트 60일로 잡으면</button>
+      </div>
+
+      <div class="out">
+        <div class="out-head">
+          <span>내 학습비 추산</span>
+          <span class="score-big" id="tr_cost" style="font-size:15px">—</span>
+        </div>
+        <div class="say" id="tr_say">—</div>
+        <div class="breakdown" id="tr_breakdown"></div>
+      </div>
+
+      <details style="margin-top:12px">
+        <summary>실제 공시 숫자 보기 (River-1-Base · Grok 5)</summary>
+        <div class="breakdown" style="margin-top:8px">
+          <div class="bd-row"><span>River-1-Base 매개변수</span><b>2.66조 전체 · 528억 활성(약 2%) · 100만 문맥</b></div>
+          <div class="bd-row"><span>River-1-Base 학습</span><b>GB300 2,304개 · 15.42조 토큰 · 138만 GPU시간 ≈ $7.5M</b></div>
+          <div class="bd-row"><span>River-1-Base 팀</span><b>4명 · 약 60일 (설계·엔진·데이터·사전학습)</b></div>
+          <div class="bd-row"><span>River-1-Base 라이선스</span><b>상업 이용·미세조정·증류·재배포 허용, 파생 모델 이름에 ‘River’ 포함</b></div>
+          <div class="bd-row"><span>River-1-Base 벤치(자체 평가)</span><b>SWE-bench Verified Func 59.91% vs DeepSeek-V4-Pro-Base 44.40%<br>MATH 4-shot 82.18% vs 71.24% · GPQA Diamond 57.07% vs 51.52%</b></div>
+          <div class="bd-row warn"><span>River-1-Base 약점</span><b>사실 질문(SimpleQA·TriviaQA)은 뒤처짐 · 초기 20개 층 비활성 뉴런 25.5%</b></div>
+          <div class="bd-row"><span>Grok 5</span><b>1.8조 루프형 트랜스포머 · 100조 토큰 · NVIDIA GPU 220,000개 · 11일</b></div>
+          <div class="bd-row"><span>Grok 5 평가(자체)</span><b>로켓 유도·항법·제어 94.8% vs Grok 4.7 33.1% · AA Briefcase에서 GPT-6.3 Astra보다 높고 작업당 비용 55% 낮음</b></div>
+          <div class="bd-row"><span>Grok 5 API 표준 요금</span><b>100만 토큰당 입력 $2 · 출력 $6 · 캐시 $0.2 (베타 기간 50% 할인)</b></div>
+        </div>
+      </details>
+
+      <ul class="notes">
+        <li><b>계산식</b>: 총 GPU시간 = GPU 수 × 학습 일수 × 24시간, 총 학습비 = GPU시간 × 시간당 임대료. River-1-Base 공시는 138만 GPU시간 · 시간당 $5.45 가정 · 약 750만 달러(안정 구간 기준 약 600만 달러라는 계산도 있음).</li>
+        <li><b>Grok 5 규모를 같은 단가로 곱하면</b>: 220,000 GPU × 11일 × 24시간 = 5,808만 GPU시간 → 약 3억 1,650만 달러. 이는 공시 비용이 아니라 같은 임대료를 적용한 <b>단순 계산치</b>이며, 실제로는 자체 GPU·전력 계약 등으로 달라집니다.</li>
+        <li><b>왜 싸졌나</b>: River-1-Base는 DeepSeek-V4-Pro-Base의 절반(15.42조 vs 33조 토큰) 사전 학습으로 코딩·수학·긴 문맥에서 앞섰다고 주장합니다(자체 평가). 전문가 1,536개 중 16개만 고르는 MoE, 4명이 만든 학습 엔진(Cork·RuCCL)으로 GPU당 MFU 57.3%.</li>
+        <li><b>수익화 아이디어</b>: ① 오픈 웨이트를 기업 데이터로 미세조정해 도메인 모델로 판매(이름에 ‘River’ 포함 의무 준수) ② ‘자체 모델 만들기’ 타당성 컨설팅 — 학습비·GPU시간 산정부터 ③ River API·Cloud처럼 토큰 과금 학습 서비스·전용 배포 대행 ④ Grok 5 베타 50% 할인 기간에 작업당 원가를 재계산해 코딩·분석 에이전트 가격을 낮추기.</li>
+        <li><b>한계</b>: 두 모델의 벤치마크는 각사 자체 평가이며, 서로 다른 평가 세트일 수 있습니다. River-1-Base는 아직 지시 학습 이후 버전이 공개되지 않았고(SFT·강화학습 변형 대기), 체크포인트는 254개 파일·4.96TiB로 개인이 실행하기에는 큽니다. 이 계산기는 체험용 추산입니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div><b style="color:var(--text)">오늘의 출처</b></div>
+    <div>· <a href="https://reclaimthenet.org/documents/california-ab-853-ai-transparency-provenance-law" target="_blank" rel="noopener">California AB 853 — AI Transparency Act Amendments (Reclaim The Net 문서)</a> · <a href="https://apcp.assembly.ca.gov/system/files/2026-06/sb-1000-becker-apcp-analysis.pdf" target="_blank" rel="noopener">SB 1000 하원 분석 (PDF, 2026-06-16)</a> · <a href="https://news.hada.io/topic?id=40087" target="_blank" rel="noopener">GeekNews 40087 (01-01)</a></div>
+    <div>· <a href="https://www.korea.kr/briefing/pressReleaseView.do?newsId=156796022" target="_blank" rel="noopener">공공분야 AI에이전트 전화상담 긴급 가이드라인 — 대한민국 정책브리핑 (2026-12-30)</a> · <a href="https://news.hada.io/topic?id=40100" target="_blank" rel="noopener">GeekNews 40100</a></div>
+    <div>· <a href="https://river.ai/river-1-base" target="_blank" rel="noopener">Introducing River-1-Base — River (12-31)</a> · <a href="https://huggingface.co/riverai-org/River-1-Base" target="_blank" rel="noopener">riverai-org/River-1-Base — Hugging Face</a> · <a href="https://news.hada.io/topic?id=40095" target="_blank" rel="noopener">GeekNews 40095</a></div>
+    <div>· <a href="https://spacexsi.com/news/grok-5" target="_blank" rel="noopener">Introducing Grok 5 — SpaceX Super Intelligence (12-31)</a> · <a href="https://news.hada.io/topic?id=40096" target="_blank" rel="noopener">GeekNews 40096</a> · <a href="https://simonwillison.net/2026/Dec/31/grok-5-river-1/" target="_blank" rel="noopener">Simon Willison (12-31)</a></div>
+    <div class="tagline">AI 실험실 · 2027-01-01 (금) · 체험용 자가 점검·계산 도구이며 실제 법률·기술·재무 판단이 아닙니다. 원문과 공식 문서로 확인하세요.</div>
+  </footer>
+</div>
+
+<script>
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+      document.querySelectorAll('section.panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.panel));
+      window.scrollTo({top:0, behavior:'instant'});
+    });
+  });
+
+  /* ---------- tab 1: California watermark law ---------- */
+  const WM = { gen:'img', open:'public', dist:'app', now:'no' };
+  const WM_PRESETS = {
+    hobby:  { gen:'img',  open:'public',   dist:'host', now:'no' },
+    app:    { gen:'img',  open:'public',   dist:'app',  now:'no' },
+    ok:     { gen:'img',  open:'public',   dist:'app',  now:'yes' },
+    safe:   { gen:'text', open:'internal', dist:'app',  now:'no' }
+  };
+  const wmFmt = n => '$' + n.toLocaleString('en-US');
+
+  function wmSeg(id, key) {
+    const seg = document.getElementById(id);
+    seg.querySelectorAll('button').forEach(b => {
+      b.addEventListener('click', () => {
+        WM[key] = b.dataset.k;
+        seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+        renderWm();
+      });
+    });
+  }
+  wmSeg('wm_gen', 'gen'); wmSeg('wm_open', 'open'); wmSeg('wm_dist', 'dist'); wmSeg('wm_now', 'now');
+
+  function wmSet(v){
+    Object.assign(WM, v);
+    ['wm_gen','wm_open','wm_dist','wm_now'].forEach(id => {
+      const key = id.split('_')[1];
+      document.querySelectorAll('#' + id + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === WM[key] ? 'true' : 'false'));
+    });
+    renderWm();
+  }
+  document.querySelectorAll('#p1 .btn[data-preset]').forEach(b => b.addEventListener('click', () => wmSet(WM_PRESETS[b.dataset.preset])));
+  document.getElementById('wm_n').addEventListener('input', renderWm);
+
+  function renderWm() {
+    const n = parseInt(document.getElementById('wm_n').value, 10);
+    document.getElementById('wm_n_val').textContent = n + '건';
+    document.getElementById('wm_pen').textContent = wmFmt(n * 5000);
+    document.getElementById('wm_pen_say').textContent = wmFmt(n * 5000) + ' = $5,000 × ' + n + '건 (단순 곱셈)';
+
+    const out = document.getElementById('wm_out');
+    const say = document.getElementById('wm_say');
+    const bar = document.getElementById('wm_bar');
+    const flags = document.getElementById('wm_flags');
+    const items = [];
+
+    const isGen = WM.gen === 'img';
+    const isPublic = WM.open === 'public';
+    const isHost = WM.dist === 'host' || WM.dist === 'both';
+
+    if (!isGen) {
+      out.textContent = '대상 아님';
+      out.style.color = 'var(--green)';
+      bar.className = 'bar'; bar.querySelector('i').style.width = '0%';
+      say.textContent = '텍스트·코드만 만드는 도구는 AB 853의 이미지·영상·오디오 생성 AI 워터마크 의무 밖입니다. 다만 그 도구가 이미지·오디오를 함께 만들거나 불러오면 다시 확인하세요.';
+      say.className = 'say good';
+      flags.innerHTML = '<li class="ok"><b>텍스트·코드 도구<em>대상 아님</em></b><small>AB 853은 이미지·동영상·오디오를 생성하는 AI 도구의 결과물 출처 표시를 다룹니다.</small></li>' +
+        '<li><b>그래도 확인<em>플랫폼 규정</em></b><small>GitHub·Hugging Face 자체 약관이나 고객사 계약이 더 엄격한 출처 표시를 요구할 수 있습니다.</small></li>';
+      return;
+    }
+
+    if (!isPublic) {
+      out.textContent = '직접 대상은 아님';
+      out.style.color = 'var(--green)';
+      bar.className = 'bar'; bar.querySelector('i').style.width = '15%';
+      say.textContent = '캘리포니아 주민이 쓸 수 없는 내부·비공개 도구라면 지금은 대상이 아닙니다. 하지만 조금이라도 외부에 공개(웹 데모·모델 가중치·앱 스토어)하면 ‘캘리포니아 주민이 이용할 수 있는 모델’이 되어 같은 의무가 생깁니다.';
+      say.className = 'say warn';
+      flags.innerHTML = '<li class="warn"><b>공개 전환 시 주의<em>기준 없음</em></b><small>SB 1000은 ‘월 100만 사용자 초과’ 기준을 없앴습니다. 무료 이미지 모델 하나를 공개하는 개인도 대형 업체와 같은 의무를 집니다.</small></li>' +
+        '<li class="warn"><b>기술적 한계 인정<em>법원 판단 여지</em></b><small>개발자 의무는 ‘기술적으로 가능한 범위’에 한정되지만 구체 기준이 없습니다.</small></li>';
+      return;
+    }
+
+    let level, label, color, width;
+    if (WM.now === 'yes') {
+      level = 'ok'; label = '대상 · 요건 확인 중'; color = 'var(--green)'; width = 100;
+      say.textContent = '워터마크를 넣고 있다면 요건을 확인하세요: 모델 제공자 이름·생성 날짜와 시간·고유 식별자가 모두 들어가고, 영구적이어서 제거·변조가 극히 어려워야 합니다.';
+      say.className = 'say good';
+    } else if (WM.now === 'no') {
+      level = 'bad'; label = '대상 · 위반 위험'; color = 'var(--red)'; width = 92;
+      say.textContent = '이미지·영상·오디오 생성 도구를 공개하고 워터마크가 없다면, 2027-01-01부터 건당 $5,000 벌금 위험이 있습니다. 아래 노출 계산으로 규모를 확인하고, 워터마크부터 넣으세요.';
+      say.className = 'say bad';
+    } else {
+      level = 'warn'; label = '대상 · 먼저 확인 필요'; color = 'var(--amber)'; width = 60;
+      say.textContent = '워터마크 유무조차 파악되지 않으면 플랫폼이 위험을 피하려 표시 기능이 없는 모델을 모두 삭제할 수 있습니다. 결과물을 하나 만들어 워터마크를 확인하세요.';
+      say.className = 'say warn';
+    }
+    out.textContent = label; out.style.color = color;
+    bar.className = 'bar' + (level === 'ok' ? '' : (level === 'warn' ? ' mid' : ' bad'));
+    bar.querySelector('i').style.width = width + '%';
+
+    if (isHost) items.push(['호스팅 플랫폼 배포', '주의', 'warn', '플랫폼은 워터마크가 없다는 사실을 알면서 해당 도구를 제공할 수 없습니다. Hugging Face·GitHub가 이 정의에 해당하며, 무료·오픈소스도 포함됩니다.']);
+    items.push(['들어가야 할 3가지 정보', '제공자명·생성 일시·고유 ID', WM.now === 'yes' ? 'ok' : 'warn', '모델을 사용한 사람의 이름은 넣지 않아도 됩니다. 고유 식별자가 무엇을 식별해야 하는지는 법에 명시가 없습니다.']);
+    items.push(['플랫폼 탐지·표시 의무', '2027-01-01', 'ok', '월간 사용자 200만 명을 초과하는 소셜 미디어·검색 엔진·메시징 서비스는 사용자가 올린 콘텐츠에서 워터마크를 찾아 다른 사용자에게 표시해야 합니다.']);
+    items.push(['새 카메라·휴대전화', '2028-01-01', 'ok', '캘리포니아에서 판매하는 새 카메라와 휴대전화는 촬영물에 숨은 워터마크를 넣는 기능을 기본으로 켜야 합니다.']);
+    items.push(['알려진 한계', '위원회 분석', 'warn', '하원 개인정보위원회 분석은 스크린샷으로 워터마크를 지울 수 있고, 실제 사진에 AI 표시가 붙을 위험도 지적합니다.']);
+    flags.innerHTML = items.map(x => '<li class="' + x[2] + '"><b>' + x[0] + '<em>' + x[1] + '</em></b><small>' + x[3] + '</small></li>').join('');
+  }
+  renderWm();
+
+  /* ---------- tab 2: Korea AI call guideline ---------- */
+  const CALL = { notice:'yes', repeat:1, hour:14, content:'general', manner:'normal' };
+  const CALL_PRESETS = {
+    normal: { notice:'yes', repeat:1, hour:14, content:'general', manner:'normal' },
+    repeat: { notice:'yes', repeat:3, hour:10, content:'general', manner:'normal' },
+    secret: { notice:'no',  repeat:1, hour:11, content:'identity', manner:'normal' },
+    night:  { notice:'yes', repeat:1, hour:2,  content:'payment', manner:'normal' }
+  };
+  function callSeg(id, key) {
+    const seg = document.getElementById(id);
+    seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      CALL[key] = (key === 'repeat' || key === 'hour') ? parseInt(b.dataset.k, 10) : b.dataset.k;
+      seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      renderCall();
+    }));
+  }
+  callSeg('call_notice', 'notice'); callSeg('call_content', 'content'); callSeg('call_manner', 'manner');
+  document.getElementById('call_repeat').addEventListener('input', e => { CALL.repeat = parseInt(e.target.value, 10); renderCall(); });
+  document.getElementById('call_hour').addEventListener('input', e => { CALL.hour = parseInt(e.target.value, 10); renderCall(); });
+
+  function callSet(v) {
+    Object.assign(CALL, v);
+    document.querySelectorAll('#call_notice button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === CALL.notice ? 'true' : 'false'));
+    document.querySelectorAll('#call_content button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === CALL.content ? 'true' : 'false'));
+    document.querySelectorAll('#call_manner button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === CALL.manner ? 'true' : 'false'));
+    document.getElementById('call_repeat').value = CALL.repeat;
+    document.getElementById('call_hour').value = CALL.hour;
+    renderCall();
+  }
+  document.querySelectorAll('#p2 .btn[data-preset]').forEach(b => b.addEventListener('click', () => callSet(CALL_PRESETS[b.dataset.preset])));
+
+  function renderCall() {
+    const rep = CALL.repeat, hr = CALL.hour;
+    document.getElementById('call_repeat_val').textContent = rep + '회';
+    document.getElementById('call_hour_val').textContent = String(hr).padStart(2, '0') + '시' + ((hr >= 22 || hr < 6) ? ' (심야)' : (hr >= 6 && hr < 9 ? ' (이른 아침)' : (hr >= 18 ? ' (저녁)' : ' (주간)')));
+
+    const items = [];
+    let stop = false, warn = false;
+    const content = CALL.content, notice = CALL.notice, manner = CALL.manner;
+
+    if (content === 'emergency') {
+      items.push(['응대', '예외 접수', 'ok', '재난·안전사고·감염병 등 생명·신체에 위험이 있는 긴급 신고는 본인확인 필요 여부와 관계없이 우선 접수해 관계기관에 즉시 전달합니다.']);
+    } else {
+      if (notice === 'no') {
+        stop = true;
+        items.push(['AI임 미고지', '상담 종료 가능', 'bad', '상담사는 AI 여부와 요청자·용건의 확인을 요청하고, 확인되지 않으면 상담을 종료할 수 있습니다.']);
+      }
+      if (content === 'identity') {
+        stop = true;
+        items.push(['본인확인 필요 문의', '상담 종료', 'bad', '성명·생년월일·연락처·접수번호 등 개인정보·본인확인이 필요한 문의는 AI에 답하지 않고, 이용자 본인이 직접 문의하거나 다른 조회 방법으로 안내한 뒤 종료합니다.']);
+      }
+      if (content === 'payment') {
+        items.push(['결제·주문(비용 발생)', '개발사 체크', 'warn', '상담 응대는 일반 문의처럼 하되, 개발사는 결제·주문처럼 비용이 발생하거나 되돌리기 어려운 행위를 ‘별도 승인 후’ 실행해야 합니다(가이드라인 권고).']);
+      }
+      if (content === 'general') {
+        items.push(['일반 문의', '응대 가능', 'ok', '행정서비스의 대상·자격·절차·구비서류 등 개인정보 확인 없이 답변할 수 있는 일반 문의는 안내합니다. 구체적 사실관계 판단·공식 법령 해석은 서면 질의(국민신문고 등)를 안내합니다.']);
+      }
+      if (manner === 'abuse') {
+        stop = true;
+        items.push(['욕설·협박·모욕을 그대로 전달', '상담 종료', 'bad', '이용자의 언어폭력을 AI가 그대로 전달하는 경우도 포함해 중단 요청·처벌 가능성을 고지하고, 종료를 고지한 뒤 상담을 종료할 수 있습니다.']);
+      } else if (manner === 'sigh') {
+        warn = true;
+        items.push(['한숨·반말', '중단 요청 → 종료 가능', 'warn', '불쾌감을 주는 표현의 중단을 요청하고 계속되면 종료를 고지한 뒤 통화를 끊을 수 있습니다.']);
+      }
+      if (rep >= 3) {
+        stop = true;
+        items.push(['같은 용건 ' + rep + '회째 전화', '예고 후 종료', 'bad', '같은 이용자의 AI가 같은 내용으로 3회 이상 반복하면 기존 상담 내용과 처리 결과를 안내하고 추가 안내가 없음을 알린 뒤, 계속되면 예고하고 상담을 종료할 수 있습니다.']);
+      } else if (rep === 2) {
+        warn = true;
+        items.push(['같은 용건 2회째 전화', '응대 가능 · 주의', 'warn', '3회 이상부터 상담 종료 사유가 됩니다. 2회째는 아직 종료 사유가 아니므로 반복 횟수를 관리하세요.']);
+      }
+    }
+
+    /* developer-side recommendations */
+    if (notice === 'no') items.push(['개발사 권고 · AI 고지', '미이행', 'warn', '수신화면에 ‘AI 에이전트’를 표시하거나 통화 시작 시 AI임과 요청자 정보를 안내해야 합니다.']);
+    if (hr >= 22 || hr < 6) items.push(['개발사 권고 · 심야 발신 제한', '22~06시', 'warn', '가이드라인 참고사례는 심야 시간대(22시~06시) 발신을 제한하도록 권합니다. 상담사 종료 사유와는 별개입니다.']);
+    items.push(['개발사 권고 · 과다 발신 방지', '상시', 'ok', '계정당 1일 발신(미응답 포함), 동시 통화 수, 1회 최대 통화시간, 동일 수신번호 1일 발신과 자동 재발신 제한을 두세요. 상담사가 거부한 번호는 발신을 제한합니다.']);
+
+    const out = document.getElementById('call_out');
+    const say = document.getElementById('call_say');
+    const flags = document.getElementById('call_flags');
+    if (stop) {
+      out.textContent = '상담사가 끊을 수 있음'; out.style.color = 'var(--red)';
+      say.className = 'say bad';
+      say.textContent = '가이드라인상 상담사가 상담을 제한·종료할 수 있는 상황입니다. AI 에이전트 개발사라면 이 상황이 반복되지 않도록 발신 자체를 관리해야 합니다.';
+    } else if (warn) {
+      out.textContent = '주의 필요'; out.style.color = 'var(--amber)';
+      say.className = 'say warn';
+      say.textContent = '지금은 응대될 수 있지만, 한 번만 더 반복되거나 조건이 바뀌면 종료 사유가 됩니다. 아래 개발사 권고 항목을 확인하세요.';
+    } else {
+      out.textContent = '응대 가능'; out.style.color = 'var(--green)';
+      say.className = 'say good';
+      say.textContent = '개인정보 확인이 필요 없는 일반 문의이고, AI 고지·용건 안내가 된 상태입니다. 절차·구비서류 같은 일반 정보는 안내받을 수 있습니다.';
+    }
+    flags.innerHTML = items.map(x => '<li class="' + x[2] + '"><b>' + x[0] + '<em>' + x[1] + '</em></b><small>' + x[3] + '</small></li>').join('');
+  }
+  renderCall();
+
+  /* ---------- tab 3: training cost calculator ---------- */
+  const TR = { gpu: 2304, days: 25, price: 5.45 };
+  const GPU_MIN = 64, GPU_MAX = 250000;
+  const TR_PRESETS = {
+    river:   { gpu: 2304,   days: 25, price: 5.45 },
+    grok:    { gpu: 220000, days: 11, price: 5.45 },
+    mini:    { gpu: 64,     days: 14, price: 5.45 },
+    project: { gpu: 2304,   days: 60, price: 5.45 }
+  };
+  const gpuToSlider = g => Math.round(1000 * Math.log(g / GPU_MIN) / Math.log(GPU_MAX / GPU_MIN));
+  const sliderToGpu = v => {
+    const raw = GPU_MIN * Math.pow(GPU_MAX / GPU_MIN, v / 1000);
+    if (raw < 100) return Math.round(raw);
+    if (raw < 1000) return Math.round(raw / 10) * 10;
+    if (raw < 10000) return Math.round(raw / 100) * 100;
+    if (raw < 100000) return Math.round(raw / 1000) * 1000;
+    return Math.round(raw / 5000) * 5000;
+  };
+  function trInputs() {
+    document.getElementById('tr_gpu').value = gpuToSlider(TR.gpu);
+    document.getElementById('tr_days').value = TR.days;
+    document.getElementById('tr_price').value = TR.price;
+  }
+  document.getElementById('tr_gpu').addEventListener('input', e => { TR.gpu = sliderToGpu(parseInt(e.target.value, 10)); renderTr(); });
+  document.getElementById('tr_days').addEventListener('input', e => { TR.days = parseInt(e.target.value, 10); renderTr(); });
+  document.getElementById('tr_price').addEventListener('input', e => { TR.price = parseFloat(e.target.value); renderTr(); });
+  document.querySelectorAll('#p3 .btn[data-preset]').forEach(b => b.addEventListener('click', () => { Object.assign(TR, TR_PRESETS[b.dataset.preset]); trInputs(); renderTr(); }));
+
+  const num = n => n.toLocaleString('en-US');
+  const usd = n => '$' + (n >= 1e6 ? (n / 1e6).toFixed(2).replace(/\.00$/, '') + 'M (' + '$' + Math.round(n).toLocaleString('en-US') + ')' : Math.round(n).toLocaleString('en-US'));
+  const RIVER_GPU_H = 1380000, RIVER_COST = 7500000;
+
+  function renderTr() {
+    document.getElementById('tr_gpu_val').textContent = num(TR.gpu);
+    document.getElementById('tr_days_val').textContent = TR.days + '일';
+    document.getElementById('tr_price_val').textContent = '$' + TR.price.toFixed(2);
+
+    const gpuH = TR.gpu * TR.days * 24;
+    const cost = gpuH * TR.price;
+    const rxh = gpuH / RIVER_GPU_H;
+    const rxc = cost / RIVER_COST;
+
+    document.getElementById('tr_cost').textContent = usd(cost);
+    const say = document.getElementById('tr_say');
+    if (gpuH < 100000) {
+      say.className = 'say good';
+      say.textContent = '작은 규모 실험 수준입니다. GPU ' + num(TR.gpu) + '개로 ' + TR.days + '일이면 ' + num(gpuH) + ' GPU시간 — River-1-Base가 쓴 GPU시간의 ' + rxh.toFixed(2) + '배입니다.';
+    } else if (rxc <= 1.5) {
+      say.className = 'say';
+      say.textContent = 'River-1-Base(138만 GPU시간·약 $750만)와 비슷한 규모입니다. 비용은 기준의 ' + rxc.toFixed(2) + '배, GPU시간은 ' + rxh.toFixed(2) + '배입니다.';
+    } else {
+      say.className = 'say warn';
+      say.textContent = 'River-1-Base 기준(약 $750만)의 ' + rxc.toFixed(1) + '배입니다. 이 규모라면 직접 학습보다 API·파인튜닝이 먼저 맞는지 계산해 보세요.';
+    }
+    document.getElementById('tr_breakdown').innerHTML =
+      '<div class="bd-row"><span>총 GPU시간</span><b>' + num(gpuH) + ' GPU시간</b></div>' +
+      '<div class="bd-row total"><span>총 학습비</span><b>' + usd(cost) + '</b></div>' +
+      '<div class="bd-row"><span>River-1-Base 대비 GPU시간<small>River 기준 1,380,000 GPU시간</small></span><b>×' + rxh.toFixed(2) + '</b></div>' +
+      '<div class="bd-row"><span>River-1-Base 대비 비용<small>River 기준 약 $7,500,000 ($5.45/hr 가정)</small></span><b>×' + rxc.toFixed(2) + '</b></div>' +
+      '<div class="bd-row"><span>하루당 비용<small>GPU ' + num(TR.gpu) + '개 × 24시간 × $' + TR.price.toFixed(2) + '</small></span><b>$' + num(Math.round(TR.gpu * 24 * TR.price)) + '</b></div>';
+  }
+  trInputs();
+  renderTr();
+</script>
+</body>
+</html>
